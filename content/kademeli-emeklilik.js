@@ -1,11 +1,11 @@
 export const KADEMELI_EMEKLILIK = Object.freeze({
   path: '/kademeli-emeklilik/',
   publishedAt: '2026-09-18',
-  modifiedAt: '2026-11-24',
-  reviewedAt: '2026-11-24',
+  modifiedAt: '2026-12-02',
+  reviewedAt: '2026-12-02',
   status: 'Henüz yasalaşmadı',
   statusShort: 'Yürürlükte yeni bir kademeli emeklilik düzenlemesi yok',
-  latestOfficialUpdate: '2/4068 esas numaralı Sosyal Sigortalar ve Genel Sağlık Sigortası Kanununda Değişiklik Yapılmasına Dair Kanun Teklifi, 18 Kasım 2026’da Plan ve Bütçe Komisyonuna esas komisyon olarak havale edildi ve TBMM komisyon listesinde “Komisyonda” görünüyor; haberlere göre teklif YENİ Parti Burdur Milletvekili İzzet Akbulut’a ait. Daha önce sunulan 2/3988 sayılı DEM Parti teklifi de 28 Ekim’den bu yana komisyonda. 7/48458 sayılı soru önergesinin TBMM durumu 3 Kasım kontrolünde “Cevaplanmadığı Gelen Kağıtlarda İlan Edildi” idi.',
+  latestOfficialUpdate: 'YENİ Parti Burdur Milletvekili İzzet Akbulut’a ait olduğu bildirilen 2/4068 esas numaralı kanun teklifi geri alındı: TBMM Plan ve Bütçe Komisyonunun esas olarak havale edilen işler listesinde teklif 2 Aralık 2026 kontrolünde “GERİ ALINDI – Geri Alındığı İçin İade” durumuyla görünüyor; haberler geri alma tarihini 24 Kasım 2026 olarak veriyor. Kademeli emeklilik içeren ve komisyonda bekleyen teklif olarak 26 Ekim’de sunulan 2/3988 sayılı DEM Parti teklifi kalıyor (28 Ekim’den bu yana “Komisyonda”). 7/48458 sayılı soru önergesinin TBMM durumu “Cevaplanmadığı Gelen Kağıtlarda İlan Edildi”; bakanlık yanıtı yok.',
   officialTableExists: false,
   emadderProposal: Object.freeze([
     Object.freeze({ start: '9 Eylül 1999–2000', women: 43, men: 45, days: 6400 }),
@@ -22,6 +22,7 @@ export const KADEMELI_EMEKLILIK = Object.freeze({
     sgk4a: 'https://www.sgk.gov.tr/Content/Post/785eac3b-d260-47b5-8103-ae591b2ac320/4a-Hizmet-Akdi-ile-Calisanlar-2024-01-11-02-39-38',
     officialGazetteEyt: 'https://www.resmigazete.gov.tr/eskiler/2023/03/20230303-8.htm',
     proposal2755: 'https://www.tbmm.gov.tr/Yasama/KanunTeklifi/ac4513e4-0434-4882-b725-0193972c74d8',
+    proposal4068Withdrawn: 'https://www.tbmm.gov.tr/ihtisas-komisyonlari/HavaleEdilenIsListesi?Ad=plan-ve-butce-komisyonu&Id=f72877d1-b469-037b-e050-007f01005610&Islem=00000000-0000-0000-0000-000000000000&EsasTali=6a47f949-859c-4a8b-81c1-fd034314c732',
     proposal4068List: 'https://tbmm.gov.tr/ihtisas-komisyonlari/HavaleEdilenIsListesi?Ad=plan-ve-butce-komisyonu&Id=f72877d1-b469-037b-e050-007f01005610&Islem=f23daffa-eb3d-4289-adae-0ba21309580d&EsasTali=00000000-0000-0000-0000-000000000000',
     proposal3988: 'https://tbmm.gov.tr/Yasama/KanunTeklifi/03ad5e7d-4edb-48f6-aeca-01a17c1f731c',
     proposal2959: 'https://www.tbmm.gov.tr/Yasama/KanunTeklifi/7867990f-266c-4a18-a4b1-01955ffff04a',
@@ -42,9 +43,19 @@ export const KADEMELI_EMEKLILIK = Object.freeze({
   }),
   timeline: Object.freeze([
     Object.freeze({
+      date: '2026-11-24',
+      label: 'Teklif geri alındı',
+      text: 'YENİ Parti Burdur Milletvekili İzzet Akbulut’a ait olduğu bildirilen 2/4068 esas numaralı “Sosyal Sigortalar ve Genel Sağlık Sigortası Kanununda Değişiklik Yapılmasına Dair Kanun Teklifi” geri alındı. TBMM Plan ve Bütçe Komisyonunun esas olarak havale edilen işler listesinde teklif, 18 Kasım 2026 havale tarihiyle “GERİ ALINDI – Geri Alındığı İçin İade” durumunda görünüyor ve komisyonda bulunan işler listesinde artık yer almıyor (2 Aralık 2026 kontrolü). Haberler, TBMM kayıtlarına dayanarak geri alma tarihini 24 Kasım 2026 olarak veriyor; TBMM listesi tarihi göstermiyor. Geri alınan teklif yasama sürecinden çıkmıştır. Kademeli emeklilik öngören 2/3988 sayılı DEM Parti teklifi ise komisyonda bekliyor. Yasalaşmış bir düzenleme yok.',
+      kind: 'official',
+      sourceUrl: 'https://www.tbmm.gov.tr/ihtisas-komisyonlari/HavaleEdilenIsListesi?Ad=plan-ve-butce-komisyonu&Id=f72877d1-b469-037b-e050-007f01005610&Islem=00000000-0000-0000-0000-000000000000&EsasTali=6a47f949-859c-4a8b-81c1-fd034314c732',
+      sourceLabel: 'TBMM Plan ve Bütçe Komisyonu esas havale listesi (2/4068: Geri Alındı)',
+      reportUrl: 'https://www.vakit61.com/kademeli-emeklilikte-kritik-gelisme',
+      reportLabel: 'Geri çekilme haberi (Vakit61)'
+    }),
+    Object.freeze({
       date: '2026-11-16',
       label: 'YENİ Parti / Kanun teklifi',
-      text: 'Basına yansıyan haberlere göre YENİ Parti Burdur Milletvekili İzzet Akbulut, 5510 sayılı Kanun’a “Geçici Madde 113” eklenmesini öngören bir kanun teklifini 16 Kasım 2026’da TBMM Başkanlığına sundu; teklifin 18 Kasım’da Plan ve Bütçe ile Sağlık, Aile, Çalışma ve Sosyal İşler komisyonlarına havale edildiği bildirildi. Haberlere göre teklif, 9 Eylül 1999-30 Nisan 2008 arasında ilk kez sigortalı olanlar için sigortalılık başlangıç tarihine göre kadın ve erkekte ayrı, yıllık kademeli yaş şartı öngörüyor; prim günü ve sigortalılık süresi şartları değişmiyor. Haberlerde yaş rakamları verilmedi. TBMM Plan ve Bütçe Komisyonunun havale edilen işler listesinde 2/4068 esas numaralı “Sosyal Sigortalar ve Genel Sağlık Sigortası Kanununda Değişiklik Yapılmasına Dair Kanun Teklifi” 18 Kasım 2026 havale tarihiyle esas komisyon olarak ve “Komisyonda” durumuyla görünüyor. Bu bir kanun teklifidir; yasalaşmış bir düzenleme değildir.',
+      text: 'Basına yansıyan haberlere göre YENİ Parti Burdur Milletvekili İzzet Akbulut, 5510 sayılı Kanun’a “Geçici Madde 113” eklenmesini öngören bir kanun teklifini 16 Kasım 2026’da TBMM Başkanlığına sundu; teklifin 18 Kasım’da Plan ve Bütçe ile Sağlık, Aile, Çalışma ve Sosyal İşler komisyonlarına havale edildiği bildirildi. Haberlere göre teklif, 9 Eylül 1999-30 Nisan 2008 arasında ilk kez sigortalı olanlar için sigortalılık başlangıç tarihine göre kadın ve erkekte ayrı, yıllık kademeli yaş şartı öngörüyor; prim günü ve sigortalılık süresi şartları değişmiyor. Haberlerde yaş rakamları verilmedi. TBMM Plan ve Bütçe Komisyonunun havale edilen işler listesinde 2/4068 esas numaralı “Sosyal Sigortalar ve Genel Sağlık Sigortası Kanununda Değişiklik Yapılmasına Dair Kanun Teklifi” 18 Kasım 2026 havale tarihiyle esas komisyon olarak ve “Komisyonda” durumuyla görünüyordu; teklif daha sonra geri alındı (bkz. 24 Kasım kaydı). Bu bir kanun teklifiydi; yasalaşmış bir düzenleme değildir.',
       kind: 'proposal',
       sourceUrl: 'https://tbmm.gov.tr/ihtisas-komisyonlari/HavaleEdilenIsListesi?Ad=plan-ve-butce-komisyonu&Id=f72877d1-b469-037b-e050-007f01005610&Islem=f23daffa-eb3d-4289-adae-0ba21309580d&EsasTali=00000000-0000-0000-0000-000000000000',
       sourceLabel: 'TBMM Plan ve Bütçe Komisyonu iş listesi (2/4068)',

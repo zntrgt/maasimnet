@@ -71,8 +71,8 @@ const faqs = [
     a: '26 Ekim 2026’da TBMM Başkanlığına sunulan teklif, 5510 sayılı Kanun’a Geçici Madde 113 eklenmesini öneriyor. Metne göre 8 Eylül 1999 sonrası sigortalı olup sigortalılık süresi ve prim günü şartını sağlayan ancak yaş şartına takılanlar yazılı başvuruyla yaşlılık aylığı alabilecek. Bu bir tekliftir; komisyon ve Genel Kurul’dan geçip yayımlanmadıkça yürürlüğe girmez.'
   },
   {
-    q: 'YENİ Parti’nin kademeli emeklilik teklifi ne öngörüyor?',
-    a: 'Haberlere göre YENİ Parti Burdur Milletvekili İzzet Akbulut’un 16 Kasım 2026’da sunduğu ve TBMM’de 2/4068 esas numarasıyla 18 Kasım’da Plan ve Bütçe Komisyonuna havale edilen teklif, 9 Eylül 1999-30 Nisan 2008 arasında ilk kez sigortalı olanlar için giriş yılına göre kadın ve erkekte ayrı yıllık yaş kademeleri öneriyor; prim günü ve sigortalılık süresi değişmiyor. Haberlerde yaş rakamları yer almadı. Bu bir tekliftir; komisyon ve Genel Kurul’dan geçip Resmî Gazete’de yayımlanmadıkça yürürlüğe girmez.'
+    q: 'YENİ Parti’nin kademeli emeklilik teklifi geri çekildi mi?',
+    a: 'Evet. Haberlere göre YENİ Parti Burdur Milletvekili İzzet Akbulut’un 16 Kasım 2026’da sunduğu ve TBMM’de 2/4068 esas numarasıyla 18 Kasım’da Plan ve Bütçe Komisyonuna havale edilen teklif, TBMM komisyon listesinde “Geri Alındı – Geri Alındığı İçin İade” durumunda görünüyor; haberler geri alma tarihini 24 Kasım 2026 olarak veriyor. Teklif, 9 Eylül 1999-30 Nisan 2008 arasında ilk kez sigortalı olanlar için giriş yılına göre yıllık yaş kademeleri öneriyordu. Geri alınan teklif görüşülmez; komisyonda bekleyen kademeli emeklilik teklifi 2/3988 sayılı DEM Parti teklifidir.'
   },
   {
     q: 'Kademeli emeklilik dosyası Erdoğan’ın önünde mi?',
@@ -220,7 +220,7 @@ const page = `<!doctype html>
     <header class="ke-hero">
       <span class="ke-eyebrow">Sürekli Güncellenen Dosya</span>
       <h1>${esc(TITLE)}</h1>
-      <p class="ke-lead">Kademeli emeklilik henüz yasalaşmadı. 2/3988 ve 2/4068 sayılı kanun teklifleri TBMM’de komisyon aşamasında.</p>
+      <p class="ke-lead">Kademeli emeklilik henüz yasalaşmadı. 2/3988 sayılı kanun teklifi TBMM’de komisyon aşamasında; 2/4068 sayılı teklif geri alındı.</p>
 
       <div class="ke-status" aria-label="Kademeli emeklilik güncel durum">
         <div class="ke-status__main"><span>2026 güncel durum</span><strong>${esc(DATA.status)}</strong></div>
@@ -228,7 +228,7 @@ const page = `<!doctype html>
         <div class="ke-stat"><span>Resmî 2026 tablosu var mı?</span><strong>Hayır</strong></div>
         <div class="ke-stat"><span>Son kaynak kontrolü</span><strong>${esc(fmt(DATA.reviewedAt))}</strong></div>
       </div>
-      <div class="ke-update-note"><strong>Son resmî gelişme:</strong> ${esc(DATA.latestOfficialUpdate)} <a href="${S.proposal4068List}">TBMM Plan ve Bütçe Komisyonu iş listesi (2/4068)</a> · <a href="${S.proposal3988}">2/3988 sayılı teklifin TBMM kaydı</a>.</div>
+      <div class="ke-update-note"><strong>Son resmî gelişme:</strong> ${esc(DATA.latestOfficialUpdate)} <a href="${S.proposal4068Withdrawn}">TBMM Plan ve Bütçe Komisyonu esas havale listesi (2/4068: Geri Alındı)</a> · <a href="${S.proposal3988}">2/3988 sayılı teklifin TBMM kaydı</a>.</div>
       <p class="ke-calc-cta"><a href="#emadder-hesaplama"><strong>EMADDER önerisi uygulanırsa ne zaman emekli olurdunuz?</strong> Senaryonuzu hesaplayın →</a></p>
       <p><a href="#1999-2008">Yürürlükteki 4/A şartları</a> · <a href="#emadder-tablosu">EMADDER öneri tablosu</a> · <a href="#ornek-emeklilik-hesabi">Örnek emeklilik hesabı</a></p>
     </header>
