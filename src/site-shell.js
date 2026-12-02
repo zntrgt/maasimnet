@@ -25,11 +25,20 @@
   }, { once: true });
 
   document.addEventListener('click', event => {
-    const renewTrigger = event.target.closest('[data-cookiebot-renew]');
+    const renewTrigger = event.target?.closest?.('[data-cookiebot-renew]');
     if (renewTrigger) {
-      event.preventDefault();
-      if (window.Cookiebot?.renew) window.Cookiebot.renew();
-      else window.location.assign('/cerez-politikasi/');
+      const status = document.getElementById('cookie-preferences-status');
+      try {
+        if (typeof window.Cookiebot?.renew === 'function') {
+          window.Cookiebot.renew();
+          event.preventDefault();
+          if (status) status.textContent = 'Tercih penceresi açılmazsa sayfayı yenileyip tekrar deneyin. Çerez engelleyicileri izin penceresini de engelleyebilir.';
+          return;
+        }
+      } catch (_) {
+        // CMP unavailable: keep the real link usable, including its fragment.
+      }
+      if (status) status.textContent = 'Çerez tercih penceresi şu anda yüklenemedi. Sayfayı yenileyip tekrar deneyin; gerekirse çerez engelleyicinizi kontrol edin. İzinleriniz değiştirilmedi.';
       return;
     }
 
