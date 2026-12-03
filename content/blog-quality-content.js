@@ -15,7 +15,7 @@ const common = {
 export const blogQualityContent = {
   '2027-maas-zammi-beklentileri': {
     ...common,
-    reviewedAt: '10 Ekim 2026',
+    reviewedAt: '3 Aralık 2026',
     decisionTitle: '2027 maaş görüşmesine hangi veriyle hazırlanılmalı?',
     intro: 'Tek bir enflasyon oranını doğrudan zam oranı kabul etmek hatalıdır. Çalışan ve işveren, geçmiş satın alma gücü kaybını, ileriye dönük beklentiyi, piyasa ücret bandını ve rol değişimini ayrı kalemler halinde değerlendirmelidir.',
     rows: [
