@@ -70,8 +70,8 @@ const policyHtml = `<!doctype html>
     <div class="declaration-shell">${cookieDeclarationScript}</div>
 
     <h2>3. Tercihlerinizi değiştirme</h2>
-    <p>Sayfanın sol altındaki gizlilik düğmesini veya aşağıdaki bağlantıyı kullanarak izin tercihlerinizi istediğiniz zaman değiştirebilir ya da geri çekebilirsiniz.</p>
-    <div class="policy-actions"><a class="policy-button" href="#cookie-declaration" data-cookiebot-renew>Çerez tercihlerini aç</a></div>
+    <p>Aşağıdaki bağlantıyı kullanarak izin tercihlerinizi istediğiniz zaman değiştirebilir ya da geri çekebilirsiniz.</p>
+    <div class="policy-actions" id="cookie-preferences"><a class="policy-button" href="#cookie-preferences" data-cookiebot-renew>Çerez tercihlerini aç</a><p id="cookie-preferences-status" role="status" aria-live="polite">Tercih penceresi açılmazsa sayfayı yenileyip tekrar deneyin. İstatistik ve reklam izinleri siz onaylamadan etkinleştirilmez.</p></div>
 
     <h2>4. Google ve IAB izin sinyalleri</h2>
     <p>Google Consent Mode v2 izinleri başlangıçta reddedilmiş olarak ayarlanır. Analitik ve reklam etiketleri, Cookiebot üzerinden yaptığınız tercihlere göre çalışır. Güvenlik amaçlı depolama her zaman etkin kalır.</p>
@@ -80,7 +80,7 @@ const policyHtml = `<!doctype html>
     <h2>5. Politika güncellemeleri</h2>
     <p>Kullanılan araçlar, sağlayıcılar veya hukuki gereklilikler değiştiğinde bu politika güncellenebilir. Güncel tarih sayfanın üst kısmında gösterilir.</p>
   </article></main>
-  <script src="/assets/site-shell.js" defer></script>
+  <script src="/assets/site-shell.js" defer data-cookieconsent="ignore"></script>
 </body>
 </html>`;
 
