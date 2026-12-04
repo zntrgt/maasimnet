@@ -66,6 +66,7 @@ function mapEngineRowToUi(row) {
     extraGross: kurusToTl(row.extraGrossKurus),
     gross: kurusToTl(row.grossKurus),
     sgkBase: kurusToTl(row.sgkBaseKurus),
+    sgkCarryApplied: kurusToTl(row.sgkCarryAppliedKurus),
     incomeTaxBase: kurusToTl(row.incomeTaxBaseKurus),
     cumulativeTaxBase: kurusToTl(row.cumulativeTaxBaseKurus),
     workerSgk: kurusToTl(row.employeeSgkKurus),
@@ -214,6 +215,7 @@ function renderPayrollDetail(row) {
         <h4 class="mb-2 text-[11px] font-black uppercase tracking-wider text-slate-700">Matrah Bilgileri</h4>
         ${detailPair('Toplam Brüt', formatCurrency(row.gross))}
         ${detailPair('SGK / SGDP Matrahı', formatCurrency(row.sgkBase))}
+        ${row.sgkCarryApplied ? detailPair('Önceki aylardan devreden prim matrahı', formatCurrency(row.sgkCarryApplied)) : ''}
         ${detailPair('Net Maaş', formatCurrency(row.net), 'text-teal-700')}
       </section>
     </div>`;

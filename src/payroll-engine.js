@@ -122,11 +122,29 @@ export function calculatePayrollYear({
 
   let cumulativeTaxBaseKurus = 0;
   let cumulativeMinimumWageTaxBaseKurus = 0;
+  // Extra gross represents insurable non-wage payments (e.g. bonus/ikramiye).
+  // 5510 m.80: unpaid premium base from a bonus can use room in the next two months.
+  let pendingExtra = [];
 
   return baseGrossKurusByMonth.map((baseGrossKurus, month) => {
     const extraGrossKurus = extraGrossKurusByMonth[month];
     const grossKurus = baseGrossKurus + extraGrossKurus;
-    const sgkBaseKurus = Math.min(grossKurus, parameters.sgkCeilingKurus);
+    const ceilingKurus = parameters.sgkCeilingKurus;
+    const currentSgkBaseKurus = Math.min(grossKurus, ceilingKurus);
+    let roomKurus = baseGrossKurus > 0 ? ceilingKurus - currentSgkBaseKurus : 0;
+    let sgkCarryAppliedKurus = 0;
+    for (const carry of pendingExtra) {
+      const usedKurus = Math.min(carry.remainingKurus, roomKurus);
+      roomKurus -= usedKurus;
+      carry.remainingKurus -= usedKurus;
+      sgkCarryAppliedKurus += usedKurus;
+    }
+    pendingExtra = pendingExtra.filter(carry => carry.remainingKurus > 0 && month < carry.lastMonth);
+    const extraOverflowKurus = extraGrossKurus - Math.min(extraGrossKurus, Math.max(0, ceilingKurus - baseGrossKurus));
+    if (extraOverflowKurus > 0) {
+      pendingExtra.push({ remainingKurus: extraOverflowKurus, lastMonth: month + 2 });
+    }
+    const sgkBaseKurus = currentSgkBaseKurus + sgkCarryAppliedKurus;
 
     const employeeSgkOrSgdpKurus = multiplyRateRoundedKurus(
       sgkBaseKurus,
@@ -189,6 +207,7 @@ export function calculatePayrollYear({
       extraGrossKurus,
       grossKurus,
       sgkBaseKurus,
+      sgkCarryAppliedKurus,
       incomeTaxBaseKurus,
       cumulativeTaxBaseKurus,
       incomeTaxRatesPpm,

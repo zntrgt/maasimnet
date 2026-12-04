@@ -76,8 +76,13 @@ function addAssets(html, shellCss) {
   }
 
   if (!html.includes('/assets/site-shell.js')) {
-    html = html.replace(/<\/body>/i, '<script src="/assets/site-shell.js" defer></script></body>');
+    html = html.replace(/<\/body>/i, '<script src="/assets/site-shell.js" defer data-cookieconsent="ignore"></script></body>');
   }
+  // Navigation and consent-management controls must work even when statistics is denied.
+  html = html.replace(/<script\b[^>]*\bsrc=["']\/assets\/site-shell\.js(?:\?[^"']*)?["'][^>]*>/gi, tag =>
+    /\bdata-cookieconsent\s*=/.test(tag)
+      ? tag.replace(/\bdata-cookieconsent\s*=\s*["'][^"']*["']/i, 'data-cookieconsent="ignore"')
+      : tag.replace(/>$/, ' data-cookieconsent="ignore">'));
   return html;
 }
 

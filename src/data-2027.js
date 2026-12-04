@@ -17,13 +17,16 @@ export const DATA_2027 = Object.freeze({
   ].map(label => Object.freeze({ label, status: 'pending', value: null })))
 });
 
+export const ASSUMED_SGK_CEILING_MULTIPLIER = DATA_2026.publishedData.sgkCeiling.multiplier;
+export const estimateSgkCeiling = minimum => Math.round(minimum * ASSUMED_SGK_CEILING_MULTIPLIER * 100) / 100;
+
 const base = DATA_2026.payroll;
 function scenario(wageBps, taxBps) {
   const scale = (kurus, bps) => Math.round(kurus * (10000 + bps) / 10000) / 100;
   const minimum = scale(base.minimumGrossKurus, wageBps);
   return Object.freeze({
     status: 'estimated', wageBps, taxBps, minimum,
-    ceiling: Math.round(minimum * DATA_2026.publishedData.sgkCeiling.multiplier * 100) / 100,
+    ceiling: estimateSgkCeiling(minimum),
     brackets: Object.freeze(base.incomeTaxBrackets.filter(b => Number.isFinite(b.upToKurus)).map(b => scale(b.upToKurus, taxBps)))
   });
 }
