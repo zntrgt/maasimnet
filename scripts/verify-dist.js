@@ -71,7 +71,7 @@ for (const token of [
   'data-cookiebot-renew>Çerez Tercihleri'
 ]) if (!indexHtml.includes(token)) throw new Error(`Cookiebot veya Consent Mode production çıktısı eksik: ${token}`);
 if (indexHtml.includes('consent-manager.js') || indexHtml.includes('consent-manager.css') || indexHtml.includes('data-maasim-consent-bootstrap')) throw new Error('Eski özel izin yöneticisi production çıktısında kaldı.');
-if (!siteShellJs.includes('Cookiebot?.renew') || !siteShellJs.includes("localStorage.removeItem('maasim_consent_v1')")) throw new Error('Cookiebot tercih bağlantısı veya eski izin kaydı temizliği eksik.');
+if (!siteShellJs.includes('cmp.renew()') || !siteShellJs.includes("localStorage.removeItem('maasim_consent_v1')")) throw new Error('Cookiebot tercih bağlantısı veya eski izin kaydı temizliği eksik.');
 if (!cookiePolicy.includes('Çerez Politikası') || !cookiePolicy.includes('id="CookieDeclaration"') || !cookiePolicy.includes('/cd.js') || !cookiePolicy.includes('data-culture="TR"') || !cookiePolicy.includes('Google Advertising Products') || !cookiePolicy.includes('Reklamlar') || !cookiePolicy.includes('İzin verilene kadar kapalı')) throw new Error('Çerez politikası Cookiebot bildirimi, Türkçe kültür veya sağlayıcı kapsamını içermiyor.');
 
 const calculatorStart = indexHtml.indexOf('<section class="calculator-layout');

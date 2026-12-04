@@ -25,7 +25,7 @@ source = source.replace(
 );
 
 const oldAppModuleCheck = `if (!indexHtml.includes('<script type="module" src="/assets/app.js"></script>')) throw new Error('index.html merkezi app modülünü yüklemiyor.');`;
-const newAppModuleCheck = `const appScriptPattern = /<script type="module" src="\\/assets\\/app\\.js(?:\\?[^\"]*)?"><\\/script>/;\nif (!appScriptPattern.test(indexHtml)) throw new Error('index.html merkezi app modülünü yüklemiyor.');`;
+const newAppModuleCheck = `const appScriptPattern = /<script type="module" src="\\/assets\\/app\\.js(?:\\?[^\"]*)?" data-cookieconsent="ignore"><\\/script>/;\nif (!appScriptPattern.test(indexHtml)) throw new Error('index.html merkezi app modülünü yüklemiyor.');`;
 if (!source.includes(oldAppModuleCheck)) throw new Error('Eski app module dist doğrulaması bulunamadı.');
 source = source.replace(oldAppModuleCheck, newAppModuleCheck);
 

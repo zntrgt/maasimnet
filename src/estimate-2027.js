@@ -6,7 +6,7 @@ import {
   kurusToTl
 } from './payroll-engine.js';
 
-import { ESTIMATE_PRESETS_2027 } from './data-2027.js';
+import { ESTIMATE_PRESETS_2027, estimateSgkCeiling } from './data-2027.js';
 import { PAYROLL_PARAMETERS_2026 } from './parameters-2026.js';
 
 const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
@@ -47,8 +47,22 @@ export function estimateParameters(minimum,ceiling,thresholdsTl) {
     incomeTaxBrackets:thresholds.map((upToKurus,index)=>({upToKurus,ratePpm:RATE_PPM[index]})).concat({upToKurus:Infinity,ratePpm:RATE_PPM[4]})
   };
 }
+export function resolveEstimateCeiling(minimum, manual, manualCeiling) {
+  return manual ? manualCeiling : estimateSgkCeiling(minimum);
+}
+function syncEstimateCeiling(){
+ const manual = document.getElementById('estimate-sgk-manual').checked;
+ const field = document.getElementById('estimate-sgk-ceiling');
+ field.readOnly = !manual;
+ if (!manual) {
+  const ceiling = resolveEstimateCeiling(numberValue('estimate-minimum-gross'), false);
+  field.value = Number.isFinite(ceiling) ? String(ceiling).replace('.', ',') : '';
+ }
+}
 function buildParameters(){
- return estimateParameters(numberValue('estimate-minimum-gross'),numberValue('estimate-sgk-ceiling'),[1,2,3,4].map(i=>numberValue('estimate-bracket-'+i)));
+ const minimum = numberValue('estimate-minimum-gross');
+ const ceiling = resolveEstimateCeiling(minimum, document.getElementById('estimate-sgk-manual').checked, numberValue('estimate-sgk-ceiling'));
+ return estimateParameters(minimum,ceiling,[1,2,3,4].map(i=>numberValue('estimate-bracket-'+i)));
 }
 function salaryKurus(tl){
  if(!Number.isFinite(tl)||tl<=0||tl>MAX_SALARY_TL) throw new Error('0 TL üzerinde ve en fazla 10.000.000 TL tutarında geçerli maaş gir.');
@@ -189,7 +203,8 @@ function applyPreset(name) {
   const preset = ESTIMATE_PRESETS_2027[name];
   if (!preset) return;
   document.getElementById('estimate-minimum-gross').value = String(preset.minimum).replace('.', ',');
-  document.getElementById('estimate-sgk-ceiling').value = String(preset.ceiling).replace('.', ',');
+  document.getElementById('estimate-sgk-manual').checked = false;
+  syncEstimateCeiling();
   preset.brackets.forEach((value, index) => {
     document.getElementById(`estimate-bracket-${index + 1}`).value = String(value).replace('.', ',');
   });
@@ -201,9 +216,15 @@ function applyPreset(name) {
 
 if(typeof document!=='undefined'){
 document.querySelectorAll('[data-estimate-input]').forEach(input=>input.addEventListener('input',()=>{
+ if(input.id==='estimate-minimum-gross') syncEstimateCeiling();
  if(input.id!=='estimate-salary')document.querySelectorAll('[data-estimate-preset]').forEach(b=>b.setAttribute('aria-pressed','false'));
  render();
 }));
+document.getElementById('estimate-sgk-manual').addEventListener('change', () => {
+ syncEstimateCeiling();
+ document.querySelectorAll('[data-estimate-preset]').forEach(b=>b.setAttribute('aria-pressed','false'));
+ render();
+});
 document.querySelectorAll('[data-estimate-entry]').forEach(button=>button.addEventListener('click',()=>setEntry(button.dataset.estimateEntry)));
 function selectRaise(rate){
  if(rate==='custom'&&!document.getElementById('estimate-custom-rate').value.trim()){
