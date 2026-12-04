@@ -92,7 +92,7 @@ try {
   assert.match(home.text, /data-fintech-first-paint="v2"/);
   assert.doesNotMatch(home.text, /<link\b[^>]*href=["']\/assets\/styles\.css["']/i);
   assert.match(home.text, /\.calculator-layout/);
-  assert.match(home.text, /<script type="module" src="\/assets\/app\.js\?[^\"]*rev=[^\"]+"><\/script>/);
+  assert.match(home.text, /<script type="module" src="\/assets\/app\.js\?[^\"]*rev=[^\"]+" data-cookieconsent="ignore"><\/script>/);
   assert.match(home.text, /class="mobile-payroll-table"/);
   assert.match(home.text, /calculateAndShowPayroll\(\)/);
   assert.match(home.text, />Vergi Dilimi<\/th>/);
