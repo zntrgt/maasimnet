@@ -18,6 +18,8 @@ export const SITE_METADATA = Object.freeze({
   releaseVersion: '1.22.0-annual-data-calculators'
 });
 
+// Tarih politikası: metin, tablo veya parametre değişikliğinde ilgili sayfanın modifiedAt kaydını güncelle.
+// Stil, footer, ortak bileşen ve build tarihi tek başına modifiedAt değişikliğine neden olmaz.
 const PAGE_OVERRIDES = Object.freeze({
   '/senaryolar/': Object.freeze({ modifiedAt: '2026-11-25' }),
   '/temmuz-zam-senaryosu/': Object.freeze({ modifiedAt: '2026-11-25' }),
@@ -26,7 +28,7 @@ const PAGE_OVERRIDES = Object.freeze({
   '/net-maastan-kidem-tazminati-hesaplama/': Object.freeze({ publishedAt: '2026-11-25', modifiedAt: '2026-11-25' }),
   '/vergi-dilimi-hesaplama/': Object.freeze({ publishedAt: '2026-07-29', modifiedAt: '2026-11-25', reviewedAt: '2026-11-25' }),
   '/isveren-maliyeti-hesaplama/': Object.freeze({ publishedAt: '2026-07-29', modifiedAt: '2026-11-25', reviewedAt: '2026-11-25' }),
-  '/2027-maas-hesaplama/': Object.freeze({ publishedAt: '2026-07-30', modifiedAt: '2026-11-26', reviewedAt: DATA_2027.checkedAt }),
+  '/2027-maas-hesaplama/': Object.freeze({ publishedAt: '2026-07-30', modifiedAt: DATA_2027.checkedAt > '2026-11-26' ? DATA_2027.checkedAt : '2026-11-26', reviewedAt: DATA_2027.checkedAt }),
   '/veriler/': Object.freeze({ publishedAt: '2026-11-25', modifiedAt: DATA_2027.checkedAt }),
   '/veriler/2027/': Object.freeze({ publishedAt: '2026-11-25', modifiedAt: DATA_2027.checkedAt, reviewedAt: DATA_2027.checkedAt }),
   '/blog/': Object.freeze({ modifiedAt: '2026-10-10' }),
@@ -71,7 +73,7 @@ const PAGE_OVERRIDES = Object.freeze({
   '/emekli-promosyonu/': Object.freeze({ publishedAt: '2026-10-10', modifiedAt: PROMO_CHECKED_AT }),
   '/fazla-mesai-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-09-04' }),
   '/yillik-izin-ucreti-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-09-04' }),
-  '/asgari-ucret-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-10-10' }),
+  '/asgari-ucret-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: DATA_2027.minimumWage.status !== 'pending' ? DATA_2027.minimumWage.lastChecked : '2026-10-10', reviewedAt: DATA_2027.minimumWage.status !== 'pending' ? DATA_2027.minimumWage.lastChecked : DATA_2026.checkedAt }),
   '/maas-zam-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-09-04', reviewedAt: '2026-09-04' }),
   '/resmi-tatil-mesai-ucreti-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-09-04' }),
   '/hafta-tatili-ucreti-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-09-04' }),
