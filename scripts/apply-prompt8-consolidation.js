@@ -14,6 +14,12 @@ const hubPath='/blog/yan-haklar-ve-vergi/';
 const hubTitle='2026 Yan Haklar ve Vergi Rehberi: Çalışanlar ve İşverenler İçin';
 const hubDescription='2026 yemek kartı, işveren katkılı BES, ev ofis desteği ve esnek yan hakların gelir vergisi ve SGK etkilerini, bordro verileri ve kaynaklarıyla inceleyin.';
 export const gross100kDescription='100.000 TL brüt maaşın 2026 yılı için 12 aylık netini, yıllık toplam kazancı, vergi dilimlerini ve işveren maliyetini hesaplanan örnek tabloyla karşılaştırın.';
+const scenarioDescriptions=Object.freeze({
+  "senaryolar": "2026 maaş senaryolarında sabit brüt ve net ücretleri, Temmuz zammını, prim ödemesini ve emekli çalışan örneklerini yıllık net gelir açısından karşılaştırın.",
+  "temmuz-zam-senaryosu": "2026 yılında Temmuz ayında 100.000 TL brüt ücretin 150.000 TL’ye yükselmesinin aylık ve yıllık net maaşa etkisini zamsız senaryo ile karşılaştırın.",
+  "prim-ikramiye-maas-hesaplama": "2026 yılında 100.000 TL brüt maaşa eklenen 50.000 TL primin Nisan ve Haziran aylarında net ücrete, vergi dilimine ve yıllık kazanca etkisini inceleyin.",
+  "is-degisikligi-vergi-matrahi": "2026 yılında iş değişikliğinde kümülatif gelir vergisi matrahının net maaşa etkisini, örnek hesaplamaları ve birden fazla işverenden ücret kurallarını inceleyin."
+});
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const fileFor=(dist,route)=>join(dist,route.replace(/^\/+|\/+$/g,''),'index.html');
 const sourceRoute=slug=>'/blog/'+slug+'/';
@@ -215,6 +221,9 @@ export async function applyPrompt8Consolidation(dist){
      for(const [from,to] of Object.entries({...CONSOLIDATED_REDIRECTS,...RETIRED_GUIDE_REDIRECTS}))html=html.split(ORIGIN+from).join(ORIGIN+to);
    }
    if(file.endsWith('.html')&&/(100000-brut-maas-hesaplama|prim-ikramiye-maas-hesaplama|is-degisikligi-vergi-matrahi|senaryolar|temmuz-zam-senaryosu|emekli-calisan-maas-hesaplama|isveren-maliyeti-hesaplama|asgari-ucret-isveren-maliyeti|vergi-dilimi-hesaplama)\/index\.html$/.test(file))html=expandSgdp(html);
+   const scenarioSlug=file.match(/([^/]+)\/index\.html$/)?.[1];
+   const description=scenarioDescriptions[scenarioSlug];
+   if(description)html=html.replace(/<meta\b[^>]*name="description"[^>]*>/i,'<meta name="description" content="'+esc(description)+'">').replace(/(<meta\b[^>]*(?:property="og:description"|name="twitter:description")[^>]*content=")[^"]*"/gi,'$1'+esc(description)+'"');
    if(html!==old){await writeFile(file,html);rewritten++;}
  }
  console.log('Prompt 8 içerik birleştirme: '+consolidatedBlogSlugs.size+' eski yazı, 1 yeni yan haklar rehberi; '+rewritten+' bağlantı/metin dosyası güncellendi.');
