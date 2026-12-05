@@ -6,7 +6,7 @@ import {
   kurusToTl
 } from './payroll-engine.js';
 
-import { ESTIMATE_PRESETS_2027, estimateSgkCeiling } from './data-2027.js';
+import { ESTIMATE_PRESETS_2027, estimateSgkCeiling, officialValue, PARAMETERS_2027 } from './data-2027.js';
 import { PAYROLL_PARAMETERS_2026 } from './parameters-2026.js';
 
 const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
@@ -34,7 +34,11 @@ export function parseEstimateNumber(value) {
   return NaN;
 }
 const numberValue = id => parseEstimateNumber(document.getElementById(id)?.value);
-export function estimateParameters(minimum,ceiling,thresholdsTl) {
+export function estimateParameters(minimum,ceiling,thresholdsTl, records=PARAMETERS_2027) {
+  const value=(k,f)=>officialValue(k,records)??f;
+  minimum=value('asgari_ucret_brut',minimum*100)/100;
+  ceiling=value('sgk_tavan',ceiling*100)/100;
+  thresholdsTl=thresholdsTl.map((v,i)=>value('gv_esik_'+(i+1),v*100)/100);
   if(![minimum,ceiling,...thresholdsTl].every(v=>Number.isFinite(v)&&v>0&&v<=MAX_PARAM_TL)||thresholdsTl.length!==4) throw new Error('Tahmini bordro parametreleri pozitif ve geçerli olmalıdır.');
   const thresholds=thresholdsTl.map(tlToKurus);
   if(thresholds.some((v,i)=>i>0&&v<=thresholds[i-1])) throw new Error('Vergi dilimi eşikleri küçükten büyüğe sıralanmalıdır.');
@@ -43,19 +47,22 @@ export function estimateParameters(minimum,ceiling,thresholdsTl) {
     ...PAYROLL_PARAMETERS_2026,
     year:2027,
     minimumGrossKurus:tlToKurus(minimum),
-    referenceMinimumNetKurus:0,
+    referenceMinimumNetKurus:value('asgari_ucret_net',0),
+    stampTaxRatePpm:value('damga_vergisi',PAYROLL_PARAMETERS_2026.stampTaxRatePpm),
+    employeeRatesPpm:{...PAYROLL_PARAMETERS_2026.employeeRatesPpm,sgk:value('sgk_isci',PAYROLL_PARAMETERS_2026.employeeRatesPpm.sgk),unemployment:value('issizlik_isci',PAYROLL_PARAMETERS_2026.employeeRatesPpm.unemployment)},
+    employerRatesPpm:{...PAYROLL_PARAMETERS_2026.employerRatesPpm,manufacturing:value('sgk_isveren_imalat',PAYROLL_PARAMETERS_2026.employerRatesPpm.manufacturing),other:value('sgk_isveren_diger',PAYROLL_PARAMETERS_2026.employerRatesPpm.other),none:value('sgk_isveren_indirimsiz',PAYROLL_PARAMETERS_2026.employerRatesPpm.none),unemployment:value('issizlik_isveren',PAYROLL_PARAMETERS_2026.employerRatesPpm.unemployment)},
     sgkCeilingKurus:tlToKurus(ceiling),
     incomeTaxBrackets:thresholds.map((upToKurus,index)=>({upToKurus,ratePpm:RATE_PPM[index]})).concat({upToKurus:Infinity,ratePpm:RATE_PPM[4]})
   };
 }
 export function resolveEstimateCeiling(minimum, manual, manualCeiling) {
-  return manual ? manualCeiling : estimateSgkCeiling(minimum);
+  return officialValue('sgk_tavan')!==null ? officialValue('sgk_tavan')/100 : manual ? manualCeiling : estimateSgkCeiling(minimum);
 }
 function syncEstimateCeiling(){
  const manual = document.getElementById('estimate-sgk-manual').checked;
  const field = document.getElementById('estimate-sgk-ceiling');
- field.readOnly = !manual;
- if (!manual) {
+ field.readOnly = !manual || officialValue('sgk_tavan')!==null;
+ if (!manual || officialValue('sgk_tavan')!==null) {
   const ceiling = resolveEstimateCeiling(numberValue('estimate-minimum-gross'), false);
   field.value = Number.isFinite(ceiling) ? String(ceiling).replace('.', ',') : '';
  }
@@ -174,7 +181,7 @@ function render() {
     document.getElementById('estimate-table-body').innerHTML = renderEstimateMonthlyRows(rows);
 
     document.getElementById('estimate-assumption-summary').textContent =
-      `${currentMode === 'net' ? money(target) + ' hedef net' : money(target) + ' brüt'}; ${money(numberValue('estimate-minimum-gross'))} tahmini asgari brüt ve ${money(numberValue('estimate-sgk-ceiling'))} tahmini SGK tavanıyla hesaplandı.`;
+      `${currentMode === 'net' ? money(target) + ' hedef net' : money(target) + ' brüt'}; ${money(parameters.minimumGrossKurus/100)} ${officialValue('asgari_ucret_brut')!==null?'resmî':'tahmini'} asgari brüt ve ${money(parameters.sgkCeilingKurus/100)} ${officialValue('sgk_tavan')!==null?'resmî':'tahmini'} SGK tavanıyla hesaplandı.`;
   } catch (error) {
     for(const id of ['estimate-primary-value','estimate-metric-one','estimate-employer-cost','estimate-effective-rate'])document.getElementById(id).textContent='—';
     for(const id of ['estimate-compare-body','estimate-table-body'])document.getElementById(id).innerHTML='';
@@ -226,6 +233,8 @@ function applyPreset(name) {
 }
 
 if(typeof document!=='undefined'){
+for(const [id,key] of [['estimate-minimum-gross','asgari_ucret_brut'],['estimate-sgk-ceiling','sgk_tavan'],...[1,2,3,4].map(i=>['estimate-bracket-'+i,'gv_esik_'+i])]){const v=officialValue(key);if(v!==null){const field=document.getElementById(id);field.value=String(v/100);field.readOnly=true;const label=document.querySelector('label[for="'+id+'"] small');if(label)label.textContent='Resmî';}}
+if(officialValue('sgk_tavan')!==null)document.getElementById('estimate-sgk-manual').disabled=true;
 document.querySelectorAll('[data-estimate-input]').forEach(input=>input.addEventListener('input',()=>{
  if(input.id==='estimate-minimum-gross') syncEstimateCeiling();
  if(input.id!=='estimate-salary')document.querySelectorAll('[data-estimate-preset]').forEach(b=>b.setAttribute('aria-pressed','false'));

@@ -1,7 +1,7 @@
 import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
-import { DATA_2027, ESTIMATE_PRESETS_2027 } from '../src/data-2027.js';
+import { DATA_2027, ESTIMATE_PRESETS_2027, PARAMETERS_2027, parameterStatus2027 } from '../src/data-2027.js';
 import { compareRaises, estimateParameters, rowsFor, renderEstimateComparisonRows, renderEstimateMonthlyRows, DEFAULT_ESTIMATE_SALARY_TL } from '../src/estimate-2027.js';
 
 const dist = join(process.cwd(), 'dist');
@@ -26,7 +26,7 @@ for (const token of [
   '<link rel="modulepreload" href="/assets/estimate-2027.js">',
   '<link rel="modulepreload" href="/assets/payroll-engine.js">',
   '<link rel="modulepreload" href="/assets/parameters-2026.js">',
-  'Tahmin aracı · 2027 asgari ücreti ve vergi dilimleri henüz açıklanmadı. Yeniden değerleme oranı %27,83 (24 Kasım 2026).',
+  parameterStatus2027().text,
   'Bu bir tahmin aracıdır; bordro veya resmî hesaplama değildir.',
   'Son uyarı: Sonuçlar resmî değildir',
   '<h1>2027 Brütten Nete Maaş Hesaplama ve Netten Brüte Tahmin</h1>',
@@ -197,3 +197,32 @@ assert.equal((faqHtml.match(/<summary><h3>/g)||[]).length,10);
 for(const id of ['senaryolar','aylik-tablo','nasil-hesaplanir','sss']){assert.ok(html.includes('id="'+id+'"'));assert.ok(html.includes('href="#'+id+'"'));}
 assert.ok(html.indexOf('class="estimate-review-line"')>html.indexOf('id="estimate-error"'));
 assert.ok(html.indexOf('599 sıra numaralı VUK Genel Tebliği')>html.indexOf('Metodoloji ve kaynak tabanı'));
+
+const {officialValue,minimumWageRecord2027}=await import('../src/data-2027.js');
+const {parameterTable,parameterCsv}=await import('./add-annual-data-hub.js');
+const {renderMinimumWagePage,OFFICIAL_2027_TITLE}=await import('./add-minimum-wage-calculator.js');
+const fixture=PARAMETERS_2027.map(p=>p.key==='asgari_ucret_brut'||p.key==='asgari_ucret_net'?{...p,status:'aciklandi',value:p.key==='asgari_ucret_brut'?3303000:2807550,effective_from:'2027-01-01',source_name:'Test fixture',source_url:'https://www.resmigazete.gov.tr/',source_date:'2026-11-25'}:p);
+assert.equal(parameterStatus2027().announced,0);
+assert.equal(parameterStatus2027().total,16);
+assert.ok(parameterStatus2027().text.includes('(0/16 bordro parametresi açıklandı)'));
+assert.ok(annualHtml.includes('Resmî olarak açıklanan: 0/16 parametre'));
+assert.equal(parameterStatus2027(fixture).announced,2);
+assert.equal(parameterStatus2027(fixture).total,16);
+assert.ok(parameterStatus2027(fixture).text.includes('(2/16 bordro parametresi açıklandı)'));
+assert.ok(parameterStatus2027(fixture).text.includes('Asgari ücret resmî; vergi dilimleri tahmini; SGK tavanı tahmini'));
+const partialParameters=estimateParameters(middle.minimum,middle.ceiling,middle.brackets,fixture);
+assert.equal(partialParameters.minimumGrossKurus,3303000);
+assert.equal(partialParameters.referenceMinimumNetKurus,2807550);
+assert.equal(partialParameters.sgkCeilingKurus,Math.round(middle.ceiling*100));
+assert.ok(parameterTable(fixture).includes('33.030,00 TL'));
+assert.ok(parameterCsv(fixture).includes('"3303000"'));
+const officialWagePage=renderMinimumWagePage({official2027:true,record:minimumWageRecord2027(fixture)});
+assert.ok(officialWagePage.includes('<title>'+OFFICIAL_2027_TITLE+'</title>'));
+assert.ok(officialWagePage.includes('<h1>Asgari Ücret Hesaplama 2027</h1>'));
+assert.ok(officialWagePage.includes('2027 · Resmî asgari ücret'));
+assert.ok(officialWagePage.includes('data-minimum-wage-2027="official"'));
+assert.ok(officialWagePage.includes('33.030,00 TL'));
+assert.equal(await readFile(join(dist,'veriler/2027/parametreler.csv'),'utf8'),parameterCsv());
+assert.ok(annualHtml.includes('parametreler.csv'));
+assert.ok((await readFile(join(dist,'veriler/2026/index.html'),'utf8')).includes('2026 parametre bazında kaynaklar'));
+assert.throws(()=>officialValue('asgari_ucret_brut',fixture.map(p=>p.key==='asgari_ucret_brut'?{...p,source_url:null}:p)));
