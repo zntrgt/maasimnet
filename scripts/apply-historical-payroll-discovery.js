@@ -47,7 +47,8 @@ export async function applyHistoricalPayrollDiscovery(dist) {
 
   const homeFile = join(dist, 'index.html');
   let home = await readFile(homeFile, 'utf8');
-  if (!home.includes(MARKER)) home = home.replace(/<\/main>/i, `${section('calculator-discovery--historical-home')}</main>`);
+  const homeLink='<p class="historical-payroll-link" data-historical-home-link="v1"><a href="/hesaplama-araclari/#historical-payroll-calculators">Geçmiş yıllar için maaş hesaplama (2020–2025)</a></p>';
+  if (!home.includes('data-historical-home-link="v1"')) home=home.replace(/<\/main>/i,homeLink+'</main>');
   await writeFile(homeFile, home, 'utf8');
 
   return Object.freeze({ tools: TOOLS.length, pages: 2 });
