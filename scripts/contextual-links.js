@@ -70,7 +70,7 @@ export const CONTEXTUAL_LINKS=Object.freeze({
  '/isveren-maliyeti-hesaplama/':['/','/sgk-prim-hesaplama/','/blog/2026-sgk-tavani/'],
  '/vergi-dilimi-hesaplama/':['/','/blog/2026-maas-vergi-dilimleri/','/is-degisikligi-vergi-matrahi/'],
  '/blog/2026-maas-vergi-dilimleri/':['/vergi-dilimi-hesaplama/','/','/2027-maas-hesaplama/'],
- '/blog/is-degisikliginde-vergi-matrahi/':['/vergi-dilimi-hesaplama/','/'],
+ '/is-degisikligi-vergi-matrahi/':['/vergi-dilimi-hesaplama/','/'],
  '/blog/netten-brute-maas-neden-aylik-degisir/':['/','/vergi-dilimi-hesaplama/','/2027-maas-hesaplama/'],
  '/asgari-ucret-hesaplama/':['/gunluk-ucret-hesaplama/','/isveren-maliyeti-hesaplama/','/veriler/2026/','/2027-maas-hesaplama/'],
  '/sgk-prim-hesaplama/':['/is-goremezlik-odenegi-hesaplama/','/blog/2026-sgk-tavani/','/isveren-maliyeti-hesaplama/'],
