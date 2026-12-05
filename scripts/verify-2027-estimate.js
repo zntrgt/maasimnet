@@ -1,7 +1,7 @@
 import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
-import { DATA_2027, ESTIMATE_PRESETS_2027 } from '../src/data-2027.js';
+import { DATA_2027, ESTIMATE_PRESETS_2027, PARAMETERS_2027, parameterStatus2027 } from '../src/data-2027.js';
 import { compareRaises, estimateParameters, rowsFor, renderEstimateComparisonRows, renderEstimateMonthlyRows, DEFAULT_ESTIMATE_SALARY_TL } from '../src/estimate-2027.js';
 
 const dist = join(process.cwd(), 'dist');
@@ -26,7 +26,7 @@ for (const token of [
   '<link rel="modulepreload" href="/assets/estimate-2027.js">',
   '<link rel="modulepreload" href="/assets/payroll-engine.js">',
   '<link rel="modulepreload" href="/assets/parameters-2026.js">',
-  'Tahmin aracı · 2027 asgari ücreti ve vergi dilimleri henüz açıklanmadı. Yeniden değerleme oranı %27,83 (24 Kasım 2026).',
+  parameterStatus2027().text,
   'Bu bir tahmin aracıdır; bordro veya resmî hesaplama değildir.',
   'Son uyarı: Sonuçlar resmî değildir',
   '<h1>2027 Brütten Nete Maaş Hesaplama ve Netten Brüte Tahmin</h1>',
