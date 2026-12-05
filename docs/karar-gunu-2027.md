@@ -21,7 +21,7 @@ Hedef: 12–15 Aralık 2026. PR #148 sonrası ayrı teknik PR (Prompt 5A), Promp
 - [ ] Net ücretin hangi prim, gelir/damga vergisi istisnası ve yuvarlama esasına dayandığını doğrula; yalnızca brütten türetilen tutarı resmî net diye kaydetme.
 - [ ] [SGK](https://www.sgk.gov.tr/) ve [GİB](https://www.gib.gov.tr/) belgelerinden SGK taban/tavan, ücret gelir vergisi tarifesi (dört eşik ve tüm oranlar), damga vergisi, işçi/işveren primleri ve istisnaları kontrol et.
 - [ ] Kıdem tavanı için ilgili resmî dönem belgesini ayrıca kontrol et; açıklanmamışsa 2027 tavanını tahminle doldurma.
-- [ ] Basın açıklaması ile yayımlanmış karar arasında fark varsa kesinleşme durumunu açıkça yaz; mevcut asgari ücret resmî kaynak koruması Resmî Gazete URL'si gerektirir. Bu korumayı geçici olarak devre dışı bırakma; eksik belgeyi bekle veya yalnızca kaynaklı bilgilendirme yayımla.
+- [ ] Basın açıklaması ile yayımlanmış karar arasında fark varsa kesinleşme durumunu açıkça yaz; ÇSGB duyurusu doğrulanmışsa iki ücret kaydını duyuruldu durumuyla kaydet; Resmî Gazete yayımına kadar kesinleşmiş sayma. Resmî Gazete yayımlandığında kaynak, tarih ve durum alanlarını güncelle; farklılık varsa tutarı düzelt.
 - [ ] YDO'nun 2026 yılı yeniden değerleme oranı olduğunu, 2027 bordro tarifesinin kendisi olmadığını koru; bunu 16 bordro parametresi sayacına dahil etme.
 
 ## 2. T+30–90 dakika — merkezi veri kaydı ve mod seçimi
@@ -31,7 +31,7 @@ Hedef: 12–15 Aralık 2026. PR #148 sonrası ayrı teknik PR (Prompt 5A), Promp
 - [ ] Brüt/net: `asgari_ucret_brut`, `asgari_ucret_net`; aylık SGK sınırları: `sgk_taban`, `sgk_tavan`; kıdem: `kidem_tavani`. Parasal değerleri tam sayı kuruş olarak gir.
 - [ ] Vergi eşikleri: `gv_esik_1`–`gv_esik_4`; pozitif ve artan olmalı. Vergi oranlarını ve istisnaları Prompt 5A'da hazırlanan gerçek motor şemasına göre doğrula. Prim ve vergi oranları ppm (yüzde × 10.000), YDO bps (yüzde × 100); birimleri karıştırma.
 - [ ] `damga_vergisi`, `sgk_isci`, `sgk_isveren_imalat`, `sgk_isveren_diger`, `sgk_isveren_indirimsiz`, `issizlik_isci`, `issizlik_isveren` alanlarını belge ve ilgili çalışan/işveren kapsamıyla eşleştir. İndirim veya teşvikleri varsayımla resmî sayma.
-- [ ] Açıklanmayan kayıtlar `value: null`, `status: 'bekleniyor'` olarak kalsın. Senaryo değerleri ayrı ve açıkça tahmini olsun. Kaynak tarihini yayın tarihiyle, kontrol tarihini son gerçek incelemeyle karıştırma.
+- [ ] ÇSGB duyurusu için `status: 'duyuruldu'` ve doğrulanmış ÇSGB kaynağı kullan. Açıklanmayan kayıtlar `value: null`, `status: 'bekleniyor'` olarak kalsın. Senaryo değerleri ayrı ve açıkça tahmini olsun. Kaynak tarihini yayın tarihiyle, kontrol tarihini son gerçek incelemeyle karıştırma.
 - [ ] `ASGARI_UCRET_2027_RESMI` bayrağının iki doğrulanmış asgari ücret kaydından otomatik türediğini kontrol et; elle true yapma. Diğer resmî mod koşullarının gerçek motor girdilerinden türediğini doğrula.
 - [ ] Mod seçimi: hiç bordro parametresi açıklanmamışsa tahmin; bazıları açıklanmışsa kısmen resmî (resmî değerler kilitli, eksikler tahmini); bütün gerekli bordro kuralları doğrulanmışsa tamamen resmî. Sayaç tek başına tam resmî mod izni değildir; kıdem tavanı ayrı hesaplayıcıya aittir.
 
