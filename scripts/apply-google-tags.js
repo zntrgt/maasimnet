@@ -12,7 +12,6 @@ const ADSENSE_ACCOUNT_META = `<meta name="google-adsense-account" content="${ADS
 
 const googleTagLoader = `<script data-cookieconsent="ignore" ${GOOGLE_TAG_MARKER}>
 (() => {
-  if(window.__maasimSharedVisit)return;
   const measurementId = '${GA_MEASUREMENT_ID}';
   const adsenseClient = '${ADSENSE_CLIENT}';
   let analyticsLoaded = false;
@@ -36,7 +35,8 @@ const googleTagLoader = `<script data-cookieconsent="ignore" ${GOOGLE_TAG_MARKER
     window.gtag = window.gtag || function gtag() { window.dataLayer.push(arguments); };
     window.gtag('consent', 'update', { analytics_storage: 'granted' });
     window.gtag('js', new Date());
-    window.gtag('config', measurementId, { send_page_view: true });
+    const pageLocation = window.__maasimCalculationLocation?.pageLocation;
+    window.gtag('config', measurementId, { send_page_view: true, ...(pageLocation ? { page_location: pageLocation } : {}) });
     loadExternalScript('maasim-ga4-script', 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId));
   };
 
@@ -99,7 +99,6 @@ const googleTagLoader = `<script data-cookieconsent="ignore" ${GOOGLE_TAG_MARKER
 
 const calculatorAnalyticsLoader = `<script data-cookieconsent="ignore" ${CALCULATOR_ANALYTICS_MARKER}>
 (() => {
-  if(window.__maasimSharedVisit)return;
   let loaded = false;
   let interacted = false;
 
