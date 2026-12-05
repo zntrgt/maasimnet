@@ -1,3 +1,4 @@
+import { minimumWageRecord2027, parameterStatus2027 } from '../src/data-2027.js';
 const GIB = 'https://gib.gov.tr/vergi-konulari/1/11_ucret_geliri/11/73/327';
 const SGK = 'https://www.sgk.gov.tr/Content/Post/2e0c9e1a-2cfe-4456-af10-49d3de0c58ba/Prime-Esas-Kazanc-Miktarlari-2026-01-14-10-35-39';
 const CSGB = 'https://csgb.gov.tr/tr/istatistikler/calisma-hayati-istatistikleri/kidem-tazminati-tavan-miktari/';
@@ -21,11 +22,11 @@ export const blogQualityContent = {
     rows: [
       ['Gerçekleşen enflasyon', 'Geçmiş kaybı ölçer', 'TÜİK aylık ve yıllık TÜFE', 'Tek başına gelecek zammı belirlemez'],
       ['İleriye dönük beklenti', 'Yeni ücretin aşınma riskini gösterir', 'TCMB raporu ve beklenti anketi', 'Tahmin, kesinleşmiş oran değildir'],
-      ['Asgari ücret kararı', 'Taban ücreti, SGK tabanını ve tavanını belirler', 'Asgari Ücret Tespit Komisyonu', 'Aralıkta açıklanması beklenir; önceden kesin değildir'],
+      ['Asgari ücret kararı', 'Taban ücreti, SGK tabanını ve tavanını belirler', 'Asgari Ücret Tespit Komisyonu', minimumWageRecord2027().status==='pending'?'Aralıkta açıklanması beklenir; önceden kesin değildir':minimumWageRecord2027().status==='announced'?'Duyuruldu; Resmî Gazete bekleniyor':'Resmî tutarlar kaynaklarıyla kaydedildi'],
       ['Piyasa ücret bandı', 'Rolün yeniden işe alım maliyetini gösterir', 'Sektör ve kıdem bazlı veri', 'Şirket içi unvanla sınırlı kalmayın'],
       ['Performans ve rol kapsamı', 'Kişisel değer artışını ölçer', 'Hedef, sorumluluk ve terfi', 'Enflasyon telafisiyle karıştırmayın']
     ],
-    checklist: ['Mevcut yıllık brüt ve 12 aylık ortalama neti çıkarın.', 'Enflasyon telafisi, performans ve terfi beklentisini ayrı yazın.', 'Alt, orta ve üst zam senaryolarını karşılaştırın.', 'Yeni vergi ve SGK parametreleri açıklanana kadar net rakamı kesin sonuç gibi sunmayın.'],
+    checklist: ['Mevcut yıllık brüt ve 12 aylık ortalama neti çıkarın.', 'Enflasyon telafisi, performans ve terfi beklentisini ayrı yazın.', 'Alt, orta ve üst zam senaryolarını karşılaştırın.', parameterStatus2027().full?'Doğrulanmış 2027 bordro parametreleriyle yıllık neti karşılaştırın.':'Eksik vergi ve SGK parametreleri doğrulanana kadar net rakamı kesin sonuç gibi sunmayın.'],
     mistakes: 'En büyük hata, TCMB tahminini veya tek bir piyasa beklentisini “resmî zam oranı” gibi sunmaktır. Bu yaklaşım hem finansal karar kalitesini düşürür hem de içeriğin güvenilirliğini zedeler.',
     extraFaq: [['2027 zam görüşmesinde brüt mü net mi konuşulmalı?', 'Karşılaştırma brüt üzerinden kurulmalı; karar etkisi 12 aylık ortalama net ve toplam paketle ayrıca gösterilmelidir.'], ['Enflasyon kadar zam almak satın alma gücünü tamamen korur mu?', 'Her zaman değil. Vergi dilimi, yan haklar, harcama sepeti ve zam tarihi çalışanın gerçek sonucunu değiştirebilir.']],
     sources: [[GIB, 'GİB ücret gelirleri ve vergi tarifesi'], [SGK, 'SGK prime esas kazanç sınırları']],
