@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { runPayrollAudit } from '../src/payroll-audit.js';
 import { TRANSPARENCY_ROUTES } from './apply-editorial-transparency.js';
 import { EDITORIAL_AUTHORITY } from '../content/editorial-authority.js';
 import { SITE_METADATA, getPageMetadata } from '../content/site-metadata.js';
@@ -80,11 +81,16 @@ for(const route of ['/editoryal-politika/','/kaynak-politikasi/']){
  if(page?.datePublished!==meta.publishedAt||page?.dateModified!==meta.modifiedAt)failures.push(route+': politika tarihleri merkezi kayıtla uyuşmuyor');
  if(!sitemap.includes('<loc>https://maasim.net'+route+'</loc>')||!llms.includes('(https://maasim.net'+route+')'))failures.push(route+': sitemap/llms kaydı eksik');
 }
+const report=await readFile(join(dist,'test-raporu','index.html'),'utf8');
+const auditDate=report.match(/<time data-payroll-audit-run datetime="([^"]+)">/)?.[1];
+const audit=runPayrollAudit();
+if(!auditDate) failures.push('Test raporu çalıştırma tarihi eksik');
 for(const route of TRANSPARENCY_ROUTES){
  const html=await readFile(join(dist,route.replace(/^\/+|\/+$/g,''),'index.html'),'utf8');
  const block=html.match(/<section\b[^>]*data-editorial-transparency="v1"[^>]*>[\s\S]*?<\/section>/i)?.[0]||'';
  const meta=getPageMetadata(route);
- for(const token of ['Hazırlayan','Teknik kontrol','Hukuki / bağımsız uzman kontrolü','Geçerlilik kapsamı','Hesaplama / veri sürümü','Temel kaynak kayıtları ve değişiklik geçmişi','href="/iletisim/"','doğrulanmış bağımsız uzman onayı yayımlanmıyor'])if(!block.includes(token))failures.push(route+': A14 şeffaflık alanı eksik: '+token);
+ for(const token of ['Hazırlayan','Dayanak','Kontrol','Yöntem','Kaynak belgeleri','href="/iletisim/"','href="/hesaplama-metodolojisi/"','href="/test-raporu/"',audit.passed+'/'+audit.total+' standart 2026 bordro sınır testi','Test çalıştırma: <time datetime="'+auditDate+'"','Bu araç resmî bordro veya vergi danışmanlığı yerine geçmez.'])if(!block.includes(token))failures.push(route+': A14 şeffaflık alanı eksik: '+token);
+ if(/Ayrı kayıt bulunmuyor|yayımlanmamıştır|yayımlanmıyor|bağımsız teknik inceleme onayı değildir|tam değişiklik geçmişi yayımlanmıyor/i.test(block)) failures.push(route+': olumsuz eski metin kaldı');
 }
 console.log('A14 şeffaflık kontrolü: '+TRANSPARENCY_ROUTES.length+' sayfa.');
 
