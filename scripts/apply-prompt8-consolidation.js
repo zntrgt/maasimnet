@@ -133,7 +133,7 @@ export function julyNetExplanation(rows){
  return 'Temmuz neti Haziran’a göre '+formatTlFromKurus(delta)+' artar; hesap motorunda asgari ücret gelir vergisi istisnası aynı tutarda yükselirken diğer kesintilerin toplam etkisi değişmez.';
 }
 function patchScenario(html){
- html=setMeta(html,'100.000 TL Brüt Maaş 2026: Aylık ve Yıllık Net',gross100kDescription);
+ html=html.replace(/<meta\b[^>]*name="description"[^>]*>/i,'<meta name="description" content="'+esc(gross100kDescription)+'">').replace(/(<meta\b[^>]*(?:property="og:description"|name="twitter:description")[^>]*content=")[^"]*"/gi,'$1'+esc(gross100kDescription)+'"');
  const text='Asgari ücret vergi istisnasındaki değişim nedeniyle net bazı aylarda yeniden artabilir.';
  assert.ok(html.includes(text),'Temmuz açıklaması bağlantı noktası yok');
  return html.replace(text,julyNetExplanation(createGross100kScenarioData().rows));
