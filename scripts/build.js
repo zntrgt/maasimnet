@@ -78,6 +78,7 @@ import { applyCalculatorFlowFixes } from './apply-calculator-flow-fixes.js';
 import { applyEmptyInitialCalculatorState } from './apply-empty-initial-calculator-state.js';
 import { applyMetaDescriptionQuality } from './apply-meta-description-quality.js';
 import { applyPrompt9Semantics } from './apply-prompt9-semantics.js';
+import { applyCalculationLinks } from './apply-calculation-links.js';
 import { applyAssetRevision } from './apply-asset-revision.js';
 import { applyAuditCopy } from './apply-audit-copy.js';
 import { applyStructuredData } from './apply-structured-data.js';
@@ -98,7 +99,7 @@ await mkdir(assetsDir, { recursive: true });
 
 for (const file of [
   'app.js','data-2026.js','parameters-2026.js','payroll-engine.js','mobile-payroll-view.js',
-  'calculator-actions.js','calculator-analytics.js','money-input.js','payroll-change-reasons.js','contact-form.js',
+  'calculator-actions.js','calculation-link.js','calculator-analytics.js','money-input.js','payroll-change-reasons.js','contact-form.js',
   'tax-bracket-engine.js','tax-bracket-calculator.js','employer-cost-engine.js','employer-cost-calculator.js','estimate-2027.js','data-2027.js','offer-comparison.js','daily-wage-engine.js','daily-wage-calculator.js','temporary-benefit-engine.js','temporary-benefit-calculator.js','net-salary-severance-engine.js','net-salary-severance-calculator.js','termination-engine.js','termination-calculators.js','termination-calculators.css',
   'unemployment-engine.js','unemployment-calculator.js','unemployment-calculator.css',
   'retirement-engine.js','emadder-scenario.js','retirement-calculator.js','retirement-calculator.css',
@@ -196,6 +197,7 @@ await applyAdSlots(distDir);
 await applyEssentialCalculatorConsent(distDir);
 const sitemapResult = await normalizeSitemap(distDir);
 await applyPrompt9Semantics(distDir);
+await applyCalculationLinks(distDir);
 const assetRevision = await applyAssetRevision(distDir);
 const proprietaryDataBlogs = originalDataResult.enhanced + secondaryOriginalDataResult.enhanced;
 
