@@ -37,7 +37,7 @@ export function exactSourceLinks(html){
 function sourceRecords(matches){
  const items=matches.map(s=>{
  const host=new URL(s.url).hostname;
- const primary=host.endsWith('.gov.tr')||host==='gov.tr';
+ const primary=host.endsWith('.gov.tr')||host==='gov.tr'||(s.institution==='Emeklilik Gözetim Merkezi'&&['egm.org.tr','www.egm.org.tr'].includes(host));
  const details=[s.legalBasis?esc(s.legalBasis):'',s.publishedAt?'Yayın: '+time(s.publishedAt):'',s.reviewedAt?'Kaynağa özel kontrol: '+time(s.reviewedAt):''].filter(Boolean);
  return '<li><strong>'+esc(s.institution)+'</strong> — '+link(s.url,s.documentTitle)+(primary?'':' (belgenin üçüncü taraf kopyası)')+(details.length?'<br><small>'+details.join(' · ')+'</small>':'')+'</li>';
  });
