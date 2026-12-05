@@ -62,7 +62,7 @@ export async function apply2027QueryOwnership(dist) {
   let home = await readFile(homePath, 'utf8');
   home = home.replace(
     /<aside class="home-2027-estimate-cta">[\s\S]*?<\/aside>/i,
-    `<aside class="home-2027-estimate-cta" data-search-supports="2027-maas-hesaplama"><strong>2027 ücret senaryolarını karşılaştır</strong><p>2026 maaşına %27, %30 veya %35 zam gelirse ne kadar alırsın? İstersen doğrudan 2027 maaş beklentini gir.</p><a href="${ROUTE}">2027 brütten nete maaş hesaplama →</a><small>${OFFICIAL_PAYROLL_2027?'Standart 4/a için doğrulanmış 2027 parametreleri.':'Tahmin aracı resmî 2027 bordrosu değildir.'}</small></aside>`
+    `<aside class="home-2027-estimate-cta" data-search-supports="2027-maas-hesaplama"><h2>2027 ücret senaryolarını karşılaştır</h2><p>2026 maaşına %27, %30 veya %35 zam gelirse ne kadar alırsın? İstersen doğrudan 2027 maaş beklentini gir.</p><a href="${ROUTE}">2027 brütten nete maaş hesaplama →</a><small>${OFFICIAL_PAYROLL_2027?'Standart 4/a için doğrulanmış 2027 parametreleri.':'Tahmin aracı resmî 2027 bordrosu değildir.'}</small></aside>`
   );
   // Keep a single CTA; a late build pass positions it above the calculator.
   await writeFile(homePath, home, 'utf8');
@@ -80,6 +80,6 @@ export async function promote2027HomeLink(dist){
   const hero=/<header class="enterprise-hero"[^>]*>[\s\S]*?<\/header>/i;
   if(!hero.test(html))throw new Error('Home hero missing');
   html=html.replace(hero,m=>m+cta);
-  html=html.replace(/<\/head>/i,'<style data-home-2027-priority>.home-2027-estimate-cta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 16px;margin:12px auto 16px;border-width:1px;border-radius:14px}.home-2027-estimate-cta strong{font-size:16px;grid-column:1}.home-2027-estimate-cta p{font-size:13px;margin:0;grid-column:1}.home-2027-estimate-cta a{grid-column:2;grid-row:1/4;justify-content:center;text-align:center;font-size:13px;white-space:normal}.home-2027-estimate-cta small{grid-column:1;margin:0;font-size:11px}@media(max-width:600px){.home-2027-estimate-cta{grid-template-columns:1fr;gap:6px;margin:8px 0 12px}.home-2027-estimate-cta a{grid-column:1;grid-row:auto;min-height:42px;align-items:center}.home-2027-estimate-cta small{grid-row:3}}</style></head>');
+  html=html.replace(/<\/head>/i,'<style data-home-2027-priority>.home-2027-estimate-cta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 16px;margin:12px auto 16px;border-width:1px;border-radius:14px}.home-2027-estimate-cta h2{margin:0;font-weight:700;font-size:16px;grid-column:1}.home-2027-estimate-cta p{font-size:13px;margin:0;grid-column:1}.home-2027-estimate-cta a{grid-column:2;grid-row:1/4;justify-content:center;text-align:center;font-size:13px;white-space:normal}.home-2027-estimate-cta small{grid-column:1;margin:0;font-size:11px}@media(max-width:600px){.home-2027-estimate-cta{grid-template-columns:1fr;gap:6px;margin:8px 0 12px}.home-2027-estimate-cta a{grid-column:1;grid-row:auto;min-height:42px;align-items:center}.home-2027-estimate-cta small{grid-row:3}}</style></head>');
   await writeFile(path,html,'utf8');
 }
