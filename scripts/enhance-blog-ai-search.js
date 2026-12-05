@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { indexableBlogPosts, blogOutputPath } from '../content/blog-manifest.js';
+import { sourceIndexableBlogPosts, blogOutputPath } from '../content/blog-manifest.js';
 
 const esc = (s = '') => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const text = (s = '') => s.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
@@ -22,7 +22,7 @@ function faqData(html, title, lead) {
 }
 
 export async function enhanceBlogAiSearch(dist) {
-  for (const post of indexableBlogPosts) {
+  for (const post of sourceIndexableBlogPosts) {
     const path = join(dist, blogOutputPath(post));
     let html = await readFile(path, 'utf8');
     const title = text(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || post.title);
