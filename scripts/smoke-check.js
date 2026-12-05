@@ -126,6 +126,9 @@ try {
   assert.match(estimate.text, /id="estimate-mode-gross"[^>]*aria-pressed="true"/);
   assert.match(estimate.text, /id="estimate-mode-net"[^>]*aria-pressed="false"/);
   assert.match(estimate.text, /Bu bir tahmin aracıdır/i);
+  assert.match(estimate.text, /class="estimate-compact-warning"/);
+  assert.match(estimate.text, /<\/h1><p class="geo-direct-answer"/);
+  assert.match(estimate.text, /id="estimate-january-scenario-body"><tr>/);
   assert.match(estimate.text, /FAQPage/);
 
   for (const path of ['/tazminat-hesaplama/', '/kidem-tazminati-hesaplama/', '/ihbar-tazminati-hesaplama/']) {

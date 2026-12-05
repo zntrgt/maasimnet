@@ -26,7 +26,7 @@ for (const token of [
   '<link rel="modulepreload" href="/assets/estimate-2027.js">',
   '<link rel="modulepreload" href="/assets/payroll-engine.js">',
   '<link rel="modulepreload" href="/assets/parameters-2026.js">',
-  'Tahmini parametreler · Resmî 2027 verisi değildir',
+  'Tahmin aracı · 2027 asgari ücreti ve vergi dilimleri henüz açıklanmadı. Yeniden değerleme oranı %27,83 (24 Kasım 2026).',
   'Bu bir tahmin aracıdır; bordro veya resmî hesaplama değildir.',
   'Son uyarı: Sonuçlar resmî değildir',
   '<h1>2027 Brütten Nete Maaş Hesaplama ve Netten Brüte Tahmin</h1>',
@@ -49,7 +49,7 @@ for (const token of [
   'value="511320"',
   'value="1917450"',
   'value="6774990"',
-  'Durum: Resmî 2027 parametreleri bekleniyor',
+  '· Resmî 2027 parametreleri bekleniyor',
   'href="/hesaplama-metodolojisi/"',
   'href="/blog/2026-maas-vergi-dilimleri/"',
   'type="module" src="/assets/estimate-2027.js"',
@@ -186,3 +186,14 @@ const finalTitle=html.match(/<title>([^<]+)<\/title>/)[1];
 assert.ok(finalTitle.length<=65);
 assert.ok(html.match(/<meta name="description" content="([^"]+)"/)[1].length<=160);
 for(const [attribute,key] of [['property','og:title'],['name','twitter:title']])assert.ok(html.includes('<meta '+attribute+'="'+key+'" content="'+finalTitle+'">'));
+
+const heroEnd=html.indexOf('</header>',html.indexOf('<header class="estimate-2027-hero">'));
+const heroHtml=html.slice(html.indexOf('<header class="estimate-2027-hero">'),heroEnd);
+assert.match(heroHtml, /<\/h1><p class="geo-direct-answer"[\s\S]*?<\/p><p class="estimate-compact-warning">/);
+assert.match(html.slice(heroEnd), /^<\/header>\s*<section class="estimate-grid"/);
+assert.ok(!html.includes('class="estimate-status-badge"'));
+assert.ok(!html.includes('class="estimate-warning"'));
+assert.equal((faqHtml.match(/<summary><h3>/g)||[]).length,10);
+for(const id of ['senaryolar','aylik-tablo','nasil-hesaplanir','sss']){assert.ok(html.includes('id="'+id+'"'));assert.ok(html.includes('href="#'+id+'"'));}
+assert.ok(html.indexOf('class="estimate-review-line"')>html.indexOf('id="estimate-error"'));
+assert.ok(html.indexOf('599 sıra numaralı VUK Genel Tebliği')>html.indexOf('Metodoloji ve kaynak tabanı'));
