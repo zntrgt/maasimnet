@@ -122,7 +122,7 @@ try {
 
   const estimate = await fetchText('/2027-maas-hesaplama/');
   assert.match(estimate.text, /2027 Brütten Nete Maaş Hesaplama ve Netten Brüte Tahmin/i);
-  assert.match(estimate.text, /<title>2027 Brütten Nete Maaş Hesaplama \| Netten Brüte Tahmin \| Maaşım\.net<\/title>/i);
+  assert.match(estimate.text, /<title>Brütten Nete 2027 Maaş Hesaplama \(Tahmini\) \| Maaşım\.net<\/title>/i);
   assert.match(estimate.text, /id="estimate-mode-gross"[^>]*aria-pressed="true"/);
   assert.match(estimate.text, /id="estimate-mode-net"[^>]*aria-pressed="false"/);
   assert.match(estimate.text, /Bu bir tahmin aracıdır/i);
