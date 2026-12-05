@@ -10,6 +10,9 @@ export const DATA_2027 = Object.freeze({
     sourceUrl: 'https://www.resmigazete.gov.tr/eskiler/2026/11/20261124-3.htm',
     sourceTitle: '599 sıra numaralı Vergi Usul Kanunu Genel Tebliği'
   }),
+  minimumWage: Object.freeze({
+    status: 'pending', grossKurus: null, netKurus: null, sourceDate: null, sourceUrl: null
+  }),
   pending: Object.freeze([
     'Brüt asgari ücret', 'Net asgari ücret', 'SGK prime esas kazanç tavanı',
     'Ücret gelir vergisi tarifesi', 'İşveren prim indirimleri',
@@ -35,3 +38,6 @@ export const ESTIMATE_PRESETS_2027 = Object.freeze({
   middle: scenario(3000, DATA_2027.revaluation.valueBps),
   high: scenario(4000, 4000)
 });
+
+// Enable only after the official gross/net and source record have been verified.
+export const ASGARI_UCRET_2027_RESMI = DATA_2027.minimumWage.status === 'official';

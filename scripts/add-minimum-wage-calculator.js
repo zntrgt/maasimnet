@@ -1,6 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DATA_2026 } from '../src/data-2026.js';
+import { DATA_2027, ASGARI_UCRET_2027_RESMI } from '../src/data-2027.js';
+import { estimateMinimumWage2027, minimumWageEquivalents } from '../src/minimum-wage-engine.js';
 
 const SITE = 'https://maasim.net';
 const ROUTE = '/asgari-ucret-hesaplama/';
@@ -23,12 +25,12 @@ function monthOptions() {
   return Array.from({ length: 12 }, (_, index) => `<option value="${index + 1}">${index + 1} ay</option>`).join('');
 }
 
-function schema() {
+function schema(title = TITLE) {
   const url = `${SITE}${ROUTE}`;
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'WebPage', '@id': `${url}#page`, url, name: TITLE, description: DESCRIPTION, inLanguage: 'tr-TR', datePublished: DATA_2026.checkedAt, dateModified: DATA_2026.checkedAt },
+      { '@type': 'WebPage', '@id': `${url}#page`, url, name: title, description: DESCRIPTION, inLanguage: 'tr-TR', datePublished: DATA_2026.checkedAt, dateModified: DATA_2026.checkedAt },
       { '@type': 'WebApplication', '@id': `${url}#calculator`, url, name: 'Asgari Ücret Hesaplama 2026', applicationCategory: 'FinanceApplication', operatingSystem: 'Web', isAccessibleForFree: true, description: DESCRIPTION, offers: { '@type': 'Offer', price: 0, priceCurrency: 'TRY' } },
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: `${SITE}/` },
@@ -40,10 +42,37 @@ function schema() {
   };
 }
 
-function page() {
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${TITLE}</title><meta name="description" content="${DESCRIPTION}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${SITE}${ROUTE}"><meta property="og:type" content="website"><meta property="og:title" content="Asgari Ücret Hesaplama 2026"><meta property="og:description" content="${DESCRIPTION}"><meta property="og:url" content="${SITE}${ROUTE}"><meta property="og:site_name" content="Maaşım.net"><script type="application/ld+json">${JSON.stringify(schema())}</script><link rel="stylesheet" href="/assets/minimum-wage-calculator.css"></head><body class="minimum-wage-page"><main><div class="minimum-wage-shell"><header class="minimum-wage-hero"><span class="minimum-wage-eyebrow">2026 · Resmî asgari ücret</span><h1>Asgari Ücret Hesaplama 2026</h1><p>2026 brüt ve net asgari ücreti, çalışan kesintilerini, günlük/saatlik karşılıkları ve 1–12 aylık toplamı resmî verilerle görün.</p><div class="minimum-wage-freshness"><span>Geçerlilik: 01.01.2026–31.12.2026</span><span>Son veri kontrolü: ${DATA_2026.checkedAt}</span></div></header>
+export const OFFICIAL_2027_TITLE = 'Asgari Ücret Hesaplama 2027: Net, Brüt, Günlük ve Saatlik | Maaşım.net';
+export const MINIMUM_WAGE_SCENARIO_RATES = Object.freeze([2000,2500,3000,3500,4000]);
+const money = n => (n / 100).toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' TL';
+const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function officialSource(record) {
+  if (record.status !== 'official' || !/^\d{4}-\d{2}-\d{2}$/.test(record.sourceDate || '') || !record.sourceUrl) throw new Error('2027 resmî asgari ücret kaynağı eksik.');
+  const url = new URL(record.sourceUrl);
+  if (url.protocol !== 'https:' || !['resmigazete.gov.tr','www.resmigazete.gov.tr'].includes(url.hostname)) throw new Error('2027 asgari ücret için Resmî Gazete bağlantısı gerekli.');
+  return '<p data-minimum-wage-official-source>Kaynak: <a href="'+escapeHtml(url.href)+'" rel="noopener noreferrer">Resmî Gazete · '+escapeHtml(record.sourceDate)+'</a></p>';
+}
+
+function render2027Block(official, record) {
+  if (official) {
+    const values = minimumWageEquivalents(record.grossKurus, record.netKurus);
+    return '<section class="minimum-wage-section" data-minimum-wage-2027="official"><h2>2027 resmî asgari ücret</h2><table><thead><tr><th>Brüt</th><th>Net</th><th>Günlük brüt</th><th>Günlük net</th><th>Saatlik brüt (225 saat)</th><th>Saatlik net (225 saat)</th></tr></thead><tbody><tr>'+[record.grossKurus,record.netKurus,values.dailyGrossKurus,values.dailyNetKurus,values.hourlyGrossKurus,values.hourlyNetKurus].map(n=>'<td>'+money(n)+'</td>').join('')+'</tr></tbody></table><p><a href="/2027-maas-hesaplama/">2027 maaşını hesapla</a></p></section>';
+  }
+  const rows = MINIMUM_WAGE_SCENARIO_RATES.map(rate => {
+    const x = estimateMinimumWage2027(rate);
+    return '<tr><th scope="row">%'+rate/100+'</th>'+[x.monthlyGrossKurus,x.monthlyNetKurus,x.dailyNetKurus,x.hourlyNetKurus].map(n=>'<td>'+money(n)+' <small>Tahmini</small></td>').join('')+'</tr>';
+  }).join('');
+  return '<section class="minimum-wage-section" data-minimum-wage-2027="estimated"><h2>2027 asgari ücret ne zaman açıklanacak, ne kadar olabilir?</h2><p>Asgari Ücret Tespit Komisyonu 2027 kararını aralık ayında verecek; yeni ücret 1 Ocak 2027\'de yürürlüğe girer. Karar açıklanana kadar aşağıdaki tablo yalnızca senaryodur.</p><p>Hesaplamada 2026 brüt asgari ücreti, çalışan prim oranları ve asgari ücret vergi istisnalarının değişmediği varsayılmıştır. Günlük ve saatlik tutarlar aylık netin 30 ve 225\'e bölünmesiyle elde edilir.</p><table><thead><tr><th>Zam oranı</th><th>Brüt</th><th>Net (tahmini)</th><th>Günlük net</th><th>Saatlik net (225 saat)</th></tr></thead><tbody>'+rows+'</tbody></table><p><a href="/2027-maas-hesaplama/">2027 maaşını senaryolarla hesapla</a></p></section>';
+}
+
+export function renderMinimumWagePage({official2027 = ASGARI_UCRET_2027_RESMI, record = DATA_2027.minimumWage} = {}) {
+  const title = official2027 ? OFFICIAL_2027_TITLE : TITLE;
+  const source = official2027 ? officialSource(record) : '';
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><meta name="description" content="${DESCRIPTION}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${SITE}${ROUTE}"><meta property="og:type" content="website"><meta property="og:title" content="${official2027 ? title : 'Asgari Ücret Hesaplama 2026'}"><meta property="og:description" content="${DESCRIPTION}"><meta property="og:url" content="${SITE}${ROUTE}"><meta property="og:site_name" content="Maaşım.net"><script type="application/ld+json">${JSON.stringify(schema(title))}</script><link rel="stylesheet" href="/assets/minimum-wage-calculator.css"></head><body class="minimum-wage-page"><main><div class="minimum-wage-shell"><header class="minimum-wage-hero"><span class="minimum-wage-eyebrow">2026 · Resmî asgari ücret</span><h1>Asgari Ücret Hesaplama 2026</h1>${source}<p>2026 brüt ve net asgari ücreti, çalışan kesintilerini, günlük/saatlik karşılıkları ve 1–12 aylık toplamı resmî verilerle görün.</p><div class="minimum-wage-freshness"><span>Geçerlilik: 01.01.2026–31.12.2026</span><span>Son veri kontrolü: ${DATA_2026.checkedAt}</span></div></header>
 <section class="minimum-wage-grid" data-minimum-wage-calculator><div class="minimum-wage-panel"><form novalidate><h2>Dönem toplamını hesapla</h2><p>Aylık resmî asgari ücret sabittir. Kaç aylık toplam görmek istediğinizi seçin.</p><div class="minimum-wage-field"><label for="months">Dönem</label><select id="months" name="months">${monthOptions()}</select></div><button class="minimum-wage-submit" type="submit">Toplamı hesapla</button><div class="minimum-wage-help"><strong>Çalışan tarafı:</strong> Bu araç net/brüt asgari ücreti gösterir. İşveren maliyeti ve teşvikler ayrı hesaplayıcıda tutulur.</div></form></div>
 <div class="minimum-wage-results" data-calculator-results><h2>2026 asgari ücret sonucu</h2><div class="minimum-wage-error" data-calculator-error hidden></div><div class="minimum-wage-result-grid"><article class="minimum-wage-result"><span>Aylık brüt asgari ücret</span><strong data-result="monthly-gross">—</strong></article><article class="minimum-wage-result"><span>Çalışan SGK primi (%14)</span><strong data-result="sgk">—</strong></article><article class="minimum-wage-result"><span>İşsizlik sigortası (%1)</span><strong data-result="unemployment">—</strong></article><article class="minimum-wage-result"><span>Gelir vergisi</span><strong data-result="income-tax">—</strong></article><article class="minimum-wage-result"><span>Damga vergisi</span><strong data-result="stamp-tax">—</strong></article><article class="minimum-wage-result minimum-wage-result--primary"><span>Aylık net asgari ücret</span><strong data-result="monthly-net">—</strong></article><article class="minimum-wage-result"><span>Günlük brüt</span><strong data-result="daily-gross">—</strong></article><article class="minimum-wage-result"><span>Günlük net karşılık</span><strong data-result="daily-net">—</strong></article><article class="minimum-wage-result"><span>Saatlik brüt (225 saat)</span><strong data-result="hourly-gross">—</strong></article><article class="minimum-wage-result"><span>Saatlik net karşılık</span><strong data-result="hourly-net">—</strong></article><article class="minimum-wage-result"><span data-result="period-label">1 aylık toplam</span><strong data-result="period-gross">—</strong><small>Brüt</small></article><article class="minimum-wage-result"><span>Seçilen dönem net toplam</span><strong data-result="period-net">—</strong></article></div></div></section>
+${render2027Block(official2027, record)}
 <section class="minimum-wage-section"><h2>2026 asgari ücret kesintileri</h2><table><thead><tr><th>Kalem</th><th>Aylık tutar</th></tr></thead><tbody><tr><td>Brüt asgari ücret</td><td>33.030,00 TL</td></tr><tr><td>Çalışan SGK primi (%14)</td><td>4.624,20 TL</td></tr><tr><td>Çalışan işsizlik sigortası (%1)</td><td>330,30 TL</td></tr><tr><td>Gelir vergisi</td><td>0,00 TL — asgari ücret istisnası</td></tr><tr><td>Damga vergisi</td><td>0,00 TL — asgari ücret istisnası</td></tr><tr><td><strong>Net asgari ücret</strong></td><td><strong>28.075,50 TL</strong></td></tr></tbody></table><p>Çalışma ve Sosyal Güvenlik Bakanlığı 2026 için brüt 33.030,00 TL ve net 28.075,50 TL tutarlarını yayımlamıştır. Motor bu referansla birebir eşleşmediğinde hesap üretmez.</p></section>
 <section class="minimum-wage-section"><h2>2025’ten 2026’ya ne kadar arttı?</h2><p>2025 aylık brüt asgari ücret 26.005,50 TL, net asgari ücret 22.104,67 TL idi. 2026’da hem brüt hem net tutar yaklaşık %27,01 arttı. Bu karşılaştırma Bakanlığın 2025–2026 resmî tablosuyla uyumludur.</p></section>
 <section class="minimum-wage-section"><h2>İlgili hesaplama araçları</h2><div class="minimum-wage-links"><a class="minimum-wage-link" href="/"><strong>Maaş Hesaplama 2026</strong><span>Asgari ücret üzerindeki brüt/net maaşları hesapla.</span></a><a class="minimum-wage-link" href="/asgari-ucret-isveren-maliyeti/"><strong>Asgari Ücret İşveren Maliyeti</strong><span>Teşviklere göre işveren toplam maliyetini gör.</span></a><a class="minimum-wage-link" href="/fazla-mesai-hesaplama/"><strong>Fazla Mesai Hesaplama</strong><span>Saatlik ücret ve zamlı mesai tutarını hesapla.</span></a></div></section>
@@ -55,7 +84,7 @@ function page() {
 export async function addMinimumWageCalculator(dist) {
   const dir = join(dist, ROUTE.replace(/^\/+|\/+$/g, ''));
   await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, 'index.html'), page(), 'utf8');
+  await writeFile(join(dir, 'index.html'), renderMinimumWagePage(), 'utf8');
   console.log('Asgari ücret hesaplayıcısı üretildi:', ROUTE);
   return Object.freeze({ generated: 1, route: ROUTE });
 }
