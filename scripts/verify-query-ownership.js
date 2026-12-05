@@ -28,5 +28,6 @@ assert.match(guide,/<a href="\/vergi-dilimi-hesaplama\/">Kendi maaşın ve önce
 const retirement=pages.get('/emeklilik-hesaplama/');
 assert.ok(retirement.includes('Güncel TBMM teklifleri ve açıklamalar için'));
 assert.doesNotMatch(retirement,/TBMM’de 2\/2755 ve 2\/2959 sayılı teklifler komisyonda bekliyor/);
-assert.ok(pages.get('/blog/100000-tl-brut-maas-neti-2026/').includes('href="/100000-brut-maas-hesaplama/"'));
+assert.ok(!pages.has('/blog/100000-tl-brut-maas-neti-2026/'));
+assert.ok(pages.get('/100000-brut-maas-hesaplama/').includes('id="birlesik-rehber"'));
 console.log('A13: '+QUERY_OWNERSHIP.length+' arama niyeti, '+pages.size+' mevcut kanonik URL; hedefler ve ayrıştırılmış içerik doğrulandı. Bu test GSC performansı ölçmez.');
