@@ -5,7 +5,7 @@ export const EDITORIAL_AUTHORITY = Object.freeze({
     organizationId: 'https://maasim.net/#organization'
   }),
   editorialTeam: Object.freeze({
-    name: 'Maaşım.net Editoryal Ekibi',
+    name: 'Maaşım.net Editör Ekibi',
     type: 'Organization',
     url: 'https://maasim.net/editoryal-politika/'
   }),
