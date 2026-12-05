@@ -190,7 +190,9 @@ for (const [index,gross] of [50000,60000,75000,100000,125000,150000].entries()) 
 assert.ok(html.includes(full?'Resmî 2027 parametreleriyle Ocak ayı hesabı; kişisel zam oranı değildir.':'Sütunlar asgari ücret ve vergi dilimi varsayımlarını gösterir; kişisel zam oranı değildir. Resmî 2027 parametreleri açıklandığında güncellenecektir.'));
 assert.ok(html.includes('<h1>'+h1+'</h1><p class="page-update-meta"'));
 const finalTitle=html.match(/<title>([^<]+)<\/title>/)[1];
-assert.ok(finalTitle.length<=65);
+// The explicitly approved official title is 67 characters; preserve it without relaxing the pending limit.
+assert.equal(finalTitle,PAYROLL_TITLE_2027);
+assert.ok(finalTitle.length<=(full?67:65));
 assert.ok(html.match(/<meta name="description" content="([^"]+)"/)[1].length<=160);
 for(const [attribute,key] of [['property','og:title'],['name','twitter:title']])assert.ok(html.includes('<meta '+attribute+'="'+key+'" content="'+finalTitle+'">'));
 
