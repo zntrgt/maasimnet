@@ -73,7 +73,8 @@ export const ANNOUNCED_NOTE = "Resmî Gazete’de yayımlanınca kesinleşecek."
 function wageSourceHost(p) {
   const url = new URL(p.source_url);
   if (url.protocol !== 'https:' || url.username || url.password || url.port) throw new Error('Geçersiz asgari ücret kaynağı');
-  const allowed = p.status === 'duyuruldu' ? ['csgb.gov.tr','www.csgb.gov.tr'] : ['resmigazete.gov.tr','www.resmigazete.gov.tr'];
+  const csgb=['csgb.gov.tr','www.csgb.gov.tr'], rg=['resmigazete.gov.tr','www.resmigazete.gov.tr'];
+  const allowed = p.status === 'duyuruldu' ? csgb : p.key==='asgari_ucret_net' ? [...rg,...csgb] : rg;
   if (!allowed.includes(url.hostname)) throw new Error('Asgari ücret durumuna uygun kaynak gerekli');
 }
 export function publishedValue(key, records=PARAMETERS_2027) {
@@ -83,7 +84,7 @@ export function publishedValue(key, records=PARAMETERS_2027) {
   if(!Number.isSafeInteger(p.value)||p.value<0||!p.source_name||!p.source_date||!p.source_url||!p.last_checked||(key!=='yeniden_degerleme'&&!p.effective_from)||!/^https:\/\//.test(p.source_url)) throw new Error('Eksik resmî parametre: '+key);
   if(wageKeys.includes(key)){
     wageSourceHost(p);
-    if(p.value<=0||!/^2027-\d{2}-\d{2}$/.test(p.effective_from)||!/^\d{4}-\d{2}-\d{2}$/.test(p.source_date)||!/^\d{4}-\d{2}-\d{2}$/.test(p.last_checked)) throw new Error('Geçersiz asgari ücret kaydı');
+    if(p.value<=0||!validDate(p.effective_from)||!p.effective_from.startsWith('2027-')||!validDate(p.source_date)||!validDate(p.last_checked)||p.last_checked<p.source_date) throw new Error('Geçersiz asgari ücret kaydı');
   }
   return p.value;
 }
@@ -95,8 +96,8 @@ export function minimumWageRecord2027(records=PARAMETERS_2027) {
   const gross=publishedValue(wageKeys[0],records),net=publishedValue(wageKeys[1],records);
   const p=records.find(r=>r.key===wageKeys[0]), n=records.find(r=>r.key===wageKeys[1]);
   if((gross===null)!==(net===null)) throw new Error('Brüt ve net asgari ücret birlikte kaydedilmeli');
-  if(gross!==null&&(net>gross||p.status!==n.status||p.effective_from!==n.effective_from||p.source_url!==n.source_url||p.source_date!==n.source_date)) throw new Error('Asgari ücret kayıtları uyumsuz');
-  return Object.freeze({status:gross===null?'pending':p.status==='duyuruldu'?'announced':'official',grossKurus:gross,netKurus:net,sourceDate:p.source_date,sourceUrl:p.source_url,effectiveFrom:p.effective_from,lastChecked:p.last_checked});
+  if(gross!==null&&(net>gross||p.status!==n.status||p.effective_from!==n.effective_from)) throw new Error('Asgari ücret kayıtları uyumsuz');
+  return Object.freeze({status:gross===null?'pending':p.status==='duyuruldu'?'announced':'official',grossKurus:gross,netKurus:net,sourceDate:p.source_date,sourceUrl:p.source_url, grossSourceUrl:p.source_url,grossSourceDate:p.source_date,grossSourceName:p.source_name,netSourceUrl:n.source_url,netSourceDate:n.source_date,netSourceName:n.source_name,effectiveFrom:p.effective_from,lastChecked:[p.last_checked,n.last_checked].sort().at(-1)});
 }
 export function parameterStatus2027(records=PARAMETERS_2027,review=PAYROLL_RULE_REVIEW_2027) {
   const payrollRecords=records.filter(p=>p.key!=='yeniden_degerleme');

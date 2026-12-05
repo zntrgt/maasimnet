@@ -48,12 +48,17 @@ const money = n => (n / 100).toLocaleString('tr-TR', {minimumFractionDigits:2, m
 const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function officialSource(record) {
-  if (!['official','announced'].includes(record.status) || !/^\d{4}-\d{2}-\d{2}$/.test(record.sourceDate || '') || !record.sourceUrl) throw new Error('2027 resmî asgari ücret kaynağı eksik.');
-  const url = new URL(record.sourceUrl);
+  if (!['official','announced'].includes(record.status)) throw new Error('2027 asgari ücret kaynağı eksik.');
   const announced=record.status==='announced';
-  const hosts=announced?['csgb.gov.tr','www.csgb.gov.tr']:['resmigazete.gov.tr','www.resmigazete.gov.tr'];
-  if (url.protocol !== 'https:' || url.username || url.password || url.port || !hosts.includes(url.hostname)) throw new Error(announced?'2027 asgari ücret duyurusu için ÇSGB bağlantısı gerekli.':'2027 asgari ücret için Resmî Gazete bağlantısı gerekli.');
-  return '<p '+(announced?'data-minimum-wage-announced-source':'data-minimum-wage-official-source')+'>Kaynak: <a href="'+escapeHtml(url.href)+'" rel="noopener noreferrer">'+(announced?'ÇSGB':'Resmî Gazete')+' · '+escapeHtml(record.sourceDate)+'</a></p>';
+  return ['gross','net'].map(key=>{
+    const sourceUrl=record[key+'SourceUrl'],sourceDate=record[key+'SourceDate'];
+    if(!sourceUrl||!/^\d{4}-\d{2}-\d{2}$/.test(sourceDate||''))throw new Error('2027 asgari ücret kaynağı eksik: '+key);
+    const url=new URL(sourceUrl);
+    const csgb=['csgb.gov.tr','www.csgb.gov.tr'],rg=['resmigazete.gov.tr','www.resmigazete.gov.tr'];
+    const hosts=announced?csgb:key==='net'?[...rg,...csgb]:rg;
+    if(url.protocol!=='https:'||url.username||url.password||url.port||!hosts.includes(url.hostname))throw new Error('2027 asgari ücret durumuna uygun kaynak gerekli: '+key);
+    return '<p '+(announced?'data-minimum-wage-announced-source':'data-minimum-wage-official-source')+'="'+key+'">'+(key==='gross'?'Brüt':'Net')+' kaynak: <a href="'+escapeHtml(url.href)+'" rel="noopener noreferrer">'+(csgb.includes(url.hostname)?'ÇSGB':'Resmî Gazete')+' · '+escapeHtml(sourceDate)+'</a></p>';
+  }).join('');
 }
 
 function render2027Block(official, record) {
@@ -77,7 +82,7 @@ export function renderMinimumWagePage({record = DATA_2027.minimumWage, official2
   const year=active?2027:2026;
   const description=announced?'2027 açıklanan brüt ve net asgari ücret, günlük ve saatlik karşılıklar. Resmî Gazete bekleniyor.':official2027?'2027 resmî brüt ve net asgari ücretini, günlük ve saatlik karşılıklarını kaynaklarıyla incele.':DESCRIPTION;
   const questions=active?[
-    ['2027 net ve brüt asgari ücret ne kadar?', 'Aylık net '+money(record.netKurus)+', brüt '+money(record.grossKurus)+'. '+(announced?ANNOUNCED_NOTE:'Kaynak: Resmî Gazete.')],
+    ['2027 net ve brüt asgari ücret ne kadar?', 'Aylık net '+money(record.netKurus)+', brüt '+money(record.grossKurus)+'. '+(announced?ANNOUNCED_NOTE:'Brüt ve net tutarların kaynakları ayrı ayrı yukarıda gösterilmiştir.')],
     ['2027 günlük asgari ücret ne kadar?', 'Günlük brüt '+money(minimumWageEquivalents(record.grossKurus,record.netKurus).dailyGrossKurus)+', net karşılık '+money(minimumWageEquivalents(record.grossKurus,record.netKurus).dailyNetKurus)+'.'],
     ['2027 saatlik asgari ücret ne kadar?', '225 saat üzerinden brüt '+money(minimumWageEquivalents(record.grossKurus,record.netKurus).hourlyGrossKurus)+', net karşılık '+money(minimumWageEquivalents(record.grossKurus,record.netKurus).hourlyNetKurus)+'.'],
     ['2027 asgari ücret kesinleşti mi?',announced?ANNOUNCED_NOTE:'Resmî Gazete kaydı yayımlandı.'],
