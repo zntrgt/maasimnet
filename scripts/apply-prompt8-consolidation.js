@@ -18,7 +18,7 @@ const scenarioDescriptions=Object.freeze({
   "senaryolar": "2026 maaş senaryolarında sabit brüt ve net ücretleri, Temmuz zammını, prim ödemesini ve emekli çalışan örneklerini yıllık net gelir açısından karşılaştırın.",
   "temmuz-zam-senaryosu": "2026 yılında Temmuz ayında 100.000 TL brüt ücretin 150.000 TL’ye yükselmesinin aylık ve yıllık net maaşa etkisini zam yapılmayan senaryo ile karşılaştırın.",
   "prim-ikramiye-maas-hesaplama": "2026 yılında 100.000 TL brüt maaşa eklenen 50.000 TL primin Nisan ve Haziran aylarında net ücrete, vergi dilimine ve yıllık kazanca etkisini inceleyin.",
-  "is-degisikligi-vergi-matrahi": "2026 iş değişikliğinde kümülatif gelir vergisi matrahının net maaşa etkisini, örnek hesaplamaları ve birden fazla işverenden alınan ücret kurallarını inceleyin."
+  "is-degisikligi-vergi-matrahi": "2026 iş değişikliğinde kümülatif gelir vergisi matrahının net maaşa etkisini, örnek hesapları ve birden fazla işverenden alınan ücret kurallarını inceleyin."
 });
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const fileFor=(dist,route)=>join(dist,route.replace(/^\/+|\/+$/g,''),'index.html');
