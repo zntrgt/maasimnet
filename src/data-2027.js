@@ -60,7 +60,7 @@ export function parameterStatus2027(records=PARAMETERS_2027) {
   const tax=[1,2,3,4].every(i=>officialValue('gv_esik_'+i,records)!==null);
   const ceiling=officialValue('sgk_tavan',records)!==null;
   const partial=announced+provisional>0;
-  const text=(partial?'Kısmen resmî · Asgari ücret '+(wage?'resmî':minimum.status==='announced'?'açıklandı, Resmî Gazete bekleniyor':'tahmini')+'; vergi dilimleri '+(tax?'resmî':'tahmini')+'; SGK tavanı '+(ceiling?'resmî':'tahmini')+'.':'Tahmin aracı · Sonuçlar resmî değildir; parametreler açıklanınca güncellenecek.')+' ('+announced+'/'+total+' bordro parametresi açıklandı'+(provisional?'; '+provisional+' duyuruldu, Resmî Gazete bekleniyor':'')+')';
+  const text=(partial?(announced>0?'Kısmen resmî':'Duyuru aşaması')+' · Asgari ücret '+(wage?'resmî':minimum.status==='announced'?'açıklandı, Resmî Gazete bekleniyor':'tahmini')+'; vergi dilimleri '+(tax?'resmî':'tahmini')+'; SGK tavanı '+(ceiling?'resmî':'tahmini')+'.':'Tahmin aracı · Sonuçlar resmî değildir; parametreler açıklanınca güncellenecek.')+' ('+announced+'/'+total+' bordro parametresi açıklandı'+(provisional?'; '+provisional+' duyuruldu, Resmî Gazete bekleniyor':'')+')';
   return {announced,total,text,wage,tax,ceiling,partial,provisional};
 }
 export const DATA_2027 = Object.freeze({
