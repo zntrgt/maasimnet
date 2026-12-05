@@ -53,6 +53,12 @@ function validateStructuredDates(node, metadata, page, failures) {
   Object.values(node).forEach((value) => validateStructuredDates(value, metadata, page, failures));
 }
 
+// Count the actual body text, including expandable details; exclude scripts, styles and markup.
+export function visibleUpdateCount(html){
+  const body=html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1]||html;
+  const text=body.replace(/<!--[\s\S]*?-->/g,'').replace(/<(script|style|template)\b[^>]*>[\s\S]*?<\/\1>/gi,'').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;|&#xA0;/gi,' ').replace(/\s+/g,' ');
+  return (text.match(/Son güncelleme/gi)||[]).length;
+}
 export async function verifyContentDates(distDir) {
   const failures = [];
   const files = await walkHtml(distDir);
@@ -72,8 +78,10 @@ export async function verifyContentDates(distDir) {
       failures.push(`${path}: article:modified_time eksik veya yanlış.`);
     }
 
+    if(visibleUpdateCount(html)>1) failures.push(path+': görünür Son güncelleme ifadesi birden fazla.');
     if (/<h1\b[^>]*>/i.test(html)) {
       const rows=[...html.matchAll(/<p\b[^>]*data-page-update="v1"[^>]*>[\s\S]*?<\/p>/gi)];
+      if(visibleUpdateCount(html)!==1) failures.push(path+': görünür Son güncelleme tam bir kez bulunmalı.');
       if(rows.length!==1) failures.push(path+': tek görünür güncelleme satırı bulunmalı.');
       if(!rows[0]?.[0].includes('Son güncelleme: <time datetime="'+metadata.modifiedAt+'">'+formatSiteDateTr(metadata.modifiedAt)+'</time>')) failures.push(path+': görünür tarih merkezi kayıtla uyuşmuyor.');
       if(!rows[0]?.[0].includes('href="#sayfa-kaynaklari"')||!html.includes('id="sayfa-kaynaklari"')) failures.push(path+': kaynak bağlantısı eksik.');
@@ -131,6 +139,7 @@ export async function verifyContentDates(distDir) {
     const file=join(distDir,url.pathname.replace(/^\/+|\/+$/g,''),'index.html');
     const html=await readFile(file,'utf8');
     if(!html.includes('data-page-update="v1">Son güncelleme: <time datetime="'+expected+'">')) failures.push(url.pathname+': sitemap ve görünür tarih farklı.');
+    if(visibleUpdateCount(html)!==1) failures.push(url.pathname+': sitemap URL görünür güncelleme sayısı 1 olmalı.');
     sampled++;
 
   }
