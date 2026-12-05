@@ -34,7 +34,7 @@ test('capture clears salary URL before analytics; CTA does not rewrite header',(
  for(const url of ['https://maasim.net/?brut=100000&zam=30#hesaplayici','https://maasim.net/#hesap=net=75000']){
   let replacement;const window={};const location={href:url};
   runInNewContext(captureScript.replace(/^<script[^>]*>|<\/script>$/g,''),{URL,window,location,history:{replaceState:(_a,_b,u)=>replacement=u}});
-  assert.equal(window.__maasimSharedVisit,true);assert.ok(window.__maasimCalculationLocation);assert.doesNotMatch(replacement,/brut|net=|zam|75000|100000/);
+  assert.equal(window.__maasimSharedVisit,true);assert.ok(window.__maasimCalculationLocation);assert.equal(window.__maasimCalculationLocation.pageLocation,'https://maasim.net/');assert.doesNotMatch(replacement,/brut|net=|zam|75000|100000/);
  }
  const html='<a class="site-header__cta" href="/#hesaplayici">Maaş</a><a href="/#hesaplayici">Hesaplayıcıya Git</a>';
  const result=scenarioCta(html,'brut=100000');assert.ok(result.includes('class="site-header__cta" href="/#hesaplayici"'));assert.ok(result.includes('href="/?brut=100000#hesaplayici" data-calculation-cta="v1"'));
