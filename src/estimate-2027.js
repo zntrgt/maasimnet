@@ -6,7 +6,7 @@ import {
   kurusToTl
 } from './payroll-engine.js';
 
-import { ESTIMATE_PRESETS_2027, estimateSgkCeiling, officialValue, PARAMETERS_2027 } from './data-2027.js';
+import { ESTIMATE_PRESETS_2027, estimateSgkCeiling, officialValue, publishedValue, PARAMETERS_2027 } from './data-2027.js';
 import { PAYROLL_PARAMETERS_2026 } from './parameters-2026.js';
 
 const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
@@ -35,7 +35,7 @@ export function parseEstimateNumber(value) {
 }
 const numberValue = id => parseEstimateNumber(document.getElementById(id)?.value);
 export function estimateParameters(minimum,ceiling,thresholdsTl, records=PARAMETERS_2027) {
-  const value=(k,f)=>officialValue(k,records)??f;
+  const value=(k,f)=>publishedValue(k,records)??f;
   minimum=value('asgari_ucret_brut',minimum*100)/100;
   ceiling=value('sgk_tavan',ceiling*100)/100;
   thresholdsTl=thresholdsTl.map((v,i)=>value('gv_esik_'+(i+1),v*100)/100);
@@ -181,7 +181,7 @@ function render() {
     document.getElementById('estimate-table-body').innerHTML = renderEstimateMonthlyRows(rows);
 
     document.getElementById('estimate-assumption-summary').textContent =
-      `${currentMode === 'net' ? money(target) + ' hedef net' : money(target) + ' brüt'}; ${money(parameters.minimumGrossKurus/100)} ${officialValue('asgari_ucret_brut')!==null?'resmî':'tahmini'} asgari brüt ve ${money(parameters.sgkCeilingKurus/100)} ${officialValue('sgk_tavan')!==null?'resmî':'tahmini'} SGK tavanıyla hesaplandı.`;
+      `${currentMode === 'net' ? money(target) + ' hedef net' : money(target) + ' brüt'}; ${money(parameters.minimumGrossKurus/100)} ${officialValue('asgari_ucret_brut')!==null?'resmî':publishedValue('asgari_ucret_brut')!==null?'duyurulan (Resmî Gazete bekleniyor)':'tahmini'} asgari brüt ve ${money(parameters.sgkCeilingKurus/100)} ${officialValue('sgk_tavan')!==null?'resmî':'tahmini'} SGK tavanıyla hesaplandı.`;
   } catch (error) {
     for(const id of ['estimate-primary-value','estimate-metric-one','estimate-employer-cost','estimate-effective-rate'])document.getElementById(id).textContent='—';
     for(const id of ['estimate-compare-body','estimate-table-body'])document.getElementById(id).innerHTML='';
@@ -233,7 +233,7 @@ function applyPreset(name) {
 }
 
 if(typeof document!=='undefined'){
-for(const [id,key] of [['estimate-minimum-gross','asgari_ucret_brut'],['estimate-sgk-ceiling','sgk_tavan'],...[1,2,3,4].map(i=>['estimate-bracket-'+i,'gv_esik_'+i])]){const v=officialValue(key);if(v!==null){const field=document.getElementById(id);field.value=String(v/100);field.readOnly=true;const label=document.querySelector('label[for="'+id+'"] small');if(label)label.textContent='Resmî';}}
+for(const [id,key] of [['estimate-minimum-gross','asgari_ucret_brut'],['estimate-sgk-ceiling','sgk_tavan'],...[1,2,3,4].map(i=>['estimate-bracket-'+i,'gv_esik_'+i])]){const v=publishedValue(key);if(v!==null){const field=document.getElementById(id);field.value=String(v/100);field.readOnly=true;const label=document.querySelector('label[for="'+id+'"] small');if(label)label.textContent=officialValue(key)!==null?'Resmî':'Açıklandı, Resmî Gazete bekleniyor';}}
 if(officialValue('sgk_tavan')!==null)document.getElementById('estimate-sgk-manual').disabled=true;
 document.querySelectorAll('[data-estimate-input]').forEach(input=>input.addEventListener('input',()=>{
  if(input.id==='estimate-minimum-gross') syncEstimateCeiling();

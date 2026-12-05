@@ -49,7 +49,8 @@
     "verify:structured-data": "node scripts/verify-structured-data.js",
     "verify:technical-seo": "node scripts/run-technical-seo.js",
     "verify:contextual-links": "node scripts/run-contextual-links.js",
-    "verify:query-ownership": "node scripts/verify-query-ownership.js"
+    "verify:query-ownership": "node scripts/verify-query-ownership.js",
+    "verify:2027-announcement-build": "node scripts/verify-2027-announcement-build.js"
   },
   "engines": {
     "node": ">=22"

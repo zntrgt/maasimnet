@@ -70,3 +70,11 @@ export function minimumWageEngineVersion() {
     sourceKeys: Object.freeze(['minimumWage', 'minimumWageTaxExemption', 'sgk'])
   });
 }
+
+// Use only published gross/net; unknown deduction components are not inferred.
+export function calculateMinimumWage2027(record, {months=1}={}) {
+  assertInteger(months,'Ay sayısı',{min:1,max:12});
+  if(!['announced','official'].includes(record.status)) throw new Error('2027 asgari ücret henüz açıklanmadı.');
+  const monthlyGrossKurus=record.grossKurus,monthlyNetKurus=record.netKurus;
+  return Object.freeze({year:2027,months,monthlyGrossKurus,monthlyNetKurus,...minimumWageEquivalents(monthlyGrossKurus,monthlyNetKurus),periodGrossKurus:monthlyGrossKurus*months,periodNetKurus:monthlyNetKurus*months});
+}
