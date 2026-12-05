@@ -12,8 +12,8 @@ import { createGross100kScenarioData, formatTlFromKurus } from './render-scenari
 const ORIGIN='https://maasim.net';
 const hubPath='/blog/yan-haklar-ve-vergi/';
 const hubTitle='2026 Yan Haklar ve Vergi Rehberi: Çalışanlar ve İşverenler İçin';
-const hubDescription='2026 yemek kartı, işveren katkılı BES, ev ofis desteği ve esnek yan hakların gelir vergisi ve SGK etkilerini, güncel bordro verileri ve kaynaklarıyla inceleyin.';
-export const gross100kDescription='100.000 TL brüt maaşın 2026 yılında 12 aylık netini, yıllık toplam kazancı, vergi dilimlerini ve işveren maliyetini örnek tabloyla karşılaştırın.';
+const hubDescription='2026 yemek kartı, işveren katkılı BES, ev ofis desteği ve esnek yan hakların gelir vergisi ve SGK etkilerini, bordro verileri ve kaynaklarıyla inceleyin.';
+export const gross100kDescription='100.000 TL brüt maaşın 2026 yılı için 12 aylık netini, yıllık toplam kazancı, vergi dilimlerini ve işveren maliyetini hesaplanan örnek tabloyla karşılaştırın.';
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const fileFor=(dist,route)=>join(dist,route.replace(/^\/+|\/+$/g,''),'index.html');
 const sourceRoute=slug=>'/blog/'+slug+'/';
