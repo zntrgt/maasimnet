@@ -77,6 +77,7 @@ import { fixCalculatorAnalyticsInputReset } from './fix-calculator-analytics-inp
 import { applyCalculatorFlowFixes } from './apply-calculator-flow-fixes.js';
 import { applyEmptyInitialCalculatorState } from './apply-empty-initial-calculator-state.js';
 import { applyMetaDescriptionQuality } from './apply-meta-description-quality.js';
+import { applyPrompt9Semantics } from './apply-prompt9-semantics.js';
 import { applyAssetRevision } from './apply-asset-revision.js';
 import { applyAuditCopy } from './apply-audit-copy.js';
 import { applyStructuredData } from './apply-structured-data.js';
@@ -194,6 +195,7 @@ await promote2027HomeLink(distDir);
 await applyAdSlots(distDir);
 await applyEssentialCalculatorConsent(distDir);
 const sitemapResult = await normalizeSitemap(distDir);
+await applyPrompt9Semantics(distDir);
 const assetRevision = await applyAssetRevision(distDir);
 const proprietaryDataBlogs = originalDataResult.enhanced + secondaryOriginalDataResult.enhanced;
 
