@@ -2,9 +2,9 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const ROUTE = '/2027-maas-hesaplama/';
-const TITLE = '2027 Brütten Nete Maaş Hesaplama | Netten Brüte Tahmin | Maaşım.net';
+const TITLE = 'Brütten Nete 2027 Maaş Hesaplama (Tahmini) | Maaşım.net';
 const H1 = '2027 Brütten Nete Maaş Hesaplama ve Netten Brüte Tahmin';
-const DESCRIPTION = '2026 maaşına %27, %30 veya %35 zam gelirse 2027 netin ne olur? Brüt/net beklentini gir, tahmini SGK ve vergiyle 12 aylık maaşını karşılaştır.';
+const DESCRIPTION = '2027 parametreleri açıklanmadan brüt maaşının tahmini netini %20, %30 ve %40 asgari ücret artışı senaryolarıyla hesapla. Resmî rakamlarla güncellenir.';
 
 function patchJsonLd(html) {
   return html.replace(/<script\b([^>]*)type=["']application\/ld\+json["']([^>]*)>([\s\S]*?)<\/script>/gi, (full, before, after, json) => {
@@ -50,6 +50,11 @@ export async function apply2027QueryOwnership(dist) {
   page = page.replace(/<title>[\s\S]*?<\/title>/i, `<title>${TITLE}</title>`);
   page = page.replace(/<meta\s+name="description"\s+content="[^"]*">/i, `<meta name="description" content="${DESCRIPTION}">`);
   page = page.replace(/<h1>2027 Maaş Hesaplama: Brütten Nete ve Netten Brüte Tahmin<\/h1>/i, `<h1>${H1}</h1>`);
+  for (const [attribute, key] of [['property','og:title'],['name','twitter:title']]) {
+    const tag = '<meta '+attribute+'="'+key+'" content="'+TITLE+'">';
+    const pattern = new RegExp('<meta\\b[^>]*'+attribute+'=["\']'+key+'["\'][^>]*>', 'i');
+    page = pattern.test(page) ? page.replace(pattern, tag) : page.replace('</head>', tag+'</head>');
+  }
   page = patchJsonLd(page);
   await writeFile(pagePath, page, 'utf8');
 

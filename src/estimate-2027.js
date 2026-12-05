@@ -14,7 +14,8 @@ const RATE_PPM = [150000, 200000, 270000, 350000, 400000];
 let currentMode = 'gross';
 let entryMode = 'raise';
 let selectedRaise = '30';
-const salaryByMode = { raise: { gross: '100000', net: '' }, direct: { gross: '', net: '' } };
+export const DEFAULT_ESTIMATE_SALARY_TL = 50000;
+const salaryByMode = { raise: { gross: String(DEFAULT_ESTIMATE_SALARY_TL), net: '' }, direct: { gross: '', net: '' } };
 export const STANDARD_RAISES = Object.freeze([2700,3000,3500]);
 const MAX_SALARY_TL = 10_000_000;
 const MAX_PARAM_TL = 100_000_000;
@@ -95,6 +96,26 @@ export function compareRaises({salaryTl,mode,parameters,rates=STANDARD_RAISES}){
 }
 const formatRates = (rates) => rates.map((rate) => '%' + (rate / 10000)).join(' → ') || '—';
 
+export function renderEstimateComparisonRows(data, selection) {
+  const baseline=data.baseline;
+      const cell=n=>money(kurusToTl(n));
+      const deltaPercent=delta=>((delta/baseline.annualNetKurus)*100).toLocaleString('tr-TR',{maximumFractionDigits:2,minimumFractionDigits:2})+'%';
+      const renderRow=(name,rs,ss,delta,active,below)=>'<tr'+(active?' data-selected="true"':'')+'><th scope="row">'+name+(below?' <small class="estimate-below-min">Asgari varsayımın altında</small>':'')+'</th><td>'+cell(ss.averageGrossKurus)+'</td><td>'+cell(rs[0].netKurus)+'</td><td>'+cell(rs[11].netKurus)+'</td><td>'+cell(ss.averageNetKurus)+'</td><td>'+cell(ss.annualNetKurus)+'</td><td>'+ (delta===null?'—':(delta>=0?'+':'−')+cell(Math.abs(delta)))+'</td><td>'+(delta===null?'—':deltaPercent(delta))+'</td></tr>';
+  return renderRow('2026 · hesaplanan',data.baselineRows,baseline,null,false,data.baselineBelowMinimum)+data.scenarios.map(s=>renderRow('%'+(s.rateBps/100).toLocaleString('tr-TR')+' zam · 2027 tahmin',s.rows,s.summary,s.netDeltaKurus,s===selection,s.belowMinimum)).join('');
+}
+
+export function renderEstimateMonthlyRows(rows) {
+  return rows.map((row) => `
+      <tr>
+        <th scope="row">${MONTHS[row.month]}</th>
+        <td>${money(kurusToTl(row.grossKurus))}</td>
+        <td>${money(kurusToTl(row.incomeTaxBaseKurus))}</td>
+        <td>${formatRates(row.incomeTaxRatesPpm)}</td>
+        <td>${money(kurusToTl(row.payableIncomeTaxKurus))}</td>
+        <td>${money(kurusToTl(row.netKurus))}</td>
+      </tr>`).join('');
+}
+
 function render() {
   const errorBox = document.getElementById('estimate-error');
   errorBox.hidden = true;
@@ -121,11 +142,9 @@ function render() {
       const selection=data.scenarios.find(s=>s.rateBps===chosen)||data.scenarios.find(s=>s.rateBps===3000);
       rows=selection.rows;
       target=kurusToTl(selection.targetKurus);
-      const baseline=data.baseline;
       const cell=n=>money(kurusToTl(n));
-      const deltaPercent=delta=>((delta/baseline.annualNetKurus)*100).toLocaleString('tr-TR',{maximumFractionDigits:2,minimumFractionDigits:2})+'%';
-      const renderRow=(name,rs,ss,delta,active,below)=>'<tr'+(active?' data-selected="true"':'')+'><th scope="row">'+name+(below?' <small class="estimate-below-min">Asgari varsayımın altında</small>':'')+'</th><td>'+cell(ss.averageGrossKurus)+'</td><td>'+cell(rs[0].netKurus)+'</td><td>'+cell(rs[11].netKurus)+'</td><td>'+cell(ss.averageNetKurus)+'</td><td>'+cell(ss.annualNetKurus)+'</td><td>'+ (delta===null?'—':(delta>=0?'+':'−')+cell(Math.abs(delta)))+'</td><td>'+(delta===null?'—':deltaPercent(delta))+'</td></tr>';
-      document.getElementById('estimate-compare-body').innerHTML=renderRow('2026 · hesaplanan',data.baselineRows,baseline,null,false,data.baselineBelowMinimum)+data.scenarios.map(s=>renderRow('%'+(s.rateBps/100).toLocaleString('tr-TR')+' zam · 2027 tahmin',s.rows,s.summary,s.netDeltaKurus,s===selection,s.belowMinimum)).join('');
+      const deltaPercent=delta=>((delta/data.baseline.annualNetKurus)*100).toLocaleString('tr-TR',{maximumFractionDigits:2,minimumFractionDigits:2})+'%';
+      document.getElementById('estimate-compare-body').innerHTML=renderEstimateComparisonRows(data,selection);
       compact.innerHTML=data.scenarios.map(s=>'<article'+(s===selection?' data-selected="true"':'')+'><span>%'+(s.rateBps/100).toLocaleString('tr-TR')+' zam</span><strong>'+cell(s.summary.averageNetKurus)+'</strong><small>Ort. net · '+deltaPercent(s.netDeltaKurus)+' net artış</small>'+(s.belowMinimum?'<small class="estimate-below-min">Asgari varsayımın altında</small>':'')+'</article>').join('');
       document.getElementById('estimate-compare-note').textContent=currentMode==='net'?'Net ücret sabit hedef olarak kabul edilir; zam doğrudan net hedefe uygulanır. Gereken brüt her ay yeniden hesaplanır.':'Brüt zammın nete etkisi 2026 bordrosuyla karşılaştırılır; 2027 vergi varsayımları tüm zam seçeneklerinde aynıdır.';
     }else {rows=rowsFor(parameters,salary);compact.innerHTML='';}
@@ -152,15 +171,7 @@ function render() {
       ? '2027 netten brüte aylık tahmini maaş akışı'
       : '2027 brütten nete aylık tahmini maaş akışı';
 
-    document.getElementById('estimate-table-body').innerHTML = rows.map((row) => `
-      <tr>
-        <th scope="row">${MONTHS[row.month]}</th>
-        <td>${money(kurusToTl(row.grossKurus))}</td>
-        <td>${money(kurusToTl(row.incomeTaxBaseKurus))}</td>
-        <td>${formatRates(row.incomeTaxRatesPpm)}</td>
-        <td>${money(kurusToTl(row.payableIncomeTaxKurus))}</td>
-        <td>${money(kurusToTl(row.netKurus))}</td>
-      </tr>`).join('');
+    document.getElementById('estimate-table-body').innerHTML = renderEstimateMonthlyRows(rows);
 
     document.getElementById('estimate-assumption-summary').textContent =
       `${currentMode === 'net' ? money(target) + ' hedef net' : money(target) + ' brüt'}; ${money(numberValue('estimate-minimum-gross'))} tahmini asgari brüt ve ${money(numberValue('estimate-sgk-ceiling'))} tahmini SGK tavanıyla hesaplandı.`;
