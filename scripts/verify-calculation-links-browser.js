@@ -70,4 +70,69 @@ try{
  assert.deepEqual(errors,[]);
  console.log('Chromium: scenario CTA, gross/net prefill, invalid input, actual payroll, advanced options, clipboard, 2027 raise and round-trip all passed.');
  await context.close();
+
+ // Real generated loaders run in Chromium; intercept third-party scripts locally so CI
+ // sends no Google/Cookiebot traffic and does not create real analytics events or ads.
+ const consentContext=await browser.newContext({viewport:{width:390,height:844}});
+ await consentContext.addInitScript(()=>{
+   window.Cookiebot={consent:{statistics:false,marketing:false}};
+ });
+ await consentContext.route('**/*',async route=>{
+   const url=new URL(route.request().url());
+   if(url.origin===origin)return route.continue();
+   if(url.hostname==='www.googletagmanager.com'&&url.pathname==='/gtag/js'){
+     return route.fulfill({contentType:'application/javascript',body:
+       'window.__testGaConfig=Array.from(window.dataLayer).map(x=>Array.from(x)).find(x=>x[0]==="config");window.__testGaPageLocation=window.__testGaConfig?.[2]?.page_location??location.href;'});
+   }
+   if(url.hostname==='pagead2.googlesyndication.com'&&url.pathname==='/pagead/js/adsbygoogle.js'){
+     return route.fulfill({contentType:'application/javascript',body:'window.__testAdsLoaded=true;'});
+   }
+   return route.abort();
+ });
+ const consentPage=await consentContext.newPage(),consentErrors=[];
+ consentPage.on('pageerror',e=>consentErrors.push(e.message));
+ for(const [path,expectedPath,expectedSalary] of [
+   ['/?brut=100000','/','100.000'],
+   ['/?brut=100000#hesaplayici','/','100.000'],
+   ['/#hesap=brut=100000','/','100.000'],
+   ['/2027-maas-hesaplama/?brut=100000&zam=30','/2027-maas-hesaplama/',null]
+ ]){
+   await consentPage.goto('about:blank');
+   await consentPage.goto(origin+path);
+   if(expectedSalary!==null){
+     await consentPage.waitForFunction(()=>document.body.dataset.calculationCommitted==='true');
+     assert.equal(await consentPage.locator('#input-salary').inputValue(),expectedSalary);
+   }else await consentPage.waitForFunction(()=>!document.querySelector('#estimate-share-link').disabled);
+   assert.equal(await consentPage.locator('#maasim-ga4-script').count(),0,'GA requires statistics consent');
+   assert.equal(await consentPage.locator('#maasim-adsense-script').count(),0,'AdSense requires marketing consent');
+   assert.equal(new URL(consentPage.url()).search,'');
+   assert.ok(!new URL(consentPage.url()).hash.startsWith('#hesap='));
+   await consentPage.evaluate(()=>{
+     window.Cookiebot.consent.statistics=true;
+     window.dispatchEvent(new Event('CookiebotOnAccept'));
+   });
+   await consentPage.waitForFunction(()=>typeof window.__testGaPageLocation==='string');
+   const ga=await consentPage.evaluate(()=>({location:window.__testGaPageLocation,config:window.__testGaConfig}));
+   assert.equal(ga.location,origin+expectedPath,'GA page_location must be the sanitized URL');
+   assert.equal(ga.config[2].page_location,origin+expectedPath,'explicit GA page_location');
+   assert.equal(ga.config[2].send_page_view,true);
+   assert.doesNotMatch(ga.location,/brut|hesap=|zam=|net=/i);
+   assert.equal(await consentPage.locator('#maasim-adsense-script').count(),0);
+   await consentPage.evaluate(()=>{
+     window.Cookiebot.consent.marketing=true;
+     window.dispatchEvent(new Event('CookiebotOnAccept'));
+   });
+   await consentPage.waitForFunction(()=>window.__testAdsLoaded===true&&document.documentElement.dataset.ads==='on');
+   assert.equal(await consentPage.locator('#maasim-ga4-script').count(),1);
+   assert.equal(await consentPage.locator('#maasim-adsense-script').count(),1);
+   if(expectedSalary!==null){
+     const lazyRequest=consentPage.waitForRequest(req=>new URL(req.url()).pathname==='/assets/calculator-analytics.js');
+     await consentPage.evaluate(()=>document.dispatchEvent(new Event('pointerdown')));
+     await lazyRequest;
+   }
+ }
+ assert.deepEqual(consentErrors,[]);
+ await consentContext.close();
+ console.log('Chromium consent: GA clean page_location, normal consent-gated AdSense and lazy calculator analytics passed for query, CTA and fragment visits.');
+
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
