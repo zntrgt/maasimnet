@@ -197,3 +197,26 @@ assert.equal((faqHtml.match(/<summary><h3>/g)||[]).length,10);
 for(const id of ['senaryolar','aylik-tablo','nasil-hesaplanir','sss']){assert.ok(html.includes('id="'+id+'"'));assert.ok(html.includes('href="#'+id+'"'));}
 assert.ok(html.indexOf('class="estimate-review-line"')>html.indexOf('id="estimate-error"'));
 assert.ok(html.indexOf('599 sıra numaralı VUK Genel Tebliği')>html.indexOf('Metodoloji ve kaynak tabanı'));
+
+const {officialValue,minimumWageRecord2027}=await import('../src/data-2027.js');
+const {parameterTable,parameterCsv}=await import('./add-annual-data-hub.js');
+const {renderMinimumWagePage,OFFICIAL_2027_TITLE}=await import('./add-minimum-wage-calculator.js');
+const fixture=PARAMETERS_2027.map(p=>p.key==='asgari_ucret_brut'||p.key==='asgari_ucret_net'?{...p,status:'aciklandi',value:p.key==='asgari_ucret_brut'?3303000:2807550,effective_from:'2027-01-01',source_name:'Test fixture',source_url:'https://www.resmigazete.gov.tr/',source_date:'2026-11-25'}:p);
+assert.equal(parameterStatus2027(fixture).announced,3);
+assert.ok(parameterStatus2027(fixture).text.includes('Asgari ücret resmî; vergi dilimleri tahmini; SGK tavanı tahmini'));
+const partialParameters=estimateParameters(middle.minimum,middle.ceiling,middle.brackets,fixture);
+assert.equal(partialParameters.minimumGrossKurus,3303000);
+assert.equal(partialParameters.referenceMinimumNetKurus,2807550);
+assert.equal(partialParameters.sgkCeilingKurus,Math.round(middle.ceiling*100));
+assert.ok(parameterTable(fixture).includes('33.030,00 TL'));
+assert.ok(parameterCsv(fixture).includes('"3303000"'));
+const officialWagePage=renderMinimumWagePage({official2027:true,record:minimumWageRecord2027(fixture)});
+assert.ok(officialWagePage.includes('<title>'+OFFICIAL_2027_TITLE+'</title>'));
+assert.ok(officialWagePage.includes('<h1>Asgari Ücret Hesaplama 2027</h1>'));
+assert.ok(officialWagePage.includes('2027 · Resmî asgari ücret'));
+assert.ok(officialWagePage.includes('data-minimum-wage-2027="official"'));
+assert.ok(officialWagePage.includes('33.030,00 TL'));
+assert.equal(await readFile(join(dist,'veriler/2027/parametreler.csv'),'utf8'),parameterCsv());
+assert.ok(annualHtml.includes('parametreler.csv'));
+assert.ok((await readFile(join(dist,'veriler/2026/index.html'),'utf8')).includes('2026 parametre bazında kaynaklar'));
+assert.throws(()=>officialValue('asgari_ucret_brut',fixture.map(p=>p.key==='asgari_ucret_brut'?{...p,source_url:null}:p)));
