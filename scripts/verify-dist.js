@@ -184,3 +184,6 @@ await auditCoverageBuild(dist);
 
 const {auditPrompt8}=await import('./verify-prompt8.js');
 await auditPrompt8(dist);
+
+const { auditPrompt9 } = await import('./verify-prompt9.js');
+await auditPrompt9(dist);
