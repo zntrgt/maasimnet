@@ -43,7 +43,7 @@ try{
  assert.equal(await homeValue(),money(expected.averageNetKurus));
  assert.ok(await page.locator('#stat-avg-net').isVisible());
  const basic=await copy('home-share-link');assert.equal(new URL(basic).search,'');
- await page.goto(basic);await homeReady();await homeCommitted();assert.equal(await homeValue(),money(expected.averageNetKurus));
+ await page.goto('about:blank');await page.goto(basic);await homeReady();await homeCommitted();assert.equal(await homeValue(),money(expected.averageNetKurus));
  await page.goto(origin+'/?net=75000');await homeReady();await homeCommitted();
  assert.equal(await page.locator('#btn-mode-net').getAttribute('aria-pressed'),'true');
  assert.equal(await page.locator('#input-salary').inputValue(),'75.000');
@@ -52,7 +52,7 @@ try{
  assert.equal(await page.locator('#home-share-link').isDisabled(),true);
  await page.goto(origin+'/?brut=100000&emekli=1&engel=2&tesvik=none&ek=0,0,0,0,0,50000,0,0,0,0,0,0');await homeReady();await homeCommitted();
  const advanced=await homeValue(),advancedRows=await page.locator('#payroll-body').innerHTML();
- const advancedUrl=await copy('home-share-link');await page.goto(advancedUrl);await homeReady();await homeCommitted();
+ const advancedUrl=await copy('home-share-link');await page.goto('about:blank');await page.goto(advancedUrl);await homeReady();await homeCommitted();
  assert.equal(await homeValue(),advanced);assert.equal(await page.locator('#payroll-body').innerHTML(),advancedRows);
  const p=ESTIMATE_PRESETS_2027.middle;
  const expected27=compareRaises({salaryTl:100000,mode:'gross',parameters:estimateParameters(p.minimum,p.ceiling,p.brackets)}).scenarios.find(s=>s.rateBps===3000);
@@ -60,7 +60,7 @@ try{
  await page.waitForFunction(()=>!document.querySelector('#estimate-share-link').disabled);
  assert.equal(await page.locator('#estimate-primary-value').textContent(),money(expected27.summary.averageNetKurus));
  const estimateRows=await page.locator('#estimate-table-body').innerHTML(),estimateUrl=await copy('estimate-share-link');
- await page.goto(estimateUrl);await page.waitForFunction(()=>!document.querySelector('#estimate-share-link').disabled);
+ await page.goto('about:blank');await page.goto(estimateUrl);await page.waitForFunction(()=>!document.querySelector('#estimate-share-link').disabled);
  assert.equal(await page.locator('#estimate-table-body').innerHTML(),estimateRows);
  await page.goto(origin+'/2027-maas-hesaplama/?brut=not-a-number');
  await page.waitForFunction(()=>document.querySelector('#estimate-salary').value==='');
