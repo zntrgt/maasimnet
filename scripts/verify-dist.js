@@ -31,7 +31,7 @@ const required = [
   'assets/data-2026.js','assets/parameters-2026.js','assets/mobile-payroll-view.js','assets/calculator-actions.js',
   'assets/blog.css','assets/p0-content.css','assets/site-shell.js',
   'assets/2027-maas-zammi-veri-ozeti.svg','assets/2027-maas-takvimi.svg','assets/is-yerinde-finansal-saglik.svg',
-  'blog/index.html','blog/2027-maas-zammi-beklentileri/index.html','blog/is-yerinde-finansal-saglik/index.html',
+  'blog/index.html','blog/2027-maas-zammi-beklentileri/index.html','blog/yan-haklar-ve-vergi/index.html',
   ...coreBlogPaths,
   ...benefitsBlogPaths,
   'sss/index.html','sozluk/index.html',
@@ -95,14 +95,14 @@ if (!indexHtml.includes('href="/sss/"') || !indexHtml.includes('href="/sozluk/"'
 if (indexHtml.includes('id="glossary-container"')) throw new Error('Tam sözlük ana sayfada kalmış.');
 
 const article = await readFile(join(dist,'blog','2027-maas-zammi-beklentileri','index.html'),'utf8');
-const financialHealthArticle = await readFile(join(dist,'blog','is-yerinde-finansal-saglik','index.html'),'utf8');
+const financialHealthArticle = await readFile(join(dist,'blog','yan-haklar-ve-vergi','index.html'),'utf8');
 const blogIndex = await readFile(join(dist,'blog','index.html'),'utf8');
 const sitemap = await readFile(join(dist,'sitemap.xml'),'utf8');
 for (const token of ['2027 Asgari Ücret ve Maaş Zammı Ne Kadar Olabilir?','%30,08','%28,94','%29,5','%21','%23,57','%30,04','%24,04','%18,02','%27,83','9 Aralık','33.030,00 TL','28.075,50 TL','Asgari Ücret Tespit Komisyonu','yeniden değerleme oranı','TÜİK','Piyasa Katılımcıları Anketi']) if (!article.includes(token)) throw new Error(`Blog yazısında beklenen içerik yok: ${token}`);
 for (const schema of ['"@type":"Article"','"@type":"FAQPage"','"@type":"BreadcrumbList"']) if (!article.includes(schema)) throw new Error(`Blog şeması eksik: ${schema}`);
-for (const token of ['İş Yerinde Finansal Sağlık','%32,11','%20','79.272 TL','396.360 TL','9.909 TL','gizli borç danışmanlığı']) if (!financialHealthArticle.includes(token)) throw new Error(`Finansal sağlık yazısında beklenen içerik yok: ${token}`);
+for (const token of ['2026 Yan Haklar ve Vergi Rehberi','Finansal sağlık','Mental sağlık','Yaşam evresi','İşveren katkılı BES','data-benefit-parameter-table="v1"','vergi-disi-yan-haklar']) if (!financialHealthArticle.includes(token)) throw new Error(`Finansal sağlık yazısında beklenen içerik yok: ${token}`);
 for (const schema of ['"@type":"Article"','"@type":"FAQPage"','"@type":"BreadcrumbList"']) if (!financialHealthArticle.includes(schema)) throw new Error(`Finansal sağlık şeması eksik: ${schema}`);
-if (!blogIndex.includes('href="/blog/is-yerinde-finansal-saglik/"')) throw new Error('Finansal sağlık yazısı blog merkezinde listelenmiyor.');
+if (!blogIndex.includes('href="/blog/yan-haklar-ve-vergi/"')) throw new Error('Finansal sağlık yazısı blog merkezinde listelenmiyor.');
 if (!blogIndex.includes('"@type":"CollectionPage"')) throw new Error('Blog CollectionPage şeması eksik.');
 for (const path of [...coreBlogPaths, ...benefitsBlogPaths]) {
   const route = `/${path.replace(/index\.html$/, '')}`;
@@ -120,12 +120,12 @@ if (sss.includes('"@type":"FAQPage"')) throw new Error('/sss/ sayfasında 25 sor
 const glossary = await readFile(join(dist,'sozluk','index.html'),'utf8');
 if (!glossary.includes('Maaş ve Bordro Terimleri Sözlüğü') || !glossary.includes('<dl class="glossary">')) throw new Error('Sözlük ayrı URL’de doğru üretilmedi.');
 
-for (const path of ['/blog/is-yerinde-finansal-saglik/','/veriler/2026/','/asgari-ucret-hesaplama/','/blog/2026-maas-vergi-dilimleri/','/blog/2026-sgk-tavani/','/kidem-tazminati-hesaplama/','/blog/2026-yemek-karti-istisnasi/','/sss/','/sozluk/']) {
+for (const path of ['/blog/yan-haklar-ve-vergi/','/veriler/2026/','/asgari-ucret-hesaplama/','/blog/2026-maas-vergi-dilimleri/','/blog/2026-sgk-tavani/','/kidem-tazminati-hesaplama/','/blog/yan-haklar-ve-vergi/','/sss/','/sozluk/']) {
   if (!sitemap.includes(`<loc>https://maasim.net${path}</loc>`)) throw new Error(`Yeni URL sitemap içinde yok: ${path}`);
 }
 const sgkPage = await readFile(join(dist,'blog','2026-sgk-tavani','index.html'),'utf8');
 if (!sgkPage.includes('297.270,00 TL') || !sgkPage.includes('5510 sayılı') || !sgkPage.includes('"@type":"Dataset"')) throw new Error('SGK kanonik sayfasında değer, dayanak veya Dataset schema eksik.');
-const mealPage = await readFile(join(dist,'blog','2026-yemek-karti-istisnasi','index.html'),'utf8');
+const mealPage = await readFile(join(dist,'blog','yan-haklar-ve-vergi','index.html'),'utf8');
 if (!mealPage.includes('300,00 TL') || !mealPage.includes('158,00 TL')) throw new Error('Yemek yardımı GV/SGK ayrımı eksik.');
 const severancePage = await readFile(join(dist,'kidem-tazminati-hesaplama','index.html'),'utf8');
 if (!severancePage.includes('64.948,77 TL') || !severancePage.includes('73.729,87 TL')) throw new Error('Kıdem tazminatı iki dönem değeri eksik.');
