@@ -71,6 +71,10 @@ try {
     }
     const read=route=>readFile(join(dir,'dist',route,'index.html'),'utf8');
     const [data,wage,estimate]=await Promise.all([read('veriler/2027'),read('asgari-ucret-hesaplama'),read('2027-maas-hesaplama')]);
+    const blog=await read('blog/2027-maas-zammi-beklentileri');
+    const expectedBlogStatus=mode==='pending'?'pending':mode==='announced'?'announced':'official';
+    assert.ok(blog.includes('data-blog-wage-status="'+expectedBlogStatus+'"'),mode+' blog state');
+    if(mode!=='pending')assert.ok(blog.includes(fmt(gross))&&blog.includes(fmt(net)));
     const csv=await readFile(join(dir,'dist/veriler/2027/parametreler.csv'));
     assert.equal(csv.subarray(0,3).toString('hex'),'efbbbf');
     assert.ok(csv.toString('utf8').includes('Brüt asgari ücret'));
