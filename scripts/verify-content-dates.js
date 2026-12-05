@@ -1,3 +1,4 @@
+import { dateScope } from './apply-content-dates.js';
 import { access, readFile, readdir } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,9 +40,7 @@ function validateStructuredDates(node, metadata, page, failures) {
 
   const contentTypes = ['WebPage', 'CollectionPage', 'Article', 'BlogPosting', 'TechArticle', 'Report', 'Dataset', 'WebApplication'];
   if (hasType(node, contentTypes) || Object.hasOwn(node, 'dateModified')) {
-    const expected = hasType(node, ['Dataset']) && metadata.reviewedAt
-      ? metadata.reviewedAt
-      : metadata.modifiedAt;
+    const expected = metadata.modifiedAt;
     if (node.dateModified !== expected) failures.push(`${page}: JSON-LD dateModified ${node.dateModified} yerine ${expected} olmalı.`);
   }
 
@@ -73,12 +72,15 @@ export async function verifyContentDates(distDir) {
       failures.push(`${path}: article:modified_time eksik veya yanlış.`);
     }
 
-    if (STANDARD_FRESHNESS_PATHS.includes(path)) {
-      const block = html.match(/<(aside|div)\b[^>]*data-standard-freshness="v1"[^>]*>[\s\S]*?<\/\1>/i)?.[0] || '';
-      if (!block) failures.push(`${path}: görünür güncellik alanı eksik.`);
-      for (const value of [metadata.publishedAt, metadata.modifiedAt, metadata.reviewedAt].filter(Boolean)) {
-        if (!html.includes(`<time datetime="${value}">${formatSiteDateTr(value)}</time>`)) failures.push(`${path}: görünür tarih ${value} eksik.`);
-      }
+    if (/<h1\b[^>]*>/i.test(html)) {
+      const rows=[...html.matchAll(/<p\b[^>]*data-page-update="v1"[^>]*>[\s\S]*?<\/p>/gi)];
+      if(rows.length!==1) failures.push(path+': tek görünür güncelleme satırı bulunmalı.');
+      if(!rows[0]?.[0].includes('Son güncelleme: <time datetime="'+metadata.modifiedAt+'">'+formatSiteDateTr(metadata.modifiedAt)+'</time>')) failures.push(path+': görünür tarih merkezi kayıtla uyuşmuyor.');
+      if(!rows[0]?.[0].includes('href="#sayfa-kaynaklari"')||!html.includes('id="sayfa-kaynaklari"')) failures.push(path+': kaynak bağlantısı eksik.');
+      if(!/<\/h1>\s*<p\b[^>]*data-page-update="v1"/i.test(html)) failures.push(path+': tarih H1 altında değil.');
+      if(html.includes('Son içerik ve sistem güncellemesi:')) failures.push(path+': eski footer tarihi kaldı.');
+      const scope=dateScope(metadata);
+      if(scope.checkedAt&&!html.includes('data-parameter-check="v1">Parametreler: <time datetime="'+scope.checkedAt+'">')) failures.push(path+': parametre kontrol tarihi eksik.');
     }
     for (const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
       try {
@@ -121,12 +123,19 @@ export async function verifyContentDates(distDir) {
   if (!sitemap.includes('<loc>https://maasim.net/test-raporu/</loc>')) {
     failures.push('/test-raporu/: sitemap kaydı bulunamadı.');
   }
+  let sampled=0;
   for (const match of sitemap.matchAll(/<url>[\s\S]*?<loc>([^<]+)<\/loc>[\s\S]*?<lastmod>([^<]+)<\/lastmod>[\s\S]*?<\/url>/gi)) {
     const url = new URL(match[1]);
     const expected = getPageMetadata(url.pathname).modifiedAt;
     if (match[2] !== expected) failures.push(`${url.pathname}: sitemap lastmod ${match[2]} yerine ${expected} olmalı.`);
+    const file=join(distDir,url.pathname.replace(/^\/+|\/+$/g,''),'index.html');
+    const html=await readFile(file,'utf8');
+    if(!html.includes('data-page-update="v1">Son güncelleme: <time datetime="'+expected+'">')) failures.push(url.pathname+': sitemap ve görünür tarih farklı.');
+    sampled++;
+
   }
 
+  if(sampled<20) failures.push('En az 20 sitemap URL doğrulanmalı.');
   if (failures.length) throw new Error(`Merkezi tarih doğrulaması başarısız:\n${failures.join('\n')}`);
   console.log(`merkezi içerik tarihleri doğrulandı: ${files.length} HTML`);
   return true;
