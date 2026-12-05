@@ -54,3 +54,18 @@ test('A11 article 18 floor applies to historical 2025 earnings',()=>{
  }
  assert.equal(calc({priorPekKurus:31206600,treatment:'inpatient'}).totalKurus,440400);
 });
+
+import { reportExampleRows, REPORT_EXAMPLE } from '../scripts/add-temporary-benefit.js';
+test('Prompt 11 examples use the same benefit engine for both treatments and causes',()=>{
+ const rows=reportExampleRows();
+ assert.deepEqual(rows.map(r=>r.reportDays),[3,5,7,10,14,30]);
+ for(const r of rows){
+  assert.equal(r.sicknessOutpatient.payableDays,r.reportDays-BENEFIT_2026.sicknessWaitingDays);
+  assert.equal(r.accidentOutpatient.payableDays,r.reportDays);
+  for(const [key,kind,treatment] of [['sicknessOutpatient','sickness','outpatient'],['sicknessInpatient','sickness','inpatient'],['accidentOutpatient','accident','outpatient'],['accidentInpatient','accident','inpatient']]){
+   assert.deepEqual(r[key],calculateTemporaryBenefit({...REPORT_EXAMPLE,kind,treatment,reportDays:r.reportDays}));
+  }
+ }
+ assert.equal(rows.find(r=>r.reportDays===10).sicknessOutpatient.totalKurus,587200);
+ assert.equal(rows.find(r=>r.reportDays===10).accidentInpatient.totalKurus,550500);
+});
