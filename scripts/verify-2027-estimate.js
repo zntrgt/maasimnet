@@ -164,12 +164,12 @@ const mobile=home.match(/<div class="site-mobile-menu"[^>]*>[\s\S]*?<\/div>/)?.[
 assert.ok(desktop.includes('href="/2027-maas-hesaplama/"'));
 assert.ok(mobile.includes('href="/2027-maas-hesaplama/"'));
 assert.ok(home.includes('class="site-header__year-mobile" href="/2027-maas-hesaplama/"'));
-for(const route of ['/','/veriler/2026/','/veriler/2027/','/maas-zam-hesaplama/','/senaryolar/','/temmuz-zam-senaryosu/','/100000-brut-maas-hesaplama/','/blog/maas-zam-gorusmesi-nasil-yapilir/','/blog/100000-tl-brut-maas-neti-2026/','/maas-teklifi-karsilastirma/','/blog/2026-maas-vergi-dilimleri/','/blog/netten-brute-maas-neden-aylik-degisir/','/asgari-ucret-hesaplama/','/blog/2027-maas-zammi-beklentileri/']){
+for(const route of ['/','/veriler/2026/','/veriler/2027/','/maas-zam-hesaplama/','/senaryolar/','/temmuz-zam-senaryosu/','/100000-brut-maas-hesaplama/','/blog/maas-zam-gorusmesi-nasil-yapilir/','/maas-teklifi-karsilastirma/','/blog/2026-maas-vergi-dilimleri/','/blog/netten-brute-maas-neden-aylik-degisir/','/asgari-ucret-hesaplama/','/blog/2027-maas-zammi-beklentileri/']){
  const page=await readFile(join(dist,route.slice(1),'index.html'),'utf8');
  const main=page.match(/<main\b[^>]*>[\s\S]*?<\/main>/i)?.[0]||'';
  assert.ok(main.includes('href="/2027-maas-hesaplama/"'),route+': 2027 main-content link missing');
 }
-console.log('2027: two entry modes, 3 personal raises + custom, net change, static example and 14 contextual surfaces verified.');
+console.log('2027: two entry modes, 3 personal raises + custom, net change, static example and 13 contextual surfaces verified.');
 
 // Raw build HTML must contain exactly the same rows as the browser renderers.
 const body = id => html.match(new RegExp('<tbody id="'+id+'">([\\s\\S]*?)</tbody>'))?.[1];

@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { discoverableBlogPosts, hiddenBlogPosts, blogRoute } from '../content/blog-manifest.js';
-import { CONSOLIDATED_REDIRECTS } from '../src/consolidated-redirects.js';
+import { CONSOLIDATED_REDIRECTS, consolidatedRedirectFor } from '../src/consolidated-redirects.js';
 import { getPageMetadata, INDEXABLE_STATIC_PATHS } from '../content/site-metadata.js';
 
 const EXPECTED_HOST = 'maasim.net';
@@ -58,7 +58,7 @@ export async function normalizeSitemap(distDir) {
   ]);
   xml = xml.replace(/<url>[\s\S]*?<\/url>/gi, (block) => {
     const loc = block.match(/<loc>([^<]+)<\/loc>/i)?.[1]?.trim();
-    return loc && hiddenRoutes.has(loc) ? '' : block;
+    return loc && (hiddenRoutes.has(loc) || consolidatedRedirectFor(new URL(loc).pathname)) ? '' : block;
   });
   xml = addMissingUrls(xml);
   xml = normalizeUrlDates(xml);

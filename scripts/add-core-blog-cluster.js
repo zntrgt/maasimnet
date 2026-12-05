@@ -15,7 +15,7 @@ const official = {
   law1475: 'https://www.mevzuat.gov.tr/mevzuatmetin/1.5.1475.pdf'
 };
 
-const posts = [
+export const coreSourcePosts = [
   {
     slug:'2026-yemek-karti-istisnasi', tag:'Yan Haklar · 2026',
     title:'2026 Yemek Kartı İstisnası Ne Kadar? Vergi ve SGK Rehberi',
@@ -132,18 +132,18 @@ function render(post){
 export async function addCoreBlogCluster(dist){
   const blogIndexPath=join(dist,'blog','index.html');
   let blogIndex=await readFile(blogIndexPath,'utf8');
-  const cards=posts.map(p=>`<a class="card" href="/blog/${p.slug}/"><img src="/assets/blog-${p.slug}.svg" width="1200" height="675" loading="lazy" alt="${p.title}"><div><small>${p.tag}</small><h2>${p.title}</h2><p>${p.description}</p></div></a>`).join('');
+  const cards=coreSourcePosts.map(p=>`<a class="card" href="/blog/${p.slug}/"><img src="/assets/blog-${p.slug}.svg" width="1200" height="675" loading="lazy" alt="${p.title}"><div><small>${p.tag}</small><h2>${p.title}</h2><p>${p.description}</p></div></a>`).join('');
   blogIndex=blogIndex.replace('<div class="cards">',`<div class="cards">${cards}`);
   await writeFile(blogIndexPath,blogIndex);
-  for(const post of posts){
+  for(const post of coreSourcePosts){
     const dir=join(dist,'blog',post.slug); await mkdir(dir,{recursive:true});
     await writeFile(join(dir,'index.html'),render(post));
     await writeFile(join(dist,'assets',`blog-${post.slug}.svg`),hero(post));
   }
   const sitemapPath=join(dist,'sitemap.xml');
   let sitemap=await readFile(sitemapPath,'utf8');
-  const urls=posts.map(p=>`<url><loc>${base}/blog/${p.slug}/</loc><lastmod>${published}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`).join('');
+  const urls=coreSourcePosts.map(p=>`<url><loc>${base}/blog/${p.slug}/</loc><lastmod>${published}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`).join('');
   sitemap=sitemap.replace('</urlset>',`${urls}</urlset>`);
   await writeFile(sitemapPath,sitemap);
-  console.log(`çekirdek blog kümesi üretildi: ${posts.length}`);
+  console.log(`çekirdek blog kümesi üretildi: ${coreSourcePosts.length}`);
 }
