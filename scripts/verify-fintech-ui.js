@@ -28,7 +28,7 @@ const requiredHtml = [
   'data-enterprise-trust="v2"',
   'data-fintech-first-paint="v2"',
   '<h1>Maaşını hesapla</h1>',
-  '2026 mevzuatı kontrol edildi',
+  'Bu hesap neye dayanıyor?',
   'class="calculator-layout',
   'class="calculator-results-column"',
   'class="calculator-table-full"',
