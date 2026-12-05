@@ -1,4 +1,4 @@
-import { DATA_2027 } from '../src/data-2027.js';
+import { DATA_2027, PARAMETERS_2027 } from '../src/data-2027.js';
 import { DATA_2026 } from '../src/data-2026.js';
 import { HISTORICAL_PAYROLL_CHECKED_AT } from '../src/historical-payroll-data.js';
 import { PROMO_CHECKED_AT } from '../src/promo-data.js';
@@ -52,7 +52,7 @@ const PAGE_OVERRIDES = Object.freeze({
   '/': Object.freeze({ publishedAt: '2026-07-29', modifiedAt: '2026-11-25' }),
   '/hesaplama-araclari/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-11-25' }),
   '/kademeli-emeklilik/': Object.freeze({ publishedAt: '2026-09-18', modifiedAt: '2026-12-02' }),
-  '/blog/2027-maas-zammi-beklentileri/': Object.freeze({ modifiedAt: '2026-12-03', reviewedAt: '2026-12-03' }),
+  '/blog/2027-maas-zammi-beklentileri/': Object.freeze({ modifiedAt: ['2026-12-05',...PARAMETERS_2027.filter(p=>p.status!=='bekleniyor'&&/^(asgari_ucret_|gv_esik_|sgk_tavan)/.test(p.key)).map(p=>p.source_date).filter(Boolean)].sort().at(-1), reviewedAt: '2026-12-03' }),
   '/hesaplama-metodolojisi/': Object.freeze({ publishedAt: '2026-07-29', modifiedAt: '2026-09-17' }),
   '/test-raporu/': Object.freeze({ publishedAt: '2026-08-01', modifiedAt: '2026-08-01' }),
   '/iletisim/': Object.freeze({ modifiedAt: '2026-07-30' }),
