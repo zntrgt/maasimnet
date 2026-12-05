@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   test-build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
@@ -125,6 +125,13 @@ jobs:
 
       - name: Verify isolated 2027 announcement builds
         run: npm run verify:2027-announcement-build
+
+      - name: Verify shareable calculation links in Chromium
+        run: |
+          workdir="$(mktemp -d)"
+          npm install --prefix "$workdir" --no-audit --no-fund playwright@1.55.0
+          "$workdir/node_modules/.bin/playwright" install chromium
+          NODE_PATH="$workdir/node_modules" node scripts/verify-calculation-links-browser.js
 
       - name: Smoke test generated output
         run: npm run smoke
