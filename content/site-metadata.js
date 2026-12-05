@@ -49,7 +49,7 @@ const PAGE_OVERRIDES = Object.freeze({
   '/is-degisikligi-vergi-matrahi/': Object.freeze({ modifiedAt: '2026-12-05' }),
   '/blog/yan-haklar-ve-vergi/': Object.freeze({ publishedAt: '2026-12-05', modifiedAt: '2026-12-05', reviewedAt: DATA_2026.checkedAt }),
   '/blog/100000-tl-brut-maas-neti-2026/': Object.freeze({ modifiedAt: '2026-09-17' }),
-  '/': Object.freeze({ publishedAt: '2026-07-29', modifiedAt: '2026-11-25' }),
+  '/': Object.freeze({ publishedAt: '2026-07-29', modifiedAt: '2026-12-05' }),
   '/hesaplama-araclari/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-11-25' }),
   '/kademeli-emeklilik/': Object.freeze({ publishedAt: '2026-09-18', modifiedAt: '2026-12-02' }),
   '/blog/2027-maas-zammi-beklentileri/': Object.freeze({ modifiedAt: ['2026-12-05',...PARAMETERS_2027.filter(p=>p.status!=='bekleniyor'&&/^(asgari_ucret_|gv_esik_|sgk_tavan)/.test(p.key)).map(p=>p.source_date).filter(Boolean)].sort().at(-1), reviewedAt: '2026-12-03' }),
