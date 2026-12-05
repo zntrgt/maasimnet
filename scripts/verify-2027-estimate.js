@@ -2,6 +2,7 @@ import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { DATA_2027, ESTIMATE_PRESETS_2027 } from '../src/data-2027.js';
+import { compareRaises, estimateParameters, rowsFor, renderEstimateComparisonRows, renderEstimateMonthlyRows, DEFAULT_ESTIMATE_SALARY_TL } from '../src/estimate-2027.js';
 
 const dist = join(process.cwd(), 'dist');
 const pagePath = join(dist, '2027-maas-hesaplama', 'index.html');
@@ -19,8 +20,8 @@ const home = await readFile(join(dist, 'index.html'), 'utf8');
 const css = await readFile(join(dist, 'assets', 'styles.css'), 'utf8');
 
 for (const token of [
-  '<title>2027 Brütten Nete Maaş Hesaplama | Netten Brüte Tahmin | Maaşım.net</title>',
-  'content="2026 maaşına %27, %30 veya %35 zam gelirse 2027 netin ne olur? Brüt/net beklentini gir, tahmini SGK ve vergiyle 12 aylık maaşını karşılaştır.',
+  '<title>Brütten Nete 2027 Maaş Hesaplama (Tahmini) | Maaşım.net</title>',
+  'content="2027 parametreleri açıklanmadan brüt maaşının tahmini netini %20, %30 ve %40 asgari ücret artışı senaryolarıyla hesapla. Resmî rakamlarla güncellenir.',
   '<link rel="canonical" href="https://maasim.net/2027-maas-hesaplama/">',
   '<link rel="modulepreload" href="/assets/estimate-2027.js">',
   '<link rel="modulepreload" href="/assets/payroll-engine.js">',
@@ -162,3 +163,26 @@ for(const route of ['/','/veriler/2026/','/veriler/2027/','/maas-zam-hesaplama/'
  assert.ok(main.includes('href="/2027-maas-hesaplama/"'),route+': 2027 main-content link missing');
 }
 console.log('2027: two entry modes, 3 personal raises + custom, net change, static example and 14 contextual surfaces verified.');
+
+// Raw build HTML must contain exactly the same rows as the browser renderers.
+const body = id => html.match(new RegExp('<tbody id="'+id+'">([\\s\\S]*?)</tbody>'))?.[1];
+const middle = ESTIMATE_PRESETS_2027.middle;
+const data = compareRaises({salaryTl:DEFAULT_ESTIMATE_SALARY_TL,mode:'gross',parameters:estimateParameters(middle.minimum,middle.ceiling,middle.brackets)});
+assert.equal(DEFAULT_ESTIMATE_SALARY_TL,50000);
+assert.match(html,/id="estimate-salary"[^>]*value="50000"/);
+assert.equal(body('estimate-compare-body'),renderEstimateComparisonRows(data,data.scenarios.find(s=>s.rateBps===3000)));
+assert.equal(body('estimate-table-body'),renderEstimateMonthlyRows(data.scenarios.find(s=>s.rateBps===3000).rows));
+const januaryRows = body('estimate-january-scenario-body').match(/<tr>[\\s\\S]*?<\\/tr>/g);
+assert.equal(januaryRows.length,6);
+const format = n => (n/100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
+for (const [index,gross] of [30000,40000,50000,75000,100000,150000].entries()) {
+  const cells = [...januaryRows[index].matchAll(/<td>([^<]+)/g)].map(m=>m[1].trim());
+  assert.ok(januaryRows[index].includes(format(gross*100)));
+  assert.deepEqual(cells,['cautious','middle','high'].map(name=>{const p=ESTIMATE_PRESETS_2027[name];return format(rowsFor(estimateParameters(p.minimum,p.ceiling,p.brackets),gross,'gross')[0].netKurus);}));
+}
+assert.ok(html.includes('Sütunlar asgari ücret ve vergi dilimi varsayımlarını gösterir; kişisel zam oranı değildir. Resmî 2027 parametreleri açıklandığında güncellenecektir.'));
+assert.ok(html.includes('<h1>2027 Brütten Nete Maaş Hesaplama ve Netten Brüte Tahmin</h1><p>2027 parametreleri henüz açıklanmadı.'));
+const finalTitle=html.match(/<title>([^<]+)<\\/title>/)[1];
+assert.ok(finalTitle.length<=65);
+assert.ok(html.match(/<meta name="description" content="([^"]+)"/)[1].length<=160);
+for(const [attribute,key] of [['property','og:title'],['name','twitter:title']])assert.ok(html.includes('<meta '+attribute+'="'+key+'" content="'+finalTitle+'">'));
