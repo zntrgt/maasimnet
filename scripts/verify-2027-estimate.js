@@ -1,8 +1,12 @@
+import { officialPayrollValidation2027 } from '../src/data-2027.js';
 import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { DATA_2027, ESTIMATE_PRESETS_2027, PARAMETERS_2027, parameterStatus2027 } from '../src/data-2027.js';
 import { compareRaises, estimateParameters, rowsFor, renderEstimateComparisonRows, renderEstimateMonthlyRows, DEFAULT_ESTIMATE_SALARY_TL } from '../src/estimate-2027.js';
+
+const officialValidation = officialPayrollValidation2027();
+if(officialValidation.error) throw new Error('2027 tam resmî mod doğrulaması başarısız: '+officialValidation.error);
 
 const dist = join(process.cwd(), 'dist');
 const pagePath = join(dist, '2027-maas-hesaplama', 'index.html');
