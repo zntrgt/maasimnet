@@ -1,7 +1,6 @@
 import { OFFICIAL_PAYROLL_2027 } from '../src/data-2027.js';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { SITE_METADATA, formatSiteDateTr } from '../content/site-metadata.js';
 
 const SHELL_STYLE_MARKER = 'data-site-shell-css="v3"';
 const SHELL_LINK_PATTERN = /\s*<link\b[^>]*href=["']\/assets\/site-shell\.css["'][^>]*>/gi;
@@ -42,7 +41,7 @@ const footer = `<footer class="site-footer"><div class="site-footer__inner" data
 <a href="/gizlilik/">Gizlilik Politikası</a>
 <a href="/kullanim-kosullari/">Kullanım Koşulları</a>
 <a href="/cerez-politikasi/">Çerez Politikası</a>
-<a href="/cerez-politikasi/#cookie-declaration" data-cookiebot-renew>Çerez Tercihleri</a></nav></div></div><div class="site-footer__bottom"><p>© 2026 Maaşım.net. Bilgilendirme amaçlıdır; resmî bordro veya mali müşavirlik hizmeti değildir.</p><p>Son içerik ve sistem güncellemesi: ${formatSiteDateTr(SITE_METADATA.releaseModifiedAt)}</p></div></div></footer>`;
+<a href="/cerez-politikasi/#cookie-declaration" data-cookiebot-renew>Çerez Tercihleri</a></nav></div></div><div class="site-footer__bottom"><p>© 2026 Maaşım.net. Bilgilendirme amaçlıdır; resmî bordro veya mali müşavirlik hizmeti değildir.</p></div></div></footer>`;
 
 function removeLegacyHeaderBeforeMain(html) {
   const mainIndex = html.search(/<main\b/i);

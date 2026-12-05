@@ -19,7 +19,7 @@ export async function applyAccessibilityPolish(distDir) {
   let css = await readFile(stylesPath, 'utf8');
   const marker = '/* Erişilebilirlik kontrast düzeltmeleri */';
   if (!css.includes(marker)) {
-    css += `\n\n${marker}\n.metric-title, .site-freshness dt, body .text-slate-400 { color: #475569 !important; }\nbody .text-teal-600 { color: #0f766e !important; }\n.cta-button--calculate { background: #047857 !important; color: #fff !important; }\n.cta-button--calculate:hover { background: #065f46 !important; }\n`;
+    css += `\n\n${marker}\n.metric-title, body .text-slate-400 { color: #475569 !important; }\nbody .text-teal-600 { color: #0f766e !important; }\n.cta-button--calculate { background: #047857 !important; color: #fff !important; }\n.cta-button--calculate:hover { background: #065f46 !important; }\n`;
     await writeFile(stylesPath, css);
   }
 

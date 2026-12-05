@@ -59,7 +59,6 @@ const policyHtml = `<!doctype html>
   <main class="policy-shell"><article class="policy-card">
     <p><a href="/">← Maaşım.net ana sayfa</a></p>
     <h1>Çerez Politikası</h1>
-    <p><strong>Son güncelleme: 30 Temmuz 2026</strong></p>
     <p>Bu politika, Maaşım.net üzerinde kullanılan çerezler ve benzeri araçların hangi amaçlarla kullanıldığını, hangi sağlayıcılar tarafından yerleştirildiğini ve tercihlerinizi nasıl yönetebileceğinizi açıklar.</p>
 
     <h2>1. Çerez kategorileri</h2>

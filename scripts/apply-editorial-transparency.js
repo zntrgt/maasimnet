@@ -52,13 +52,10 @@ export function addTransparencyBlock(html,path){
  ['Hazırlayan',link('/editoryal-politika/',author)],
  ['Teknik kontrol',link('/test-raporu/','Hesap motoru testleri')+'; bu bağlantı yazının bağımsız teknik inceleme onayı değildir.'],
  ['Hukuki / bağımsız uzman kontrolü','Bu sayfa için doğrulanmış bağımsız uzman onayı yayımlanmıyor.'],
- ['İlk yayın',time(meta.publishedAt)],
- ['Son güncelleme',time(meta.modifiedAt)],
- ['Kayıtlı içerik / veri kontrolü',time(meta.reviewedAt)],
  ['Geçerlilik kapsamı',esc(scope(path))],
  ['Hesaplama / veri sürümü',monthly2026.has(path)?esc(DATA_2026.engineVersion)+' · 2026 veri seti; '+link('/hesaplama-metodolojisi/','metodoloji'):'Sayfaya özgü yöntem ve kaynaklar; ayrı sürüm numarası belirtilmemiş.']
  ];
- const block='<section class="editorial-transparency" data-editorial-transparency="v1" aria-label="Yayın ve kaynak şeffaflığı"><h2>Yayın, kaynak ve kontrol bilgileri</h2><dl>'+fields.map(([l,v])=>row(l,v)).join('')+'</dl><details><summary>Temel kaynak kayıtları ve değişiklik geçmişi</summary>'+sourceRecords(html)+'<p><strong>Değişiklik geçmişi:</strong> Son kayıtlı içerik güncellemesi '+time(meta.modifiedAt)+'. Ayrıntılı geçmiş kaydı ayrıca yayımlanmamışsa bu tarih tam bir değişiklik günlüğü sayılmaz.</p></details><p>Bilgilendirme amaçlıdır; kişisel bordro, hukuk veya vergi danışmanlığı yerine geçmez. '+link('/kaynak-politikasi/','Kaynak politikası')+' · '+link('/iletisim/','Hata veya kaynak düzeltmesi bildir')+'</p></section>';
+ const block='<section class="editorial-transparency" id="sayfa-kaynaklari" data-editorial-transparency="v1" aria-label="Yayın ve kaynak şeffaflığı"><h2>Yayın, kaynak ve kontrol bilgileri</h2><dl>'+fields.map(([l,v])=>row(l,v)).join('')+'</dl><details><summary>Temel kaynak kayıtları ve değişiklik geçmişi</summary>'+sourceRecords(html)+'<p>Sayfa başındaki güncelleme tarihi son kayıtlı içerik değişikliğini gösterir; ayrıntılı değişiklik günlüğü değildir.</p></details><p>Bilgilendirme amaçlıdır; kişisel bordro, hukuk veya vergi danışmanlığı yerine geçmez. '+link('/kaynak-politikasi/','Kaynak politikası')+' · '+link('/iletisim/','Hata veya kaynak düzeltmesi bildir')+'</p></section>';
  const at=html.lastIndexOf('</main>');
  const fallback=html.lastIndexOf('</article>');
  const i=at>=0?at:fallback;

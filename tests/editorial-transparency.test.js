@@ -19,7 +19,8 @@ test('A14 no independent review or fictitious source access date',()=>{
  const path='/net-maastan-kidem-tazminati-hesaplama/';
  assert.equal(getPageMetadata(path).reviewedAt,undefined);
  const result=addTransparencyBlock(doc('<h1>Kıdem</h1>'),path);
- assert.match(result,/Kayıtlı içerik \/ veri kontrolü<\/dt><dd>Ayrı kayıt bulunmuyor/);
+ assert.doesNotMatch(result,/Kayıtlı içerik \/ veri kontrolü|datetime=|Son güncelleme<\/dt>/);
+ assert.match(result,/id="sayfa-kaynaklari"/);
  assert.match(result,/doğrulanmış bağımsız uzman onayı yayımlanmıyor/);
  assert.match(result,/merkezi kaynak kaydı ayrı olarak eşleştirilmemiştir/);
  assert.ok(TRANSPARENCY_ROUTES.includes('/'));

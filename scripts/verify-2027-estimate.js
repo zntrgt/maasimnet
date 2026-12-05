@@ -45,15 +45,15 @@ for (const token of [
   '2027 brütten nete maaş nasıl hesaplanır?',
   '2027 netten brüte maaş nasıl hesaplanır?',
   'Temkinli, orta ve yüksek 2027 senaryoları',
-  'İlk yayın: <time datetime="2026-07-30">30 Temmuz 2026</time>',
-  'Son kontrol: <time datetime="2026-11-25">25 Kasım 2026</time>',
+  'Son güncelleme: <time datetime="2026-11-26">26 Kasım 2026</time>',
+  'Parametreler: <time datetime="2026-11-25">25 Kasım 2026</time>',
   '%27,83',
   'https://www.resmigazete.gov.tr/eskiler/2026/11/20261124-3.htm',
   'value="242877"',
   'value="511320"',
   'value="1917450"',
   'value="6774990"',
-  '· Resmî 2027 parametreleri bekleniyor',
+  'Resmî 2027 parametreleri bekleniyor',
   'href="/hesaplama-metodolojisi/"',
   'href="/blog/2026-maas-vergi-dilimleri/"',
   'type="module" src="/assets/estimate-2027.js"',
@@ -186,7 +186,7 @@ for (const [index,gross] of [50000,60000,75000,100000,125000,150000].entries()) 
   assert.deepEqual(cells,['cautious','middle','high'].map(name=>{const p=ESTIMATE_PRESETS_2027[name];return format(rowsFor(estimateParameters(p.minimum,p.ceiling,p.brackets),gross,'gross')[0].netKurus);}));
 }
 assert.ok(html.includes('Sütunlar asgari ücret ve vergi dilimi varsayımlarını gösterir; kişisel zam oranı değildir. Resmî 2027 parametreleri açıklandığında güncellenecektir.'));
-assert.ok(html.includes('<h1>2027 Brütten Nete Maaş Hesaplama ve Netten Brüte Tahmin</h1><p class="geo-direct-answer"'));
+assert.ok(html.includes('<h1>2027 Brütten Nete Maaş Hesaplama ve Netten Brüte Tahmin</h1><p class="page-update-meta"'));
 const finalTitle=html.match(/<title>([^<]+)<\/title>/)[1];
 assert.ok(finalTitle.length<=65);
 assert.ok(html.match(/<meta name="description" content="([^"]+)"/)[1].length<=160);
@@ -194,7 +194,7 @@ for(const [attribute,key] of [['property','og:title'],['name','twitter:title']])
 
 const heroEnd=html.indexOf('</header>',html.indexOf('<header class="estimate-2027-hero">'));
 const heroHtml=html.slice(html.indexOf('<header class="estimate-2027-hero">'),heroEnd);
-assert.match(heroHtml, /<\/h1><p class="geo-direct-answer"[\s\S]*?<\/p><p class="estimate-compact-warning">/);
+assert.match(heroHtml, /<\/h1><p class="page-update-meta"[\s\S]*?<\/p><p class="geo-direct-answer"[\s\S]*?<\/p><p class="estimate-compact-warning">/);
 assert.match(html.slice(heroEnd), /^<\/header>\s*<section class="estimate-grid"/);
 assert.ok(!html.includes('class="estimate-status-badge"'));
 assert.ok(!html.includes('class="estimate-warning"'));

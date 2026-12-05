@@ -421,8 +421,6 @@ const page = `<!doctype html>
           <a href="#sss">SSS</a>
         </nav>
         <div class="ke-aside__meta">
-          <strong>İlk yayın:</strong> ${esc(fmt(DATA.publishedAt))}<br>
-          <strong>Son güncelleme:</strong> ${esc(fmt(DATA.modifiedAt))}<br>
           <strong>Son kaynak kontrolü:</strong> ${esc(fmt(DATA.reviewedAt))}
         </div>
       </aside>
