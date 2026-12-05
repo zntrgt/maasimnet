@@ -127,7 +127,7 @@ try {
   assert.match(estimate.text, /id="estimate-mode-net"[^>]*aria-pressed="false"/);
   assert.match(estimate.text, /Bu bir tahmin aracıdır/i);
   assert.match(estimate.text, /class="estimate-compact-warning"/);
-  assert.match(estimate.text, /<\/h1><p class="geo-direct-answer"/);
+  assert.match(estimate.text, /<\/h1><p class="page-update-meta"[\s\S]*?<\/p><p class="geo-direct-answer"/);
   assert.match(estimate.text, /id="estimate-january-scenario-body"><tr>/);
   assert.match(estimate.text, /FAQPage/);
 
