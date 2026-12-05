@@ -24,6 +24,32 @@ const html = rawHtml.replace(/(\/assets\/[^"?]+)\?rev=[^"&]+/g, '$1');
 const app = await readFile(assetPath, 'utf8');
 const sitemap = await readFile(join(dist, 'sitemap.xml'), 'utf8');
 const blog = await readFile(join(dist, 'blog', '2027-maas-zammi-beklentileri', 'index.html'), 'utf8');
+// Final HTML and JSON-LD must agree with the wage state in every isolated build.
+const blogStatus=blog.match(/<strong data-blog-wage-status="([^"]+)">([^<]+)<\/strong>/);
+assert.equal(blogStatus?.[1],wage.status,'blog wage state');
+const blogFaq=[...blog.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)].flatMap(m=>{const parsed=JSON.parse(m[1]);return parsed['@graph']||[parsed];}).find(n=>n['@type']==='FAQPage');
+assert.ok(blogFaq,'blog FAQ schema missing');
+const first=blogFaq.mainEntity.find(q=>q.name==='2027 asgari ücret belli oldu mu?');
+assert.ok(first,'blog wage FAQ missing');
+assert.ok(blog.includes(first.acceptedAnswer.text),'blog visible FAQ must match schema');
+const blogDescription=blog.match(/<meta name="description" content="([^"]+)"/)?.[1]||'';
+const blogOg=blog.match(/<meta property="og:description" content="([^"]+)"/)?.[1]||'';
+if(wage.status==='pending'){
+  assert.match(blogStatus[2],/açıklanmadı/);
+  assert.match(blogDescription,/henüz açıklanmadı/);
+  assert.match(first.acceptedAnswer.text,/hayır/);
+}else{
+  const label=wage.status==='announced'?'2027 asgari ücreti açıklandı; Resmî Gazete bekleniyor.':'2027 asgari ücreti kesinleşti.';
+  assert.equal(blogStatus[2],label);
+  for(const value of [blogDescription,blogOg,first.acceptedAnswer.text])assert.ok(value.includes(label),value);
+  assert.doesNotMatch(blog,/2027 asgari ücret(?:i)? (?:henüz )?açıklanmadı|2027 için kesin bir oran yok|2027 asgari ücreti için tek bir oran söylemek için erken|Karar tarihi ilan edilmedi|Kesin rakam komisyon kararıyla açıklanacaktır/i);
+  for(const key of ['gross','net']){
+    const amount=(wage[key+'Kurus']/100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
+    assert.ok(blog.includes(amount)&&first.acceptedAnswer.text.includes(amount));
+    assert.ok(blog.includes(wage[key+'SourceUrl'].replaceAll('&','&amp;'))&&blog.includes(wage[key+'SourceDate']));
+  }
+}
+if(full)assert.doesNotMatch(blog,/2027 ücret gelir vergisi tarifesi henüz yayımlanmadı|2027 vergi dilimleri, asgari ücret istisnası ve SGK tutarları açıklanmadan/);
 const home = await readFile(join(dist, 'index.html'), 'utf8');
 const css = await readFile(join(dist, 'assets', 'styles.css'), 'utf8');
 
