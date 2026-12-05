@@ -181,3 +181,6 @@ console.log('Google integration content checks: '+JSON.stringify(verifyGoogleInt
 
 const {auditCoverageBuild}=await import('./audit-gsc-coverage.js');
 await auditCoverageBuild(dist);
+
+const {auditPrompt8}=await import('./verify-prompt8.js');
+await auditPrompt8(dist);
