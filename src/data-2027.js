@@ -27,13 +27,14 @@ export function officialValue(key, records=PARAMETERS_2027) {
   return p.value;
 }
 export function parameterStatus2027(records=PARAMETERS_2027) {
-  const total=records.length, announced=records.filter(p=>officialValue(p.key,records)!==null).length;
+  const payrollRecords=records.filter(p=>p.key!=='yeniden_degerleme');
+  const total=payrollRecords.length, announced=payrollRecords.filter(p=>officialValue(p.key,records)!==null).length;
   const wage=['asgari_ucret_brut','asgari_ucret_net'].every(k=>officialValue(k,records)!==null);
   const tax=[1,2,3,4].every(i=>officialValue('gv_esik_'+i,records)!==null);
   const ceiling=officialValue('sgk_tavan',records)!==null;
   const partial=records.some(p=>p.key!=='yeniden_degerleme'&&officialValue(p.key,records)!==null);
   // Even with all tracked records present, exemptions and other payroll rules still require review.
-  const text=(partial?'Kısmen resmî · Asgari ücret '+(wage?'resmî':'tahmini')+'; vergi dilimleri '+(tax?'resmî':'tahmini')+'; SGK tavanı '+(ceiling?'resmî':'tahmini')+'.':'Tahmin aracı · Sonuçlar resmî değildir; parametreler açıklanınca güncellenecek.')+' ('+announced+'/'+total+' parametre açıklandı)';
+  const text=(partial?'Kısmen resmî · Asgari ücret '+(wage?'resmî':'tahmini')+'; vergi dilimleri '+(tax?'resmî':'tahmini')+'; SGK tavanı '+(ceiling?'resmî':'tahmini')+'.':'Tahmin aracı · Sonuçlar resmî değildir; parametreler açıklanınca güncellenecek.')+' ('+announced+'/'+total+' bordro parametresi açıklandı)';
   return {announced,total,text,wage,tax,ceiling,partial};
 }
 export function minimumWageRecord2027(records=PARAMETERS_2027) {
