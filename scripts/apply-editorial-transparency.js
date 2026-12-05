@@ -71,7 +71,7 @@ export function addTransparencyBlock(html,path,audit=readPublishedPayrollAudit()
  ['Kontrol',control],
  ['Yöntem',link('/hesaplama-metodolojisi/','Hesaplama metodolojisi')]
  ];
- const block='<section class="editorial-transparency" id="sayfa-kaynaklari" data-editorial-transparency="v1" aria-label="Yayın ve kaynak şeffaflığı"><h2>Yayın, kaynak ve kontrol bilgileri</h2><dl>'+fields.map(([l,v])=>row(l,v)).join('')+'</dl><details><summary>Kaynak belgeleri</summary>'+sourceRecords(matches)+'</details><p>Bu araç resmî bordro veya vergi danışmanlığı yerine geçmez.</p><p>'+link('/kaynak-politikasi/','Kaynak politikası')+' · '+link('/iletisim/','Hata veya kaynak düzeltmesi bildir')+'</p></section>';
+ const block='<section class="editorial-transparency" id="sayfa-kaynaklari" data-editorial-transparency="v1" aria-label="Yayın ve kaynak şeffaflığı"><h2>Yayın, kaynak ve kontrol bilgileri</h2><dl>'+fields.map(([l,v])=>row(l,v)).join('')+'</dl><details><summary>Kaynak belgeleri</summary>'+sourceRecords(matches.length ? matches : GENERAL_PAYROLL_SOURCES)+'</details><p>Bu araç resmî bordro veya vergi danışmanlığı yerine geçmez.</p><p>'+link('/kaynak-politikasi/','Kaynak politikası')+' · '+link('/iletisim/','Hata veya kaynak düzeltmesi bildir')+'</p></section>';
  const at=html.lastIndexOf('</main>');
  const fallback=html.lastIndexOf('</article>');
  const i=at>=0?at:fallback;
