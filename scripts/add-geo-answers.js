@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { RETIRED_SHORT_ANSWER } from './add-retired-worker-calculator.js';
 import { DATA_2026 as D } from '../src/data-2026.js';
 import { DATA_2027 as Y, parameterStatus2027 } from '../src/data-2027.js';
 import { calculatePayrollYear, summarizePayroll } from '../src/payroll-engine.js';
@@ -50,7 +51,7 @@ export const GEO_ANSWERS=Object.freeze([
  entry('/isveren-maliyeti-hesaplama/',`2026’da 100.000 TL brüt maaşın işverene aylık maliyeti diğer sektörlerde 2 puan indirimle ${fmt(standardCost)}, imalatta 5 puan indirimle ${fmt(employerCost(10000000,'manufacturing').employerCostKurus)} olur (indirim şartları sağlandığında).`,[wage,rates]),
  entry('/vergi-dilimi-hesaplama/','2026’da Ocak ayında sıfır matrahla başlayan, her ay 100.000 TL brüt alan standart çalışan Mart ayında %20, Mayıs ayında %27 ücret gelir vergisi dilimine geçer.',[tax,wage]),
  entry('/asgari-ucret-isveren-maliyeti/',`2026’da asgari ücretli standart çalışanın aylık işveren maliyeti diğer sektörlerde 2 puan prim indirimi şartları sağlandığında ${fmt(minimumCost)} olur (ilave destekler hariç).`,[wage]),
- entry('/emekli-calisan-maas-hesaplama/',`2026’da SGDP’ye tabi emekli çalışanın 100.000 TL brüt maaşı için Ocak neti ${fmt(payroll(10000000,true)[0].netKurus)} olur (sıfır başlangıç matrahı, ek ödeme ve kişisel indirim yok).`,[rates,tax,method]),
+ entry('/emekli-calisan-maas-hesaplama/',`${RETIRED_SHORT_ANSWER} 2026’da SGDP’ye tabi emekli çalışanın 100.000 TL brüt maaşı için Ocak neti ${fmt(payroll(10000000,true)[0].netKurus)} olur (sıfır başlangıç matrahı, ek ödeme ve kişisel indirim yok).`,[rates,tax,method]),
  entry('/2027-maas-hesaplama/',(parameterStatus2027().partial||parameterStatus2027().full)?parameterStatus2027().text:`24 Kasım 2026’da ilan edilen yeniden değerleme oranı %${(Y.revaluation.valueBps/100).toLocaleString('tr-TR')} olup 25 Kasım 2026 itibarıyla 2027 asgari ücreti ve ücret gelir vergisi tarifesi henüz kesinleşmediğinden sonuçlar tahmindir.`,[[Y.revaluation.sourceUrl,'Resmî Gazete, 24 Kasım 2026']]),
  entry('/tazminat-hesaplama/',`1 Temmuz–31 Aralık 2026’da hak kazanılan kıdem tazminatı için bir hizmet yılının brüt tavanı ${fmt(D.publishedData.severanceCeiling.secondHalfKurus)}, yasal ihbar süreleri ise kıdeme göre 2, 4, 6 veya 8 haftadır.`,[severance,law]),
  entry('/kidem-tazminati-hesaplama/',`1 Temmuz–31 Aralık 2026’da hak kazanılan kıdem tazminatının bir hizmet yılı için brüt tavanı ${fmt(D.publishedData.severanceCeiling.secondHalfKurus)}’dir.`,[severance]),
