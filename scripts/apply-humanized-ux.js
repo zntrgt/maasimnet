@@ -228,9 +228,9 @@ function staticHomeMarkup(html) {
       '<article class="metric-hero">',
       `<article class="metric-hero is-human-empty">
         <div class="human-empty-state">
-          <span class="human-empty-state__eyebrow">12 aylık maaş görünümün</span>
-          <h2>Henüz hesap yapmadın</h2>
-          <p>Maaşını gir, 12 aylık netini birlikte görelim.</p>
+          <h2 class="human-empty-state__eyebrow">12 aylık maaş görünümün</h2>
+          <p class="human-empty-state__title">Henüz hesap yapmadın</p>
+          <p>Maaşını gir, 12 aylık tablo burada görünsün.</p>
           <div class="human-empty-state__preview">Ocak → Aralık · Vergi dilimleri · Kesintiler · İşveren maliyeti</div>
         </div>`
     );

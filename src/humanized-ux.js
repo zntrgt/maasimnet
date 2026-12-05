@@ -81,12 +81,10 @@ function humanizeHomeHero() {
   if (!hero) return;
 
   const eyebrow = qs('.enterprise-hero__eyebrow', hero);
-  const heading = qs('h1', hero);
   const lead = qs('.enterprise-hero__lead', hero);
   const meta = qs('.enterprise-hero__meta', hero);
 
   if (eyebrow) eyebrow.textContent = '2026 mevzuatına göre güncel ✓';
-  if (heading) heading.textContent = 'Maaşını hesapla';
   if (lead) lead.textContent = 'Brütünü nete, netini brüte çevir. Verginin yıl içinde maaşını nasıl değiştirdiğini de gör.';
   if (meta) {
     meta.innerHTML = '<span>12 aylık bordro</span><span>Vergi dilimleri</span><span>İşveren maliyeti</span>';
@@ -210,9 +208,9 @@ function ensureEmptyState() {
   if (!hero || qs('.human-empty-state', hero)) return;
 
   const empty = createElement('div', 'human-empty-state', `
-    <span class="human-empty-state__eyebrow">12 aylık maaş görünümün</span>
-    <h2>Henüz hesap yapmadın</h2>
-    <p>Maaşını gir, 12 aylık netini birlikte görelim.</p>
+    <h2 class="human-empty-state__eyebrow">12 aylık maaş görünümün</h2>
+    <p class="human-empty-state__title">Henüz hesap yapmadın</p>
+    <p>Maaşını gir, 12 aylık tablo burada görünsün.</p>
     <div class="human-empty-state__preview">Ocak → Aralık · Vergi dilimleri · Kesintiler · İşveren maliyeti</div>
   `);
   hero.appendChild(empty);

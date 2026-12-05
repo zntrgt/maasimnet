@@ -20,6 +20,8 @@ function patchApp(source) {
   const helper = `function setCommittedResultState(committed) {
   const valid = Boolean(committed);
   document.body.dataset.calculationCommitted = String(valid);
+  const csv = document.getElementById('download-csv-button');
+  if(csv){csv.disabled=!valid;csv.setAttribute('aria-disabled',String(!valid));}
   const hero = document.querySelector('.metric-hero');
   const empty = hero?.querySelector('.human-empty-state');
   hero?.classList.toggle('is-human-empty', !valid);
