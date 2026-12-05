@@ -5,7 +5,7 @@ export const GUIDE_CATEGORIES = Object.freeze({budget:'Maaş bütçesi',net:'Net
 // 95 şablon rehber Ekim 2026'da konu başına tek kapsamlı rehberde birleştirildi.
 // Yalnız DISCOVERABLE_EMPLOYEE_GUIDES ayrı sayfa olarak yayımlanır; diğerleri hedef
 // rehberin "Sık karşılaşılan durumlar" bölümüne taşınır ve 301 ile yönlendirilir.
-export const GUIDE_TARGETS = Object.freeze({budget:'/blog/is-yerinde-finansal-saglik/',net:'/blog/netten-brute-maas-neden-aylik-degisir/',tax:'/blog/2026-maas-vergi-dilimleri/',raise:'/blog/maas-zam-gorusmesi-nasil-yapilir/',offer:'/blog/is-teklifinin-yillik-degeri/',benefit:'/blog/esnek-yan-hak-butcesi/',bonus:'/blog/prim-ikramiye-net-maasi-neden-dusurur/',timing:'/blog/prim-ikramiye-net-maasi-neden-dusurur/',split:'/blog/prim-ikramiye-net-maasi-neden-dusurur/',purchasing:'/blog/is-teklifinin-yillik-degeri/'});
+export const GUIDE_TARGETS = Object.freeze({budget:'/blog/yan-haklar-ve-vergi/',net:'/blog/netten-brute-maas-neden-aylik-degisir/',tax:'/blog/2026-maas-vergi-dilimleri/',raise:'/blog/maas-zam-gorusmesi-nasil-yapilir/',offer:'/blog/is-teklifinin-yillik-degeri/',benefit:'/blog/yan-haklar-ve-vergi/',bonus:'/prim-ikramiye-maas-hesaplama/',timing:'/prim-ikramiye-maas-hesaplama/',split:'/prim-ikramiye-maas-hesaplama/',purchasing:'/blog/is-teklifinin-yillik-degeri/'});
 export const employeeGuides = readFileSync(new URL('./employee-topics.tsv', import.meta.url),'utf8').trim().split(/\r?\n/).map(line => {
   const parts = line.replace(/^\uFEFF/,'').split('|');
   if(parts.length!==7) throw new Error('İçerik satırı 7 alan içermeli');
