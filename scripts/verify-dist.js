@@ -190,3 +190,6 @@ await auditPrompt9(dist);
 
 const { auditPrompt10 } = await import('./verify-prompt10.js');
 await auditPrompt10(dist);
+
+const { auditPrompt12 } = await import('./verify-prompt12.js');
+await auditPrompt12(dist);
