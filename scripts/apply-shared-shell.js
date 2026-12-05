@@ -22,7 +22,7 @@ const header = `<nav class="site-header" data-site-header><div class="site-heade
 <a href="/blog/">Blog</a>
 <a href="/kademeli-emeklilik/">Kademeli Emeklilik</a>
 <a href="/hesaplama-metodolojisi/">Metodoloji</a></div></nav>`;
-const historicalFooterLinks = [2025,2024,2023,2022,2021,2020].map(year=>`<a href="/${year}-maas-hesaplama/" aria-label="Geçmiş yıl bordro hesaplayıcısı">${['Son tamamlanan yıl','İki önceki yıl','Üç önceki yıl','Dört önceki yıl','Beş önceki yıl','Altı önceki yıl'][2025-year]}</a>`).join('');
+const historicalFooterLinks = [2025,2024,2023,2022,2021,2020].map(year=>`<a href="/${year}-maas-hesaplama/">${year} Maaş Hesaplama</a>`).join('');
 const footer = `<footer class="site-footer"><div class="site-footer__inner" data-nosnippet><div class="site-footer__grid"><div><a class="site-brand site-brand--footer" href="/"><img src="/assets/logo.svg" width="36" height="36" alt=""><span>Maaşım<span>.net</span></span></a><p>2026 bordro ve çalışan haklarını güncel mevzuat parametreleriyle hesaplayan bağımsız finansal araç platformu.</p></div><div><p class="site-footer__label">Platform</p><nav aria-label="Bilgi bağlantıları"><a href="/hesaplama-araclari/">Tüm Hesaplama Araçları</a>
 <a href="/hakkimizda/">Hakkımızda</a>
 <a href="/blog/">Blog</a>
@@ -37,7 +37,7 @@ const footer = `<footer class="site-footer"><div class="site-footer__inner" data
 <a href="/issizlik-maasi-hesaplama/">İşsizlik Maaşı</a>
 <a href="/fazla-mesai-hesaplama/">Fazla Mesai</a>
 <a href="/yillik-izin-ucreti-hesaplama/">Yıllık İzin Ücreti</a>
-${historicalFooterLinks}<a href="/2027-maas-hesaplama/">${OFFICIAL_PAYROLL_2027?'2027 Maaş Hesaplama':'2027 Maaş Tahmini'}</a></nav></div><div><p class="site-footer__label">Güven &amp; Yasal</p><nav aria-label="Yasal bağlantılar"><a href="/editoryal-politika/">Editoryal Politika</a>
+<div data-nosnippet class="site-footer__historical">${historicalFooterLinks}</div><a href="/2027-maas-hesaplama/">${OFFICIAL_PAYROLL_2027?'2027 Maaş Hesaplama':'2027 Maaş Tahmini'}</a></nav></div><div><p class="site-footer__label">Güven &amp; Yasal</p><nav aria-label="Yasal bağlantılar"><a href="/editoryal-politika/">Editoryal Politika</a>
 <a href="/kaynak-politikasi/">Kaynak Politikası</a>
 <a href="/gizlilik/">Gizlilik Politikası</a>
 <a href="/kullanim-kosullari/">Kullanım Koşulları</a>
