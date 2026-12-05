@@ -8,11 +8,9 @@ const origin='https://maasim.net';
 // Public URLs from the Nov 25 coverage export. No private performance metrics.
 export const ACTIVE_ROUTES=Object.freeze([
  '/emekli-promosyonu/','/ihbar-tazminati-hesaplama/',
- '/blog/is-degisikliginde-vergi-matrahi/','/blog/2026-maas-vergi-dilimleri/',
- '/blog/maas-zam-gorusmesi-nasil-yapilir/','/blog/isveren-katkili-bes/',
- '/blog/is-yerinde-finansal-saglik/','/blog/esnek-yan-hak-butcesi/',
- '/blog/2026-sgk-tavani/','/blog/100000-tl-brut-maas-neti-2026/',
- '/blog/prim-ikramiye-net-maasi-neden-dusurur/',
+ '/blog/2026-maas-vergi-dilimleri/',
+ '/blog/maas-zam-gorusmesi-nasil-yapilir/','/blog/yan-haklar-ve-vergi/',
+ '/blog/2026-sgk-tavani/','/100000-brut-maas-hesaplama/',
  '/borclanma-hesaplama/','/eksik-gun-maas-hesaplama/','/en-dusuk-emekli-maasi/',
  '/hafta-tatili-ucreti-hesaplama/','/hakkimizda/','/is-degisikligi-vergi-matrahi/',
  '/kidem-tazminati-hesaplama/','/kira-artis-orani-hesaplama/','/part-time-maas-hesaplama/',
