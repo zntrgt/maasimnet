@@ -1,4 +1,4 @@
-import { parameterStatus2027 } from '../src/data-2027.js';
+import { parameterStatus2027, DATA_2027 } from '../src/data-2027.js';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { DATA_2026 } from '../src/data-2026.js';
@@ -115,7 +115,7 @@ function applyStandardFreshness(html, metadata) {
   if (metadata.path === '/2027-maas-hesaplama/') {
     const old = /<div class="estimate-freshness">[\s\S]*?<\/div>/;
     if (!old.test(html)) throw new Error('2027 güncellik alanı bulunamadı.');
-    return html.replace(old, `<div class="estimate-freshness" data-standard-freshness="v1">${items.map(([label,value])=>`<span>${label === 'Son mevzuat / veri kontrolü' ? 'Son kontrol' : label}: <time datetime="${value}">${formatSiteDateTr(value)}</time></span>`).join('')}</div>`).replace(/<div class="estimate-review-line">[\s\S]*?<\/div>/, `<div class="estimate-review-line">Son kontrol: <time datetime="${metadata.reviewedAt}">${formatSiteDateTr(metadata.reviewedAt)}</time> · ${parameterStatus2027().partial?'2027 parametreleri kısmen açıklandı':'Resmî 2027 parametreleri bekleniyor'}</div>`);
+    return html.replace(old, `<div class="estimate-freshness" data-standard-freshness="v1">${items.map(([label,value])=>`<span>${label === 'Son mevzuat / veri kontrolü' ? 'Son kontrol' : label}: <time datetime="${value}">${formatSiteDateTr(value)}</time></span>`).join('')}</div>`).replace(/<div class="estimate-review-line">[\s\S]*?<\/div>/, `<div class="estimate-review-line">Son kontrol: <time datetime="${DATA_2027.checkedAt}">${formatSiteDateTr(DATA_2027.checkedAt)}</time> · ${parameterStatus2027().full?'2027 standart bordro parametreleri doğrulandı':parameterStatus2027().partial?'2027 parametreleri kısmen açıklandı':'Resmî 2027 parametreleri bekleniyor'}</div>`);
   }
   const old = /<p>Son güncelleme:\s*\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]+\s+\d{4}<\/p>/i;
   if (!old.test(html)) throw new Error('Güncellik satırı bulunamadı: '+metadata.path);

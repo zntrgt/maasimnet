@@ -1,8 +1,12 @@
+import { officialPayrollValidation2027, OFFICIAL_PAYROLL_2027 } from '../src/data-2027.js';
 import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { DATA_2027, ESTIMATE_PRESETS_2027, PARAMETERS_2027, parameterStatus2027 } from '../src/data-2027.js';
 import { compareRaises, estimateParameters, rowsFor, renderEstimateComparisonRows, renderEstimateMonthlyRows, DEFAULT_ESTIMATE_SALARY_TL } from '../src/estimate-2027.js';
+
+const officialValidation = officialPayrollValidation2027();
+if(officialValidation.error) throw new Error('2027 tam resmî mod doğrulaması başarısız: '+officialValidation.error);
 
 const dist = join(process.cwd(), 'dist');
 const pagePath = join(dist, '2027-maas-hesaplama', 'index.html');
@@ -101,7 +105,8 @@ if (home.includes('brütten nete veya netten brüte tahmin yap')) {
   throw new Error('Ana sayfa 2027 exact-query açıklamasını sahiplenmemeli; dedicated URL yalnız linkle desteklenmeli.');
 }
 const footer = home.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/i)?.[1] || '';
-if (!/href="\/2027-maas-hesaplama\/"[^>]*>2027 Maaş Tahmini<\/a>/.test(footer)) {
+const expectedYearLabel=OFFICIAL_PAYROLL_2027?'2027 Maaş Hesaplama':'2027 Maaş Tahmini';
+if (!new RegExp('href="/2027-maas-hesaplama/"[^>]*>'+expectedYearLabel+'</a>').test(footer)) {
   throw new Error('Sitewide footer 2027 tahmin aracına açıklayıcı iç link vermiyor.');
 }
 

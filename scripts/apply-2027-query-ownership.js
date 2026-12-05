@@ -1,11 +1,11 @@
-import { DATA_2027 } from '../src/data-2027.js';
+import { OFFICIAL_PAYROLL_2027, PAYROLL_TITLE_2027, PAYROLL_DESCRIPTION_2027 } from '../src/data-2027.js';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const ROUTE = '/2027-maas-hesaplama/';
-const TITLE = 'Brütten Nete 2027 Maaş Hesaplama (Tahmini) | Maaşım.net';
-const H1 = '2027 Brütten Nete Maaş Hesaplama ve Netten Brüte Tahmin';
-const DESCRIPTION = DATA_2027.minimumWage.status==='pending'?'2027 parametreleri açıklanmadan brüt maaşının tahmini netini %20, %30 ve %40 asgari ücret artışı senaryolarıyla hesapla. Resmî rakamlarla güncellenir.':'2027 açıklanan asgari ücretle brütten nete maaşını hesapla; eksik vergi ve SGK parametreleri tahmini kalır.';
+const TITLE = PAYROLL_TITLE_2027;
+const H1 = OFFICIAL_PAYROLL_2027 ? '2027 Brütten Nete ve Netten Brüte Maaş Hesaplama' : '2027 Brütten Nete Maaş Hesaplama ve Netten Brüte Tahmin';
+const DESCRIPTION = PAYROLL_DESCRIPTION_2027;
 
 function patchJsonLd(html) {
   return html.replace(/<script\b([^>]*)type=["']application\/ld\+json["']([^>]*)>([\s\S]*?)<\/script>/gi, (full, before, after, json) => {
@@ -29,7 +29,7 @@ function patchJsonLd(html) {
       }
       if (type === 'WebApplication' && node.url === `https://maasim.net${ROUTE}`) {
         node.name = '2027 Brütten Nete Maaş Hesaplama';
-        node.alternateName = '2027 Netten Brüte Maaş Tahmini';
+        node.alternateName = OFFICIAL_PAYROLL_2027?'2027 Netten Brüte Maaş Hesaplama':'2027 Netten Brüte Maaş Tahmini';
         node.description = DESCRIPTION;
       }
     }
@@ -62,7 +62,7 @@ export async function apply2027QueryOwnership(dist) {
   let home = await readFile(homePath, 'utf8');
   home = home.replace(
     /<aside class="home-2027-estimate-cta">[\s\S]*?<\/aside>/i,
-    `<aside class="home-2027-estimate-cta" data-search-supports="2027-maas-hesaplama"><strong>2027 ücret senaryolarını karşılaştır</strong><p>2026 maaşına %27, %30 veya %35 zam gelirse ne kadar alırsın? İstersen doğrudan 2027 maaş beklentini gir.</p><a href="${ROUTE}">2027 brütten nete maaş hesaplama →</a><small>Tahmin aracı resmî 2027 bordrosu değildir.</small></aside>`
+    `<aside class="home-2027-estimate-cta" data-search-supports="2027-maas-hesaplama"><strong>2027 ücret senaryolarını karşılaştır</strong><p>2026 maaşına %27, %30 veya %35 zam gelirse ne kadar alırsın? İstersen doğrudan 2027 maaş beklentini gir.</p><a href="${ROUTE}">2027 brütten nete maaş hesaplama →</a><small>${OFFICIAL_PAYROLL_2027?'Standart 4/a için doğrulanmış 2027 parametreleri.':'Tahmin aracı resmî 2027 bordrosu değildir.'}</small></aside>`
   );
   // Keep a single CTA; a late build pass positions it above the calculator.
   await writeFile(homePath, home, 'utf8');
