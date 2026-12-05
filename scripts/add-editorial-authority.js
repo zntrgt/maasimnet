@@ -99,7 +99,7 @@ function page({ path, title, description, eyebrow, body, type }) {
     ${body}
     <dl class="authority-meta">
       <div><dt>Yayınlayan</dt><dd>Maaşım.net</dd></div>
-      <div><dt>Editoryal ekip</dt><dd>Maaşım.net Editoryal Ekibi</dd></div>
+      <div><dt>Editoryal ekip</dt><dd>${EDITORIAL_AUTHORITY.editorialTeam.name}</dd></div>
     </dl>
   </main>
 </body>
@@ -127,7 +127,7 @@ const editorialBody = `
 <li><strong>Düzeltmeler görünür biçimde uygulanır.</strong> Maddi hata tespit edilirse içerik düzeltilir; karar etkisi olan değişikliklerde güncelleme tarihi yenilenir. Sayfadaki son güncelleme kaydı, ayrıntılı bir geçmişin mevcut olmadığı durumlarda tam değişiklik geçmişi gibi sunulmaz.</li>
 </ol></section>
 <section class="authority-grid">
-<article class="authority-card"><h2>Yazarlık</h2><p>Kurumsal içeriklerin yazarı <strong>Maaşım.net Editoryal Ekibi</strong> olarak gösterilir. Kurumsal yazar bilgisi, bağımsız bir mali müşavir, avukat veya bordro uzmanının inceleme yaptığı anlamına gelmez. Teknik test, kaynak kontrolü ve bağımsız uzman incelemesi ayrı bilgilerdir; doğrulanmış uzman bilgisi yoksa kişisel isim, unvan veya onay gösterilmez.</p></article>
+<article class="authority-card"><h2>Yazarlık</h2><p>Kurumsal içeriklerin yazarı <strong>${EDITORIAL_AUTHORITY.editorialTeam.name}</strong> olarak gösterilir. Kurumsal yazar bilgisi, bağımsız bir mali müşavir, avukat veya bordro uzmanının inceleme yaptığı anlamına gelmez. Teknik test, kaynak kontrolü ve bağımsız uzman incelemesi ayrı bilgilerdir; doğrulanmış uzman bilgisi yoksa kişisel isim, unvan veya onay gösterilmez.</p></article>
 <article class="authority-card"><h2>Yapay zekâ kullanımı</h2><p>Yapay zekâ araçları yapı, dil ve analiz desteğinde kullanılabilir; ancak mevzuat, finansal parametre veya akademik bulgu yalnız model çıktısına dayanarak yayımlanmaz. Kaynak ve hesap kontrolü ayrıca yapılır.</p></article>
 <article class="authority-card"><h2>Ticari içerik</h2><p>Sponsorlu veya ticari iş birliği içeriği yayımlanırsa bunun editoryal içerikten ayrıldığı açık biçimde belirtilir. Ticari ilişki bordro motorundaki resmî parametreleri değiştirmez.</p></article>
 <article class="authority-card"><h2>Güncellik</h2><p>Yayın tarihi ile son güncelleme tarihi aynı kavram değildir. <code>dateModified</code> yalnız içerikte anlamlı bir değişiklik olduğunda yenilenir.</p></article>

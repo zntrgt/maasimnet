@@ -28,7 +28,7 @@ const requiredHtml = [
   'data-enterprise-trust="v2"',
   'data-fintech-first-paint="v2"',
   '<h1>Maaşını hesapla</h1>',
-  '2026 mevzuatı kontrol edildi',
+  'Bu hesap neye dayanıyor?',
   'class="calculator-layout',
   'class="calculator-results-column"',
   'class="calculator-table-full"',
@@ -195,11 +195,11 @@ console.log('A4 brüt/net sonuç hiyerarşisi, detay ve aylık dağılım kontro
 
 const trustStrip=html.match(/<section\b[^>]*data-trust-disclosure="a16"[^>]*>[\s\S]*?<\/section>/i)?.[0]||'';
 const audit=runPayrollAudit();
-if((trustStrip.match(/<article class="enterprise-trust-item">/g)||[]).length!==3)throw new Error('A16: exactly three visible trust cards required');
-for(const token of ['datetime="'+DATA_2026.checkedAt+'"',audit.passed+'/'+audit.total+' bordro sınır testi geçti','href="/veriler/2026/"','href="/test-raporu/"','href="/hesaplama-metodolojisi/"','href="/gizlilik/"','data-cookiebot-renew','İstatistik izniyle ücret aralığı ve özet kullanım bilgileri ölçülebilir'])if(!trustStrip.includes(token))throw new Error('A16 trust strip missing: '+token);
-if(/<article\b[^>]*\bhidden\b/i.test(trustStrip)||humanizedJs.includes("trustItems.slice(1)"))throw new Error('A16 cards must remain visible after hydration');
+if(!trustStrip||/<article class="enterprise-trust-item">/.test(trustStrip)||html.indexOf(trustStrip)<html.indexOf('id="stat-avg-net-context"'))throw new Error('Prompt 7: tek güven şeridi sonuç altında olmalı');
+for(const token of ['Bu hesap neye dayanıyor?','ÇSGB · GİB · SGK',audit.passed+'/'+audit.total+' bordro sınır testi geçti','href="/veriler/2026/"','href="/test-raporu/"','href="/hesaplama-metodolojisi/"','href="/gizlilik/"','data-cookiebot-renew','İstatistik izniyle ücret aralığı ve özet kullanım bilgileri ölçülebilir'])if(!trustStrip.includes(token))throw new Error('A16 trust strip missing: '+token);
+if(/\bhidden\b/i.test(trustStrip)||humanizedJs.includes("trustItems.slice(1)"))throw new Error('Prompt 7 trust strip must remain visible');
 const resultTrust=html.match(/<aside\b[^>]*data-result-trust="a16"[^>]*>[\s\S]*?<\/aside>/i)?.[0]||'';
 for(const token of ['gerçek bordron farklı olabilir','href="/hesaplama-metodolojisi/"','href="/iletisim/"'])if(!resultTrust.includes(token))throw new Error('A16 result note missing: '+token);
 const trustCss=await readFile(join(root,'src','humanized-ux.css'),'utf8');
-for(const token of ['grid-template-columns:repeat(3,minmax(0,1fr))!important','@media(max-width:900px)','body[data-calculation-committed="true"] .metric-hero.has-human-result .calculation-result-trust{display:block}'])if(!trustCss.includes(token))throw new Error('A16 responsive/state rule missing: '+token);
-console.log('A16: üç güven kartı, merkezi kontrol tarihi, gerçek bordro sınır testi sayısı, istatistik izni açıklaması ve sonuç kapsamı doğrulandı.');
+for(const token of ['.enterprise-trust-strip{display:block!important','body[data-calculation-committed="true"] .metric-hero.has-human-result .calculation-result-trust{display:block}'])if(!trustCss.includes(token))throw new Error('A16 responsive/state rule missing: '+token);
+console.log('Prompt 7: sonuç altındaki güven şeridi, gerçek test sayısı, istatistik izni ve sonuç kapsamı doğrulandı.');

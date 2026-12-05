@@ -186,7 +186,7 @@ const metaDescriptionResult = await applyMetaDescriptionQuality(distDir);
 await applyOfficialFacts(distDir);
 await applyGuideConsolidation(distDir);
 await applyStructuredData(distDir);
-await applyEditorialTransparency(distDir);
+await applyEditorialTransparency(distDir, payrollAudit);
 await applyContentDates(distDir);
 await promote2027HomeLink(distDir);
 await applyAdSlots(distDir);
