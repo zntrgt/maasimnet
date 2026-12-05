@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile,readdir } from 'node:fs/promises';
 import { join,relative } from 'node:path';
+import { canonicalOf } from '../content/html-attrs.js';
 import { scenarios } from './apply-calculation-links.js';
 import { readCalculationLink } from '../src/calculation-link.js';
 async function walk(dir,out=[]){for(const e of await readdir(dir,{withFileTypes:true})){const p=join(dir,e.name);if(e.isDirectory())await walk(p,out);else if(e.name.endsWith('.html'))out.push(p);}return out;}
@@ -21,7 +22,7 @@ export async function auditPrompt10(dist){
    }
    if(route==='/'||route==='/2027-maas-hesaplama/'){
      const id=route==='/'?'home':'estimate';
-     assert.ok(html.includes('rel="canonical" href="https://maasim.net'+route+'"'),route+' canonical');
+     assert.equal(canonicalOf(html),'https://maasim.net'+route,route+' canonical');
      const capture=html.indexOf('data-calculation-link-capture="v1"');
      assert.ok(capture>0&&capture<html.indexOf('id="Cookiebot"')&&capture<html.indexOf('data-maasim-google-tag'),route+' capture before external tags');
      assert.ok(html.includes('if(window.__maasimSharedVisit)return;'));
