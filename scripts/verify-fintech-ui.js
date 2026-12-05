@@ -27,7 +27,7 @@ const requiredHtml = [
   'data-enterprise-hero="v2"',
   'data-enterprise-trust="v2"',
   'data-fintech-first-paint="v2"',
-  '<h1>Maaşını hesapla</h1>',
+  '<h1>Maaş Hesaplama 2026: Brütten Nete ve Netten Brüte</h1>',
   'Bu hesap neye dayanıyor?',
   'class="calculator-layout',
   'class="calculator-results-column"',
