@@ -1,9 +1,14 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { DATA_2027, ESTIMATE_PRESETS_2027, parameterStatus2027, publishedValue, officialValue } from '../src/data-2027.js';
+import { DATA_2027, ESTIMATE_PRESETS_2027, parameterStatus2027, publishedValue, officialValue, OFFICIAL_PAYROLL_2027, scenarioLabels2027, payrollTaxRates2027 } from '../src/data-2027.js';
 import { compareRaises, estimateParameters, rowsFor, renderEstimateComparisonRows, renderEstimateMonthlyRows, DEFAULT_ESTIMATE_SALARY_TL } from '../src/estimate-2027.js';
 const middle = ESTIMATE_PRESETS_2027.middle;
+const full=OFFICIAL_PAYROLL_2027;
+const labels=scenarioLabels2027();
+const wageKnown=DATA_2027.minimumWage.status!=='pending';
+const taxKnown=parameterStatus2027().tax;
+const ratePpm=payrollTaxRates2027();
 
 const ROUTE = '/2027-maas-hesaplama/';
 const PUBLISHED = '2026-07-30';
@@ -37,7 +42,7 @@ const pageCss = `
 
 const defaultComparison = compareRaises({salaryTl:DEFAULT_ESTIMATE_SALARY_TL, mode:'gross', parameters:estimateParameters(middle.minimum,middle.ceiling,middle.brackets)});
 const defaultSelection = defaultComparison.scenarios.find(s => s.rateBps === 3000);
-const scenarioParameters = ['cautious','middle','high'].map(name => {
+const scenarioParameters = (full?['middle']:['cautious','middle','high']).map(name => {
   const preset = ESTIMATE_PRESETS_2027[name];
   return estimateParameters(preset.minimum,preset.ceiling,preset.brackets);
 });
@@ -60,7 +65,7 @@ const graph = {
 
 const faqHtml = faqItems.map(([question, answer]) => `<details><summary><h3>${question}</h3></summary><p>${answer}</p></details>`).join('');
 
-const html = `<!doctype html>
+let html = `<!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2027 Maaş Hesaplama: Brütten Nete ve Netten Brüte Tahmin | Maaşım.net</title>
 <meta name="description" content="2027 maaş hesaplama aracıyla tahmini brütten nete ve netten brüte maaşınızı hesaplayın. Asgari ücret, SGK tavanı ve vergi dilimlerini değiştirip senaryoları karşılaştırın.">
@@ -86,13 +91,54 @@ const html = `<!doctype html>
 <section class="estimate-table-card" id="estimate-compare"><header><h2>2026–2027 maaş zammı karşılaştırması</h2><p id="estimate-compare-note">Kişisel zam oranları aynı tahmini 2027 bordro varsayımlarıyla karşılaştırılır.</p></header><div class="estimate-table-wrap" role="region" aria-label="2026 ve 2027 maaş karşılaştırması" tabindex="0"><table class="estimate-table estimate-compare-table"><thead><tr><th scope="col">Senaryo</th><th scope="col">Ort. aylık brüt</th><th scope="col">Ocak net</th><th scope="col">Aralık net</th><th scope="col">Ort. aylık net</th><th scope="col">Yıllık net</th><th scope="col">Yıllık net fark</th><th scope="col">Net değişim (%)</th></tr></thead><tbody id="estimate-compare-body">${renderEstimateComparisonRows(defaultComparison,defaultSelection)}</tbody></table></div></section>
 <section class="estimate-table-card" id="aylik-tablo"><header><h2 id="estimate-table-title">2027 brütten nete aylık tahmini maaş akışı</h2><p>Ay içinde vergi dilimi değişiyorsa iki oran birlikte gösterilir. Tüm tutarlar tahminidir.</p></header><div class="estimate-table-wrap"><table class="estimate-table"><thead><tr><th>Ay</th><th>Brüt</th><th>G.V. Matrahı</th><th>Tahmini Dilim</th><th>Gelir Vergisi</th><th>Net Maaş</th></tr></thead><tbody id="estimate-table-body">${renderEstimateMonthlyRows(defaultSelection.rows)}</tbody></table></div></section>
 <section class="estimate-section-card" id="senaryolar"><header><h2>Temkinli, orta ve yüksek 2027 senaryoları</h2><p>Asgari ücret artışları bağımsız varsayımlardır. Orta senaryonun vergi dilimleri 2026 eşikleri × 1,2783 formülüyle hesaplanır. Diğer senaryolar yalnızca duyarlılık testi içindir. Resmî 2027 tarifesi değildir.</p></header><table class="estimate-scenario-table"><thead><tr><th>Senaryo</th><th>Asgari ücret / vergi dilimi artışı</th><th>Amaç</th><th></th></tr></thead><tbody><tr><td>Temkinli</td><td>%20 / %20</td><td>Daha düşük parametre artışı</td><td><button type="button" data-estimate-preset-link="cautious">Uygula</button></td></tr><tr><td>Orta</td><td>%30 / %27,83</td><td>YDO bazlı vergi dilimi senaryosu</td><td><button type="button" data-estimate-preset-link="middle">Uygula</button></td></tr><tr><td>Yüksek</td><td>%40 / %40</td><td>Yüksek artış duyarlılık testi</td><td><button type="button" data-estimate-preset-link="high">Uygula</button></td></tr></tbody></table></section>
-<section class="estimate-section-card" data-estimate-example="january-scenarios"><header><h2>2027 brütten nete tahmini tablo</h2><p>2027 aylık brüt ücretine göre Ocak ayı tahmini net maaş. Asgari ücret varsayımının altındaki tutarlar yalnızca matematiksel örnektir.</p></header><div class="estimate-table-wrap"><table class="estimate-scenario-table"><thead><tr><th scope="col">2027 brüt maaş</th><th scope="col">Temkinli (asgari ücret +%20)</th><th scope="col">Orta (asgari ücret +%30)</th><th scope="col">Yüksek (asgari ücret +%40)</th></tr></thead><tbody id="estimate-january-scenario-body">${scenarioRows}</tbody></table></div><p style="padding:0 16px">Sütunlar asgari ücret ve vergi dilimi varsayımlarını gösterir; kişisel zam oranı değildir. Resmî 2027 parametreleri açıklandığında güncellenecektir.</p></section>
+<section class="estimate-section-card" data-estimate-example="january-scenarios"><header><h2>2027 brütten nete tahmini tablo</h2><p>2027 aylık brüt ücretine göre Ocak ayı tahmini net maaş. Asgari ücret varsayımının altındaki tutarlar yalnızca matematiksel örnektir.</p></header><div class="estimate-table-wrap"><table class="estimate-scenario-table"><thead><tr><th scope="col">2027 brüt maaş</th>${labels.map(label=>'<th scope="col">'+label+'</th>').join('')}</tr></thead><tbody id="estimate-january-scenario-body">${scenarioRows}</tbody></table></div><p style="padding:0 16px">Sütunlar asgari ücret ve vergi dilimi varsayımlarını gösterir; kişisel zam oranı değildir. Resmî 2027 parametreleri açıklandığında güncellenecektir.</p></section>
 <section class="estimate-section-card" data-estimate-example="100k"><header><h2>100.000 TL brüt maaş: 2027 kişisel zam senaryosu örneği</h2><p>2026 aylık sabit brüt 100.000 TL; 2027 için orta bordro varsayımları kullanılır. %27, %30 ve %35 zam oranları yalnızca kişisel ücret artışı örneğidir. 2027 sonuçları tahmindir.</p></header><div class="estimate-table-wrap"><table class="estimate-scenario-table"><thead><tr><th>Senaryo</th><th>Ort. brüt</th><th>Ort. net</th><th>Yıllık net</th></tr></thead><tbody>${exampleRows}</tbody></table></div></section>
 <nav class="estimate-toc" aria-label="Bu sayfada"><h2>Bu sayfada</h2><ul><li><a href="#senaryolar">Bordro parametresi senaryoları</a></li><li><a href="#aylik-tablo">Aylık maaş tablosu</a></li><li><a href="#nasil-hesaplanir">Nasıl hesaplanır?</a></li><li><a href="#sss">Sık sorulan sorular</a></li></ul></nav>
 <section class="estimate-explainer" id="nasil-hesaplanir"><article class="estimate-info-card"><h2>2027 brütten nete maaş nasıl hesaplanır?</h2><p>Tahmini brüt ücret üzerinden SGK ve işsizlik primi düşülür; kalan gelir vergisi matrahı kümülatif tarifeye tabi tutulur. Tahmini asgari ücret istisnası ve damga vergisi etkisi aylık olarak uygulanır.</p></article><article class="estimate-info-card"><h2>2027 netten brüte maaş nasıl hesaplanır?</h2><p>Hedef net ücret için her ay ayrı brüt tutar çözülür. Vergi dilimi yükseldikçe aynı net maaşı korumak için gereken brüt ücret artabilir.</p></article><article class="estimate-info-card"><h2>Henüz bilinmeyen değişkenler</h2><ul><li>2027 brüt ve net asgari ücret</li><li>Gelir vergisi dilimi eşikleri</li><li>SGK tabanı ve tavanı</li><li>Prim ve vergi oranlarındaki olası değişiklikler</li><li>Yeni istisna veya mevzuat düzenlemeleri</li></ul></article><article class="estimate-info-card"><h2>Metodoloji ve kaynak tabanı</h2><p>Araç, 2026 için yayımlanmış parametrelerin yapısını baz alır; kullanıcı tahminlerini ayrı bir 2027 parametre seti olarak merkezi kuruş bazlı motora uygular. Kendi varsayımlarınla 2027 maaş senaryolarını karşılaştır.</p><p>Orta senaryoda 2026 ücret gelir vergisi dilimlerine %27,83 artış uygulanır. Bu oran <a href="https://www.resmigazete.gov.tr/eskiler/2026/11/20261124-3.htm">24 Kasım 2026 tarihli 599 sıra numaralı VUK Genel Tebliği</a> ile ilan edilmiştir. Vergi dilimleri, yuvarlama ve olası mevzuat değişiklikleri uygulanmadan hesaplanan tahminlerdir; asgari ücret artışı ayrı bir varsayımdır. 2027 resmî rakamları yayımlandığında aynı URL güncellenecektir.</p><p>2027 asgari ücreti, SGK tavanı ve gelir vergisi dilimleri henüz açıklanmadı.</p><div class="estimate-freshness"><span>İlk yayın: 30 Temmuz 2026</span></div><div class="estimate-links"><a href="/veriler/2026/">2026 resmî verileri</a><a href="/veriler/2027/">2027 verilerinin açıklanma durumu</a><a href="/veriler/">Yıllık veri merkezi</a><a href="/blog/2026-maas-vergi-dilimleri/">Vergi dilimleri</a><a href="/blog/2026-sgk-tavani/">SGK tavanı</a><a href="/hesaplama-metodolojisi/">Metodoloji</a><a href="/blog/2027-maas-zammi-beklentileri/">2027 beklentileri</a></div></article></section>
 <section class="estimate-section-card" id="sss"><header><h2>2027 maaş hesaplama hakkında sık sorulan sorular</h2><p>Yanıtlar mevcut tahmin aracının kapsamını ve sınırlarını açıklar.</p></header><div class="estimate-faq">${faqHtml}</div></section>
 <aside class="estimate-final-warning"><h2>Son uyarı: Sonuçlar resmî değildir</h2><p>Bu sayfa yalnızca erken dönem senaryo planlaması içindir. 2027 bordrosu, iş sözleşmesi, ücret teklifi, vergi beyanı veya işveren bütçesi hazırlanırken resmî mevzuat ve uzman görüşü esas alınmalıdır.</p></aside>
 </main><script type="module" src="/assets/estimate-2027.js"></script></body></html>`;
+
+// Keep the pending-state content unchanged. In the published states, label fixed inputs
+// and remove the obsolete assumptions rather than claiming different scenarios use different wages.
+if(wageKnown){
+  html=html.replace('Varsayılan: asgari ücret %30, vergi eşikleri %27,83 artış;', 'Asgari ücret yayımlanan kayıttan alınır; vergi eşikleri açıklanmadıysa orta senaryoda YDO kullanılır;')
+    .replace('Asgari ücret artışları bağımsız varsayımlardır.', 'Asgari ücret tüm senaryolarda aynı yayımlanan kayıttan alınır.')
+    .replace('Asgari ücret / vergi dilimi artışı','Asgari ücret / vergi dilimi durumu')
+    .replace('%20 / %20', 'Yayımlanan / '+(taxKnown?'resmî':'%20 tahmini'))
+    .replace('%30 / %27,83', 'Yayımlanan / '+(taxKnown?'resmî':'%27,83 tahmini'))
+    .replace('%40 / %40', 'Yayımlanan / '+(taxKnown?'resmî':'%40 tahmini'))
+    .replace('2027 asgari ücreti, SGK tavanı ve gelir vergisi dilimleri henüz açıklanmadı.',parameterStatus2027().text)
+    .replace('<li>2027 brüt ve net asgari ücret</li>','');
+}
+for(let i=0;i<4;i++){
+  const old=([15,20,27,35][i]);
+  html=html.replace('%'+old+' dilim üst sınırı <small>Tahmin</small>','%'+ratePpm[i]/10000+' dilim üst sınırı <small>'+(officialValue('gv_esik_'+(i+1))!==null?'Resmî':'Tahmin')+'</small>');
+}
+if(officialValue('sgk_tavan')!==null)html=html.replace('Tahmini aylık SGK tavanı <small>Resmî değil</small>','Aylık SGK tavanı <small>Resmî</small>');
+if(full){
+  html=html.replace(/<div class="estimate-presets" aria-label="Hazır bordro parametresi senaryoları">[\s\S]*?<\/div>/,'')
+    .replace(/<section class="estimate-section-card" id="senaryolar">[\s\S]*?<\/section>/,'<section class="estimate-section-card" id="senaryolar"><h2>Doğrulanmış 2027 bordro parametreleri</h2><p>Standart tam ay 4/a çalışan için resmî parametreler sabittir. <a href="/veriler/2027/">Kaynaklar ve geçerlilik tarihleri</a>.</p></section>')
+    .replace('2027 maaşını tahmin et','2027 maaşını hesapla')
+    .replace('2027 tahmin hesaplayıcı','2027 maaş hesaplayıcı')
+    .replace('Kişisel zamdan bağımsız 2027 bordro varsayımları.','Kişisel zamdan bağımsız doğrulanmış 2027 bordro parametreleri.')
+    .replace(/<p class="estimate-panel__intro">Kişisel zamdan bağımsız doğrulanmış[\s\S]*?<\/p>/,'<p class="estimate-panel__intro">Doğrulanmış bordro parametreleri değiştirilemez.</p>')
+    .replace(/<p class="estimate-panel__note">[\s\S]*?<\/p>/,'<p class="estimate-panel__note">Standart 4/a, 12 tam ay, sıfır başlangıç matrahı ve ek ödeme/özel indirim bulunmayan kapsam.</p>')
+    .replace('SGK tavanını elle gir','SGK tavanı sabit')
+    .replace('Orta senaryoya dön','Parametreleri göster')
+    .replaceAll('Tahmini aylık','Aylık').replaceAll('Tahmini yıllık','Yıllık').replaceAll('Tahmini efektif','Efektif')
+    .replaceAll('aylık tahmini maaş akışı','aylık maaş akışı').replaceAll('Tahmini Dilim','Vergi Dilimi')
+    .replace('Tüm tutarlar tahminidir.','Tutarlar doğrulanmış parametrelerle hesaplanır.')
+    .replace('2027 brütten nete tahmini tablo','2027 brütten nete maaş tablosu')
+    .replace('Ocak ayı tahmini net maaş','Ocak ayı net maaş')
+    .replace('Sütunlar asgari ücret ve vergi dilimi varsayımlarını gösterir; kişisel zam oranı değildir. Resmî 2027 parametreleri açıklandığında güncellenecektir.','Resmî 2027 parametreleriyle Ocak ayı hesabı; kişisel zam oranı değildir.')
+    .replace('orta bordro varsayımları','doğrulanmış bordro parametreleri')
+    .replace('2027 sonuçları tahmindir.','Kişisel zam oranları yalnızca örnektir.')
+    .replace(/<div class="estimate-inline-warning">Bu bir tahmin aracıdır;[\s\S]*?<\/div>/,'<div class="estimate-inline-warning">Resmî parametrelerle standart bordro hesaplanır; gerçek bordro işverene ve kişisel koşullara göre değişebilir.</div>')
+    .replace(/<aside class="estimate-final-warning">[\s\S]*?<\/aside>/,'<aside class="estimate-final-warning"><h2>Hesaplama kapsamı</h2><p>Standart tam ay 4/a hesabıdır; işveren bordrosu veya hukuki belge yerine geçmez. Kaynakları ve geçerlilik tarihlerini kontrol edin.</p></aside>')
+    .replace(/<article class="estimate-info-card"><h2>Henüz bilinmeyen değişkenler<\/h2>[\s\S]*?<\/article>/,'')
+    .replace(/<article class="estimate-info-card"><h2>Metodoloji ve kaynak tabanı<\/h2>[\s\S]*?<div class="estimate-freshness">/,'<article class="estimate-info-card"><h2>Metodoloji ve kaynak tabanı</h2><p>Doğrulanmış 2027 verileri ve istisna kuralları merkezi kuruş bazlı motorda uygulanır. <a href="/veriler/2027/">Resmî kaynaklar</a>.</p><div class="estimate-freshness">');
+}
 
 export async function add2027EstimateCalculator(distDir) {
   const pageDir = join(distDir, '2027-maas-hesaplama');
