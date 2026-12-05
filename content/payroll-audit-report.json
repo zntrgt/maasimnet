@@ -1,0 +1,14 @@
+{
+  "executedAt": "2026-12-05",
+  "calculationYear": 2026,
+  "engineVersion": "central-kurus-engine",
+  "passed": 7,
+  "total": 7,
+  "status": "passed",
+  "evidence": {
+    "type": "github-actions",
+    "runUrl": "https://github.com/zntrgt/maasimnet/actions/runs/47533158117",
+    "commit": "7e006988d033931d7d22b184dc29e0186b03e600",
+    "testCompletedAt": "2026-12-05T14:54:53Z"
+  }
+}
