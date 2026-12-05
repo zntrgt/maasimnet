@@ -172,17 +172,17 @@ assert.equal(DEFAULT_ESTIMATE_SALARY_TL,50000);
 assert.match(html,/id="estimate-salary"[^>]*value="50000"/);
 assert.equal(body('estimate-compare-body'),renderEstimateComparisonRows(data,data.scenarios.find(s=>s.rateBps===3000)));
 assert.equal(body('estimate-table-body'),renderEstimateMonthlyRows(data.scenarios.find(s=>s.rateBps===3000).rows));
-const januaryRows = body('estimate-january-scenario-body').match(/<tr>[\\s\\S]*?<\\/tr>/g);
+const januaryRows = body('estimate-january-scenario-body').match(/<tr>[\s\S]*?<\/tr>/g);
 assert.equal(januaryRows.length,6);
 const format = n => (n/100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
-for (const [index,gross] of [30000,40000,50000,75000,100000,150000].entries()) {
+for (const [index,gross] of [50000,60000,75000,100000,125000,150000].entries()) {
   const cells = [...januaryRows[index].matchAll(/<td>([^<]+)/g)].map(m=>m[1].trim());
   assert.ok(januaryRows[index].includes(format(gross*100)));
   assert.deepEqual(cells,['cautious','middle','high'].map(name=>{const p=ESTIMATE_PRESETS_2027[name];return format(rowsFor(estimateParameters(p.minimum,p.ceiling,p.brackets),gross,'gross')[0].netKurus);}));
 }
 assert.ok(html.includes('Sütunlar asgari ücret ve vergi dilimi varsayımlarını gösterir; kişisel zam oranı değildir. Resmî 2027 parametreleri açıklandığında güncellenecektir.'));
-assert.ok(html.includes('<h1>2027 Brütten Nete Maaş Hesaplama ve Netten Brüte Tahmin</h1><p>2027 parametreleri henüz açıklanmadı.'));
-const finalTitle=html.match(/<title>([^<]+)<\\/title>/)[1];
+assert.ok(html.includes('<h1>2027 Brütten Nete Maaş Hesaplama ve Netten Brüte Tahmin</h1><p class="geo-direct-answer"'));
+const finalTitle=html.match(/<title>([^<]+)<\/title>/)[1];
 assert.ok(finalTitle.length<=65);
 assert.ok(html.match(/<meta name="description" content="([^"]+)"/)[1].length<=160);
 for(const [attribute,key] of [['property','og:title'],['name','twitter:title']])assert.ok(html.includes('<meta '+attribute+'="'+key+'" content="'+finalTitle+'">'));
