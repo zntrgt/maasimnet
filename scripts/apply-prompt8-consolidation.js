@@ -190,6 +190,8 @@ export async function applyPrompt8Consolidation(dist){
  ]){
    const p=core(slug),old=originals.get(slug),file=fileFor(dist,target);
    let html=await readFile(file,'utf8');
+   // Consolidated targets must explicitly remain indexable, including static scenario pages.
+   if(!/<meta\b[^>]*name="robots"/i.test(html))html=html.replace(/<\/head>/i,'<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"></head>');
    const block=bodyHeading('birlesik-rehber',title,'<p>'+esc(p.answer)+'</p>'+originalBlock(old,secondary)+lowerHeadings(p.body)+'<h3>Kaynaklar</h3>'+sourceLinks([old],[p]));
    html=insertArticle(html,block);
    if(slug==='100000-tl-brut-maas-neti-2026')html=patchScenario(html);
