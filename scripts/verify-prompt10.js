@@ -25,7 +25,12 @@ export async function auditPrompt10(dist){
      assert.equal(canonicalOf(html),'https://maasim.net'+route,route+' canonical');
      const capture=html.indexOf('data-calculation-link-capture="v1"');
      assert.ok(capture>0&&capture<html.indexOf('id="Cookiebot"')&&capture<html.indexOf('data-maasim-google-tag'),route+' capture before external tags');
-     assert.ok(html.includes('if(window.__maasimSharedVisit)return;'));
+     const googleLoader=html.indexOf('data-maasim-google-tag');
+     const analyticsLoader=html.indexOf('data-maasim-calculator-analytics');
+     assert.ok(googleLoader>capture,route+' capture before Google loader');
+     if(route==='/')assert.ok(analyticsLoader>capture,route+' capture before calculator analytics');
+     assert.doesNotMatch(html,/if\s*\(\s*window\.__maasimSharedVisit\s*\)\s*return\b/,route+' shared visits must retain consent-gated tags');
+     assert.ok(html.includes('page_location: pageLocation'),route+' sanitized GA location override');
      assert.match(html,new RegExp('id="'+id+'-share-link"[^>]*disabled'));
      assert.ok(html.includes('Bu hesabın bağlantısını kopyala'));
    }
