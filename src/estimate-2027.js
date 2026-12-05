@@ -6,11 +6,11 @@ import {
   kurusToTl
 } from './payroll-engine.js';
 
-import { ESTIMATE_PRESETS_2027, estimateSgkCeiling, officialValue, publishedValue, PARAMETERS_2027 } from './data-2027.js';
+import { ESTIMATE_PRESETS_2027, estimateSgkCeiling, officialValue, publishedValue, PARAMETERS_2027, PAYROLL_RULE_REVIEW_2027, payrollTaxRates2027, OFFICIAL_PAYROLL_2027 } from './data-2027.js';
 import { PAYROLL_PARAMETERS_2026 } from './parameters-2026.js';
 
 const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-const RATE_PPM = [150000, 200000, 270000, 350000, 400000];
+const resultLabel = text => OFFICIAL_PAYROLL_2027 ? text.replace(/^Tahmini /,'').replace(/^aylık /,'Aylık ').replace(/^yıllık /,'Yıllık ').replace('aylık tahmini ','aylık ').replace(' · 2027 tahmin',' · 2027 hesaplanan') : text;
 let currentMode = 'gross';
 let entryMode = 'raise';
 let selectedRaise = '30';
@@ -34,7 +34,8 @@ export function parseEstimateNumber(value) {
   return NaN;
 }
 const numberValue = id => parseEstimateNumber(document.getElementById(id)?.value);
-export function estimateParameters(minimum,ceiling,thresholdsTl, records=PARAMETERS_2027) {
+export function estimateParameters(minimum,ceiling,thresholdsTl, records=PARAMETERS_2027, review=PAYROLL_RULE_REVIEW_2027) {
+  const RATE_PPM=payrollTaxRates2027(records,review);
   const value=(k,f)=>publishedValue(k,records)??f;
   minimum=value('asgari_ucret_brut',minimum*100)/100;
   ceiling=value('sgk_tavan',ceiling*100)/100;
@@ -108,7 +109,7 @@ export function renderEstimateComparisonRows(data, selection) {
       const cell=n=>money(kurusToTl(n));
       const deltaPercent=delta=>((delta/baseline.annualNetKurus)*100).toLocaleString('tr-TR',{maximumFractionDigits:2,minimumFractionDigits:2})+'%';
       const renderRow=(name,rs,ss,delta,active,below)=>'<tr'+(active?' data-selected="true"':'')+'><th scope="row">'+name+(below?' <small class="estimate-below-min">Asgari varsayımın altında</small>':'')+'</th><td>'+cell(ss.averageGrossKurus)+'</td><td>'+cell(rs[0].netKurus)+'</td><td>'+cell(rs[11].netKurus)+'</td><td>'+cell(ss.averageNetKurus)+'</td><td>'+cell(ss.annualNetKurus)+'</td><td>'+ (delta===null?'—':(delta>=0?'+':'−')+cell(Math.abs(delta)))+'</td><td>'+(delta===null?'—':deltaPercent(delta))+'</td></tr>';
-  return renderRow('2026 · hesaplanan',data.baselineRows,baseline,null,false,data.baselineBelowMinimum)+data.scenarios.map(s=>renderRow('%'+(s.rateBps/100).toLocaleString('tr-TR')+' zam · 2027 tahmin',s.rows,s.summary,s.netDeltaKurus,s===selection,s.belowMinimum)).join('');
+  return renderRow('2026 · hesaplanan',data.baselineRows,baseline,null,false,data.baselineBelowMinimum)+data.scenarios.map(s=>renderRow('%'+(s.rateBps/100).toLocaleString('tr-TR')+' zam'+resultLabel(' · 2027 tahmin'),s.rows,s.summary,s.netDeltaKurus,s===selection,s.belowMinimum)).join('');
 }
 
 export function renderEstimateMonthlyRows(rows) {
@@ -161,12 +162,12 @@ function render() {
     const averageGross = kurusToTl(summary.averageGrossKurus);
 
     document.getElementById('estimate-primary-label').textContent = currentMode === 'net'
-      ? 'Tahmini aylık ortalama brüt'
-      : 'Tahmini aylık ortalama net';
+      ? resultLabel('Tahmini aylık ortalama brüt')
+      : resultLabel('Tahmini aylık ortalama net');
     document.getElementById('estimate-primary-value').textContent = money(currentMode === 'net' ? averageGross : averageNet);
     document.getElementById('estimate-metric-one-label').textContent = currentMode === 'net'
-      ? 'Tahmini yıllık toplam brüt'
-      : 'Tahmini yıllık toplam net';
+      ? resultLabel('Tahmini yıllık toplam brüt')
+      : resultLabel('Tahmini yıllık toplam net');
     document.getElementById('estimate-metric-one').textContent = money(kurusToTl(
       currentMode === 'net' ? summary.annualGrossKurus : summary.annualNetKurus
     ));
@@ -175,8 +176,8 @@ function render() {
       ? '%' + (((averageGross - averageNet) / averageGross) * 100).toFixed(2).replace('.', ',')
       : '%0,00';
     document.getElementById('estimate-table-title').textContent = currentMode === 'net'
-      ? '2027 netten brüte aylık tahmini maaş akışı'
-      : '2027 brütten nete aylık tahmini maaş akışı';
+      ? resultLabel('2027 netten brüte aylık tahmini maaş akışı')
+      : resultLabel('2027 brütten nete aylık tahmini maaş akışı');
 
     document.getElementById('estimate-table-body').innerHTML = renderEstimateMonthlyRows(rows);
 
