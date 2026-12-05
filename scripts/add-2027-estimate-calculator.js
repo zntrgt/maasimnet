@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { DATA_2027, ESTIMATE_PRESETS_2027 } from '../src/data-2027.js';
+import { DATA_2027, ESTIMATE_PRESETS_2027, parameterStatus2027 } from '../src/data-2027.js';
 import { compareRaises, estimateParameters, rowsFor, renderEstimateComparisonRows, renderEstimateMonthlyRows, DEFAULT_ESTIMATE_SALARY_TL } from '../src/estimate-2027.js';
 const middle = ESTIMATE_PRESETS_2027.middle;
 
@@ -67,7 +67,7 @@ const html = `<!doctype html>
 <link rel="canonical" href="https://maasim.net${ROUTE}"><link rel="stylesheet" href="/assets/styles.css"><link rel="modulepreload" href="/assets/estimate-2027.js"><link rel="modulepreload" href="/assets/payroll-engine.js"><link rel="modulepreload" href="/assets/parameters-2026.js">
 <script type="application/ld+json">${JSON.stringify(graph)}</script></head><body>
 <main class="estimate-2027-page">
-<header class="estimate-2027-hero"><h1>2027 Maaş Hesaplama: Brütten Nete ve Netten Brüte Tahmin</h1><p class="estimate-compact-warning">Tahmin aracı · 2027 asgari ücreti ve vergi dilimleri henüz açıklanmadı. Yeniden değerleme oranı %27,83 (24 Kasım 2026).</p></header>
+<header class="estimate-2027-hero"><h1>2027 Maaş Hesaplama: Brütten Nete ve Netten Brüte Tahmin</h1><p class="estimate-compact-warning">${parameterStatus2027().text}</p></header>
 <section class="estimate-grid" aria-label="2027 tahmin hesaplayıcı"><form class="estimate-panel" onsubmit="return false"><h2>2027 maaşını tahmin et</h2><p class="estimate-panel__intro">2026 ücretinden kişisel zam senaryoları oluştur veya doğrudan 2027 beklentini gir.</p>
 <div class="estimate-mode estimate-entry-mode" aria-label="Maaş giriş yöntemi"><button type="button" data-estimate-entry="raise" aria-pressed="true">2026 maaşımdan hesapla</button><button type="button" data-estimate-entry="direct" aria-pressed="false">2027 maaş beklentim</button></div>
 <div class="estimate-mode" aria-label="Hesaplama yönü"><button id="estimate-mode-gross" type="button" aria-pressed="true">Brüt maaş</button><button id="estimate-mode-net" type="button" aria-pressed="false">Net maaş</button></div>
