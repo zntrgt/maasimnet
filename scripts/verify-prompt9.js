@@ -22,7 +22,7 @@ export async function auditPrompt9(dist){
  assert.ok(main.includes('href="'+jump+'">'+label+'</a>'));
  assert.doesNotMatch(main,/data-historical-discovery="v1"|calculator-discovery--historical-home/);
  const residual=htmlText(main).replace(label,'').match(/\b202[0-5]\b/g)||[];
- assert.deepEqual(residual,[],'Historical year mentions in home main');
+ assert.deepEqual(residual,[],'Historical year mentions in home main: '+[...htmlText(main).replace(label,'').matchAll(/.{0,110}\b202[0-5]\b.{0,110}/g)].map(m=>m[0]).join(' | '));
  const target=hub.match(/<section id="historical-payroll-calculators"[^>]*>[\s\S]*?<\/section>/i)?.[0]||'';
  assert.ok(target,'approved hub anchor missing');
  assert.equal([...hub.matchAll(/id="historical-payroll-calculators"/g)].length,1);
