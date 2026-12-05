@@ -123,6 +123,9 @@ jobs:
       - name: Verify 2027 salary estimate and YDO scenarios
         run: npm run verify:2027-estimate
 
+      - name: Verify isolated 2027 announcement builds
+        run: npm run verify:2027-announcement-build
+
       - name: Smoke test generated output
         run: npm run smoke
 
