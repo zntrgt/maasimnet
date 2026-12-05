@@ -53,11 +53,24 @@ function validateStructuredDates(node, metadata, page, failures) {
   Object.values(node).forEach((value) => validateStructuredDates(value, metadata, page, failures));
 }
 
-// Count the actual body text, including expandable details; exclude scripts, styles and markup.
+// Count date labels, not conceptual mentions in editorial prose.
+// Preserve a marker for time elements while excluding scripts, styles and comments.
 export function visibleUpdateCount(html){
   const body=html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1]||html;
-  const text=body.replace(/<!--[\s\S]*?-->/g,'').replace(/<(script|style|template)\b[^>]*>[\s\S]*?<\/\1>/gi,'').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;|&#xA0;/gi,' ').replace(/\s+/g,' ');
-  return (text.match(/Son güncelleme/gi)||[]).length;
+  const text=body
+    .replace(/<!--[\s\S]*?-->/g,'')
+    .replace(/<(script|style|template)\b[^>]*>[\s\S]*?<\/\1>/gi,'')
+    .replace(/<time\b[^>]*>/gi,' [TIME] ')
+    .replace(/<[^>]*>/g,' ')
+    .replace(/&nbsp;|&#160;|&#xA0;/gi,' ')
+    .replace(/\s+/g,' ');
+  const labels=[...text.matchAll(/\bSon güncelleme\s*:/g)];
+  const datePattern=/(?:\[TIME\]|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\s+(?:Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık)\s+\d{4}\b)/i;
+  return labels.filter((label,i)=>{
+    const start=label.index+label[0].length;
+    const end=Math.min(start+200,labels[i+1]?.index??text.length);
+    return datePattern.test(text.slice(start,end));
+  }).length;
 }
 export async function verifyContentDates(distDir) {
   const failures = [];
