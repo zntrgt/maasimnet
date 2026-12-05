@@ -3,7 +3,9 @@ export const BENEFIT_2026=Object.freeze({
  year:2026,checkedAt:'2026-11-25',sicknessMinDays:90,sicknessWaitingDays:2,limitedDays:180,
  dailyMinimumKurus:DATA_2026.payroll.minimumGrossKurus/30,
  sources:Object.freeze({
-  law:'https://mevzuat.adalet.gov.tr/mevzuat/102950?query=Madde+60',
+  law:'https://mevzuat.adalet.gov.tr/mevzuat/102950?query=Madde+18',
+  article17:'https://dijital.vergimerkezi.com.tr/mevzuat/kanun/5510-sosyal-sigortalar-ve-genel-saglik-sigortasi-kanunu/madde-17',
+  article18:'https://dijital.vergimerkezi.com.tr/mevzuat/kanun/5510-sosyal-sigortalar-ve-genel-saglik-sigortasi-kanunu/madde-18',
   amendment:'https://cdn.tbmm.gov.tr/KKBSPublicFile/D28/Y2/KanunMetni/19f11649-9ebd-4f26-aad5-782852ec88c5.htm',
   gazette:'https://resmigazete.gov.tr/eskiler/2024/12/20241227-15.htm',
   sickness:'https://www.sgk.gov.tr/Content/Post/e33fffdb-16b9-4722-a9c1-2bd0a2a220d1/Hastalik-Hali-2025-02-27-11-27-26',
