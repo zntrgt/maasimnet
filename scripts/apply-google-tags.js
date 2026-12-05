@@ -12,6 +12,7 @@ const ADSENSE_ACCOUNT_META = `<meta name="google-adsense-account" content="${ADS
 
 const googleTagLoader = `<script data-cookieconsent="ignore" ${GOOGLE_TAG_MARKER}>
 (() => {
+  if(window.__maasimSharedVisit)return;
   const measurementId = '${GA_MEASUREMENT_ID}';
   const adsenseClient = '${ADSENSE_CLIENT}';
   let analyticsLoaded = false;
@@ -98,6 +99,7 @@ const googleTagLoader = `<script data-cookieconsent="ignore" ${GOOGLE_TAG_MARKER
 
 const calculatorAnalyticsLoader = `<script data-cookieconsent="ignore" ${CALCULATOR_ANALYTICS_MARKER}>
 (() => {
+  if(window.__maasimSharedVisit)return;
   let loaded = false;
   let interacted = false;
 
