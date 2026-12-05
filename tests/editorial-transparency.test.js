@@ -11,7 +11,7 @@ test('A14 source metadata is linked only when the source appears in the page',()
  assert.ok(result.includes(source.documentTitle));
  assert.ok(result.includes(source.legalBasis));
  assert.ok(result.includes('datetime="'+source.publishedAt+'"'));
- assert.ok(result.includes('Kaynağa özel kontrol: Ayrı kayıt bulunmuyor'));
+ assert.doesNotMatch(result,/Kaynağa özel kontrol:|Ayrı kayıt bulunmuyor/);
  assert.ok(!result.includes(DATA_2026.sources.sgk.documentTitle));
  assert.equal(addTransparencyBlock(result,'/gunluk-ucret-hesaplama/'),result);
 });
@@ -21,8 +21,16 @@ test('A14 no independent review or fictitious source access date',()=>{
  const result=addTransparencyBlock(doc('<h1>Kıdem</h1>'),path);
  assert.doesNotMatch(result,/Kayıtlı içerik \/ veri kontrolü|datetime=|Son güncelleme<\/dt>/);
  assert.match(result,/id="sayfa-kaynaklari"/);
- assert.match(result,/doğrulanmış bağımsız uzman onayı yayımlanmıyor/);
- assert.match(result,/merkezi kaynak kaydı ayrı olarak eşleştirilmemiştir/);
+ assert.doesNotMatch(result,/bağımsız uzman onayı|Ayrı kayıt bulunmuyor|yayımlanmıyor/);
+ assert.match(result,/Sayfaya özgü kaynaklar/);
+ assert.match(result,/Bu araç resmî bordro veya vergi danışmanlığı yerine geçmez\./);
  assert.ok(TRANSPARENCY_ROUTES.includes('/'));
  assert.ok(TRANSPARENCY_ROUTES.includes('/blog/2026-maas-vergi-dilimleri/'));
+});
+
+test('Prompt 7 audit date is separate from editorial and source dates',()=>{
+ const result=addTransparencyBlock(doc('<h1>Kıdem</h1>'),'/net-maastan-kidem-tazminati-hesaplama/',{passed:7,total:7,executedAt:'2026-12-05'});
+ assert.ok(result.includes('7/7 standart 2026 bordro sınır testi'));
+ assert.ok(result.includes('Test çalıştırma: <time datetime="2026-12-05">5 Aralık 2026</time>'));
+ assert.doesNotMatch(result,/Son güncelleme:|Kaynağa özel kontrol:/);
 });
