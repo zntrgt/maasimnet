@@ -35,9 +35,9 @@ const trustedSource = s => {
   try {const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&
     ['resmigazete.gov.tr','gib.gov.tr','sgk.gov.tr','csgb.gov.tr','mevzuat.gov.tr'].some(host=>u.hostname===host||u.hostname.endsWith('.'+host));}catch{return false;}
 };
-export function officialPayrollReady2027(records=PARAMETERS_2027,review=PAYROLL_RULE_REVIEW_2027){
+function validateOfficialPayroll2027(records,review){
   if(review.status!=='aciklandi') return false;
-  if(!requiredPayrollKeys.every(k=>officialValue(k,records)!==null)) return false;
+  if(!requiredPayrollKeys.every(k=>officialValue(k,records)!==null)) throw new Error('Tam resmî mod için gerekli bordro kayıtları eksik');
   if(review.model!=='standard-4a-cumulative-exemption-v1'||review.effective_from!=='2027-01-01'||
     !validDate(review.source_date)||!validDate(review.last_checked)||review.last_checked<review.source_date||
     !['tax_rate_source_url','income_exemption_source_url','stamp_exemption_source_url','standard_full_month_source_url'].every(k=>trustedSource(review[k]))||
@@ -57,8 +57,14 @@ export function officialPayrollReady2027(records=PARAMETERS_2027,review=PAYROLL_
     throw new Error('2027 bordro parametreleri motorun desteklediği standart kapsamla uyuşmuyor');
   return true;
 }
-export function payrollTaxRates2027(review=PAYROLL_RULE_REVIEW_2027){
-  return review.status==='aciklandi'&&Array.isArray(review.tax_rates_ppm)?review.tax_rates_ppm:[150000,200000,270000,350000,400000];
+export function officialPayrollValidation2027(records=PARAMETERS_2027,review=PAYROLL_RULE_REVIEW_2027){
+  try{return {ready:validateOfficialPayroll2027(records,review),error:null};}catch(error){return {ready:false,error:error.message};}
+}
+export function officialPayrollReady2027(records=PARAMETERS_2027,review=PAYROLL_RULE_REVIEW_2027){
+  return officialPayrollValidation2027(records,review).ready;
+}
+export function payrollTaxRates2027(records=PARAMETERS_2027,review=PAYROLL_RULE_REVIEW_2027){
+  return officialPayrollReady2027(records,review)?review.tax_rates_ppm:DATA_2026.payroll.incomeTaxBrackets.map(b=>b.ratePpm);
 }
 
 const wageKeys = ['asgari_ucret_brut','asgari_ucret_net'];
@@ -100,10 +106,11 @@ export function parameterStatus2027(records=PARAMETERS_2027,review=PAYROLL_RULE_
   const wage=minimum.status==='official';
   const tax=[1,2,3,4].every(i=>officialValue('gv_esik_'+i,records)!==null);
   const ceiling=officialValue('sgk_tavan',records)!==null;
-  const full=officialPayrollReady2027(records,review);
+  const validation=officialPayrollValidation2027(records,review);
+  const full=validation.ready;
   const partial=!full&&announced+provisional>0;
   const text=(full?'Tam resmî · Standart 4/a bordro parametreleri ve istisna kuralları doğrulandı.':partial?(announced>0?'Kısmen resmî':'Duyuru aşaması')+' · Asgari ücret '+(wage?'resmî':minimum.status==='announced'?'açıklandı, Resmî Gazete bekleniyor':'tahmini')+'; vergi dilimleri '+(tax?'resmî':'tahmini')+'; SGK tavanı '+(ceiling?'resmî':'tahmini')+'.':'Tahmin aracı · Sonuçlar resmî değildir; parametreler açıklanınca güncellenecek.')+' ('+announced+'/'+total+' bordro parametresi açıklandı'+(provisional?'; '+provisional+' duyuruldu, Resmî Gazete bekleniyor':'')+')';
-  return {announced,total,text,wage,tax,ceiling,partial,provisional,full};
+  return {announced,total,text,wage,tax,ceiling,partial,provisional,full,validationError:validation.error};
 }
 export const DATA_2027 = Object.freeze({
   year:2027, checkedAt:PARAMETERS_2027.reduce((date,p)=>p.last_checked>date?p.last_checked:date,PAYROLL_RULE_REVIEW_2027.last_checked||checkedAt),
@@ -133,3 +140,14 @@ export const ESTIMATE_PRESETS_2027 = Object.freeze({
 
 // Enable only after the official gross/net and source record have been verified.
 export const ASGARI_UCRET_2027_RESMI = DATA_2027.minimumWage.status === 'official';
+
+export const OFFICIAL_PAYROLL_2027 = officialPayrollReady2027();
+export const PAYROLL_TITLE_2027 = OFFICIAL_PAYROLL_2027 ? 'Brütten Nete 2027 Maaş Hesaplama: Resmî Parametrelerle | Maaşım.net' : 'Brütten Nete 2027 Maaş Hesaplama (Tahmini) | Maaşım.net';
+export const PAYROLL_DESCRIPTION_2027 = OFFICIAL_PAYROLL_2027 ? "2027 asgari ücret, vergi dilimleri ve SGK tavanıyla brüt maaşının netini 12 ay boyunca hesapla. Parametreler Resmî Gazete'ye göre güncellendi." : DATA_2027.minimumWage.status==='pending'?'2027 parametreleri açıklanmadan brüt maaşının tahmini netini %20, %30 ve %40 asgari ücret artışı senaryolarıyla hesapla. Resmî rakamlarla güncellenir.':'2027 açıklanan asgari ücretle brütten nete maaşını hesapla; eksik vergi ve SGK parametreleri tahmini kalır.';
+export function scenarioLabels2027(records=PARAMETERS_2027,review=PAYROLL_RULE_REVIEW_2027){
+  const status=parameterStatus2027(records,review);
+  if(status.full)return ['Resmî 2027 parametreleri'];
+  const wage=minimumWageRecord2027(records);
+  const names=['Temkinli','Orta','Yüksek'];
+  return names.map((name,i)=>wage.status==='pending'?name+' (asgari ücret +%'+[20,30,40][i]+')':name+' (asgari ücret '+(wage.status==='official'?'resmî':'duyurulan')+'; '+(status.tax?'vergi eşikleri resmî':'vergi eşiği +%'+['20','27,83','40'][i])+')');
+}
