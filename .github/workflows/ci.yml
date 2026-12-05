@@ -126,6 +126,20 @@ jobs:
       - name: Verify isolated 2027 announcement builds
         run: npm run verify:2027-announcement-build
 
+      # Read-only live check requested after the hub consolidation; independent of PR build.
+      - name: Check previously deployed benefits redirects
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          for item in '2026-yemek-karti-istisnasi:yemek-karti' 'is-yerinde-finansal-saglik:vergi-disi-yan-haklar'; do
+            slug="${item%%:*}"
+            anchor="${item#*:}"
+            expected="https://maasim.net/blog/yan-haklar-ve-vergi/#$anchor"
+            result="$(curl --silent --show-error --connect-timeout 10 --max-time 20 -o /dev/null -w '%{http_code} %{redirect_url}' "https://maasim.net/blog/$slug/")"
+            echo "Live redirect $slug: $result"
+            test "$result" = "301 $expected"
+          done
+
       - name: Verify shareable calculation links in Chromium
         run: |
           workdir="$(mktemp -d)"
