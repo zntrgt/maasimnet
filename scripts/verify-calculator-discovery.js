@@ -68,8 +68,17 @@ for (const route of ['/hesaplama-araclari/', '/maas-zam-hesaplama/', '/issizlik-
 
 console.log(`Hesaplayıcı keşif mimarisi doğrulandı: hub + ana sayfa + sade enterprise header + ${contextual} bağlamsal otorite sayfası + maaş zam aracı.`);
 
+const {REPORT_TITLE,REPORT_DESCRIPTION,reportExamplesTable}=await import('./add-temporary-benefit.js');
 const temporaryBenefit=await read('/is-goremezlik-odenegi-hesaplama/');
 for(const token of ['id="tb-form"','id="tb-kind"','id="tb-treatment"','id="tb-prior-days"','id="tb-pek"','id="tb-total"','2.202,00 TL','5.872,00 TL','"@type":"WebApplication"','"@type":"FAQPage"','/assets/temporary-benefit-calculator.js','https://www.turkiye.gov.tr/4ab-isgoremezlik-odemesi-gorme'])assert.ok(temporaryBenefit.includes(token),'A11 eksik: '+token);
+assert.ok(temporaryBenefit.includes('<title>'+REPORT_TITLE+'</title>'));
+assert.ok(temporaryBenefit.includes('content="'+REPORT_DESCRIPTION.replaceAll("'",'&#39;')+'"'));
+for(const token of ['<h1>Rapor Parası Hesaplama 2026 (SGK İş Göremezlik Ödeneği)</h1>','<h2>Rapor ve kazanç bilgileriniz</h2>','<h2>Rapor parası kaç gün için ödenir?</h2>','<h2>İş kazası rapor parası nasıl hesaplanır?</h2>','<h2>3, 5, 7, 10, 14 ve 30 günlük rapor parası örnekleri</h2>','<summary>Hesabın adımlarını gör</summary>','query=Madde+18'])assert.ok(temporaryBenefit.includes(token),'Prompt 11: '+token);
+assert.ok(temporaryBenefit.includes(reportExamplesTable()),'Example rows must match engine-rendered table');
+assert.doesNotMatch(temporaryBenefit,/query=Madde\+60/);
+assert.ok(temporaryBenefit.indexOf('id="tb-total"')<temporaryBenefit.indexOf('id="tb-steps"'));
+assert.ok((await read('/eksik-gun-maas-hesaplama/')).includes('<a href="/is-goremezlik-odenegi-hesaplama/">rapor parası hesaplama</a>'));
+assert.ok((await read('/sgk-prim-hesaplama/')).includes('<a href="/is-goremezlik-odenegi-hesaplama/">SGK rapor parası</a>'));
 assert.ok(hub.includes('href="/is-goremezlik-odenegi-hesaplama/"'));
 assert.ok(sitemap.includes('<loc>https://maasim.net/is-goremezlik-odenegi-hesaplama/</loc>'));
 await access(join(dist,'assets','temporary-benefit-engine.js'));
