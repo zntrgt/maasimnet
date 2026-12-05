@@ -8,6 +8,7 @@ const bracket = (upToTl, ratePercent) => Object.freeze({
 });
 const period = (fromMonth, minimumGrossTl, sgkCeilingTl, referenceMinimumNetTl) => Object.freeze({
   fromMonth,
+  sgkFloorKurus: Math.round(minimumGrossTl * 100),
   minimumGrossKurus: Math.round(minimumGrossTl * 100),
   sgkCeilingKurus: Math.round(sgkCeilingTl * 100),
   referenceMinimumNetKurus: Math.round(referenceMinimumNetTl * 100)
@@ -30,6 +31,24 @@ export const HISTORICAL_AGI_OPTIONS = Object.freeze([
 
 const CSG_B_ARCHIVE = 'https://www.csgb.gov.tr/poco-pages/asgari-ucret/';
 const GIB_INCOME_TAX_LAW = 'https://gib.gov.tr/mevzuat/kanun/433';
+
+// Rates common to the six historical wage years, independent of current-year rates.
+export const HISTORICAL_WAGE_RATES = Object.freeze({employeeSgkPpm:140_000,employeeUnemploymentPpm:10_000,stampTaxPpm:7_590});
+const taxArchive='https://www.gib.gov.tr/yardim-ve-kaynaklar/yararli-bilgiler/gelir-vergisi-tarifesi-';
+const stampSource='https://cdn.gib.gov.tr/api/gibportal-file/file/getFileResources?objectKey=arsiv%2Ffileadmin%2Fuser_upload%2FTebligler%2FDamga_Vergisi%2F56_serno_damga_ver_genteb_ek.htm';
+// SGK circular copies on third-party hosts are identified as such in the UI.
+const pek=(number,url)=>Object.freeze({number,url});
+export const HISTORICAL_PARAMETER_SOURCES=Object.freeze({
+  2020:Object.freeze([pek('2020/2','https://portal.vergimerkezi.com.tr/mevzuat/sgk-mevzuati/prime-esas-kazanclarin-alt-ve-ust-sinirlari-ile-bazi-islemlere-esas-tutarlar-hakkinda-29012020-tarihli-ve-202002-sayili-genelge')]),
+  2021:Object.freeze([pek('2021/1','https://portal.vergimerkezi.com.tr/mevzuat/sgk-mevzuati/prime-esas-kazanclarin-alt-ve-ust-sinirlari-ile-bazi-islemlere-esas-tutarlar-hakkinda-6012021-tarihli-ve-20211-sayili-genelge')]),
+  2022:Object.freeze([pek('2022/1','https://www.lexpera.com.tr/resmi-gazete/metin/prime-esas-kazanclarin-alt-ve-ust-sinirlari-ile-bazi-islemlere-esas-tutarlarina-iliskin-07-01-2022-2'),pek('2022/13','https://dijital.vergimerkezi.com.tr/index.php/mevzuat/sgk-mevzuati/prime-esas-kazanclarin-alt-ve-ust-sinirlari-ile-bazi-islemlere-esas-tutarlar-hakkinda-06072022-tarihli-ve-20213-sayili-genelge')]),
+  2023:Object.freeze([pek('2023/3','https://antalyaymmo.org.tr/mevzuatlar/25/prime-esas-kazanclarin-alt-ve-ust-sinirlari-ile-bazi-islemlere-esas-tutarlar-sgk-genelge'),pek('2023/22','https://www.lexpera.com.tr/resmi-gazete/metin/prime-esas-kazanclarin-alt-ve-ust-sinirlari-ile-bazi-islemlere-esas-tutarlar-hakkinda-11-07-2023')]),
+  2024:Object.freeze([pek('2024/2','https://www.lexpera.com.tr/resmi-gazete/metin/prime-esas-kazanclarin-alt-ve-ust-sinirlari-ile-bazi-islemlere-esas-tutarlar-hakkinda-08-01-2024')]),
+  2025:Object.freeze([pek('2025/2','https://dijital.vergimerkezi.com.tr/mevzuat/sgk-mevzuati/prime-esas-kazanclarin-alt-ve-ust-sinirlari-ile-bazi-islemlere-esas-tutarlara-iliskin-10012025-tarihli-ve-20252-sayili-genelge')])
+});
+export function getHistoricalParameterSources(year){
+ return {wage:CSG_B_ARCHIVE,tax:taxArchive,stamp:stampSource,pek:HISTORICAL_PARAMETER_SOURCES[year]};
+}
 
 export const HISTORICAL_PAYROLL_DATA = Object.freeze({
   2020: Object.freeze({

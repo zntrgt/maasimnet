@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile,stat } from 'node:fs/promises';
 import { join,resolve,extname } from 'node:path';
+import { historicalExamples } from './add-historical-payroll-calculators.js';
+import { solveHistoricalGrossForNet } from '../src/historical-payroll-engine.js';
 import { createRequire } from 'node:module';
 import { calculatePayrollYear,summarizePayroll } from '../src/payroll-engine.js';
 import { ESTIMATE_PRESETS_2027 } from '../src/data-2027.js';
@@ -69,6 +71,31 @@ try{
  assert.equal(await page.locator('#estimate-share-link').isDisabled(),true);
  assert.deepEqual(errors,[]);
  console.log('Chromium: scenario CTA, gross/net prefill, invalid input, actual payroll, advanced options, clipboard, 2027 raise and round-trip all passed.');
+
+ // Historical pages deliberately start with a pre-rendered example (Prompt 13).
+ for(const year of [2024,2020,2021,2022,2023,2025]){
+   await page.goto(origin+'/'+year+'-maas-hesaplama/');
+   const root=page.locator('[data-historical-payroll-calculator]');
+   const rows=page.locator('[data-historical-table] tr');
+   const fmt=n=>(n/100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
+   const expected=historicalExamples(year)[1];
+   await page.waitForFunction(()=>document.querySelector('[data-historical-results]')?.hidden===false&&document.querySelectorAll('[data-historical-table] tr').length===12);
+   assert.equal(await rows.count(),12);
+   assert.deepEqual(await rows.locator('td:last-child').allTextContents(),expected.rows.map(r=>fmt(r.netKurus)));
+   await root.locator('[data-copy-historical]').click();
+   await page.waitForFunction(()=>typeof window.__testCopied==='string');
+   assert.ok((await page.evaluate(()=>window.__testCopied)).includes(fmt(expected.summary.annualNetKurus)));
+   await root.locator('label.historical-mode').nth(1).click();
+   await root.locator('[name="first_amount"]').fill('25000');
+   await root.locator('[name="second_amount"]').fill('');
+   await root.locator('button[type="submit"]').click();
+   await page.waitForFunction(()=>document.querySelector('[data-primary-label]')?.textContent==='Aylık ortalama brüt');
+   const solved=solveHistoricalGrossForNet({year,targetNetKurusByMonth:Array(12).fill(2500000)});
+   assert.deepEqual(await rows.locator('td:first-of-type').allTextContents(),solved.rows.map(r=>fmt(r.grossKurus)));
+   assert.deepEqual(await rows.locator('td:last-child').allTextContents(),solved.rows.map(r=>fmt(r.netKurus)));
+ }
+ console.log('Chromium: 2020–2025 historical initial example, copy and net-to-gross recalculation passed for all six years.');
+
  await context.close();
 
  // Real generated loaders run in Chromium; intercept third-party scripts locally so CI

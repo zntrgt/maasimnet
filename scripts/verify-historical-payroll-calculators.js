@@ -29,10 +29,7 @@ requireText(historicalCss, 'font-variant-numeric:tabular-nums lining-nums', 'his
 for (const year of years) {
   const html = await readFile(file(year), 'utf8');
   const canonical = `https://maasim.net${route(year)}`;
-  requireEither(html, [
-    `<title>${year} Maaş Hesaplama | Brütten Nete & Netten Brüte | Maaşım.net</title>`,
-    `<title>${year} Maaş Hesaplama | Brütten Nete &amp; Netten Brüte | Maaşım.net</title>`
-  ], `${year} title`);
+  requireText(html, `<title>${year} Maaş Hesaplama: Brütten Nete ve Netten Brüte (Resmî Parametreler) | Maaşım.net</title>`, `${year} title`);
   requireEither(html, [
     `<h1>${year} Maaş Hesaplama: Brütten Nete & Netten Brüte</h1>`,
     `<h1>${year} Maaş Hesaplama: Brütten Nete &amp; Netten Brüte</h1>`
