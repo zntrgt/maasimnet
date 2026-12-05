@@ -1,10 +1,14 @@
-import { officialPayrollValidation2027, OFFICIAL_PAYROLL_2027 } from '../src/data-2027.js';
+import { officialPayrollValidation2027, OFFICIAL_PAYROLL_2027, PAYROLL_TITLE_2027, PAYROLL_DESCRIPTION_2027, minimumWageRecord2027, officialValue, estimateSgkCeiling, PAYROLL_RULE_REVIEW_2027 } from '../src/data-2027.js';
 import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { DATA_2027, ESTIMATE_PRESETS_2027, PARAMETERS_2027, parameterStatus2027 } from '../src/data-2027.js';
 import { compareRaises, estimateParameters, rowsFor, renderEstimateComparisonRows, renderEstimateMonthlyRows, DEFAULT_ESTIMATE_SALARY_TL } from '../src/estimate-2027.js';
 
+import { getPageMetadata, formatSiteDateTr } from '../content/site-metadata.js';
+const wage=minimumWageRecord2027(), status=parameterStatus2027(), full=OFFICIAL_PAYROLL_2027;
+const h1=full?'2027 Brütten Nete ve Netten Brüte Maaş Hesaplama':'2027 Brütten Nete Maaş Hesaplama ve Netten Brüte Tahmin';
+const meta=getPageMetadata('/2027-maas-hesaplama/');
 const officialValidation = officialPayrollValidation2027();
 if(officialValidation.error) throw new Error('2027 tam resmî mod doğrulaması başarısız: '+officialValidation.error);
 
@@ -24,16 +28,16 @@ const home = await readFile(join(dist, 'index.html'), 'utf8');
 const css = await readFile(join(dist, 'assets', 'styles.css'), 'utf8');
 
 for (const token of [
-  '<title>Brütten Nete 2027 Maaş Hesaplama (Tahmini) | Maaşım.net</title>',
-  'content="2027 parametreleri açıklanmadan brüt maaşının tahmini netini %20, %30 ve %40 asgari ücret artışı senaryolarıyla hesapla. Resmî rakamlarla güncellenir.',
+  '<title>'+PAYROLL_TITLE_2027+'</title>',
+  'content="'+PAYROLL_DESCRIPTION_2027+'"',
   '<link rel="canonical" href="https://maasim.net/2027-maas-hesaplama/">',
   '<link rel="modulepreload" href="/assets/estimate-2027.js">',
   '<link rel="modulepreload" href="/assets/payroll-engine.js">',
   '<link rel="modulepreload" href="/assets/parameters-2026.js">',
   parameterStatus2027().text,
-  'Bu bir tahmin aracıdır; bordro veya resmî hesaplama değildir.',
-  'Son uyarı: Sonuçlar resmî değildir',
-  '<h1>2027 Brütten Nete Maaş Hesaplama ve Netten Brüte Tahmin</h1>',
+  full?'Resmî parametrelerle standart bordro hesaplanır':'Bu bir tahmin aracıdır; bordro veya resmî hesaplama değildir.',
+  full?'Hesaplama kapsamı':'Son uyarı: Sonuçlar resmî değildir',
+  '<h1>'+h1+'</h1>',
   'id="estimate-mode-gross"',
   'id="estimate-mode-net"',
   'id="estimate-salary"',
@@ -44,16 +48,14 @@ for (const token of [
   'id="estimate-table-body"',
   '2027 brütten nete maaş nasıl hesaplanır?',
   '2027 netten brüte maaş nasıl hesaplanır?',
-  'Temkinli, orta ve yüksek 2027 senaryoları',
-  'Son güncelleme: <time datetime="2026-11-26">26 Kasım 2026</time>',
-  'Parametreler: <time datetime="2026-11-25">25 Kasım 2026</time>',
-  '%27,83',
-  'https://www.resmigazete.gov.tr/eskiler/2026/11/20261124-3.htm',
-  'value="242877"',
-  'value="511320"',
-  'value="1917450"',
-  'value="6774990"',
-  'Resmî 2027 parametreleri bekleniyor',
+  full?'Doğrulanmış 2027 bordro parametreleri':'Temkinli, orta ve yüksek 2027 senaryoları',
+  'Son güncelleme: <time datetime="'+meta.modifiedAt+'">'+formatSiteDateTr(meta.modifiedAt)+'</time>',
+  'Parametreler: <time datetime="'+DATA_2027.checkedAt+'">'+formatSiteDateTr(DATA_2027.checkedAt)+'</time>',
+  ...(full?[]:['%27,83','https://www.resmigazete.gov.tr/eskiler/2026/11/20261124-3.htm']),
+  ...ESTIMATE_PRESETS_2027.middle.brackets.map(v=>'value="'+v+'"'),
+  'value="'+ESTIMATE_PRESETS_2027.middle.minimum+'"',
+  'value="'+ESTIMATE_PRESETS_2027.middle.ceiling+'"',
+  full?'2027 standart bordro parametreleri doğrulandı':status.partial?'2027 parametreleri kısmen açıklandı':'Resmî 2027 parametreleri bekleniyor',
   'href="/hesaplama-metodolojisi/"',
   'href="/blog/2026-maas-vergi-dilimleri/"',
   'type="module" src="/assets/estimate-2027.js"',
@@ -96,7 +98,7 @@ for (const token of [
   'class="home-2027-estimate-cta"',
   '2027 ücret senaryolarını karşılaştır',
   'href="/2027-maas-hesaplama/">2027 brütten nete maaş hesaplama →</a>',
-  'Tahmin aracı resmî 2027 bordrosu değildir'
+  full?'Standart 4/a için doğrulanmış 2027 parametreleri.':'Tahmin aracı resmî 2027 bordrosu değildir'
 ]) {
   if (!home.includes(token)) throw new Error(`2026 ana sayfa 2027 yönlendirmesi eksik: ${token}`);
 }
@@ -129,9 +131,9 @@ if (html.includes('/assets/site-shell.css')) {
 console.log('2027 dedicated URL arama niyeti, çift yönlü hesaplama, SEO/GEO içeriği, SSS, sitewide iç link ve cannibalization guardrail ile doğrulandı.');
 
 assert.equal(DATA_2027.revaluation.valueBps, 2783);
-assert.deepEqual(ESTIMATE_PRESETS_2027.middle.brackets, [242877, 511320, 1917450, 6774990]);
-assert.equal(ESTIMATE_PRESETS_2027.middle.minimum, 42939);
-assert.equal(ESTIMATE_PRESETS_2027.middle.ceiling, 386451);
+assert.deepEqual(ESTIMATE_PRESETS_2027.middle.brackets,[242877,511320,1917450,6774990].map((v,i)=>(officialValue('gv_esik_'+(i+1))??v*100)/100));
+assert.equal(ESTIMATE_PRESETS_2027.middle.minimum,wage.status==='pending'?42939:wage.grossKurus/100);
+assert.equal(ESTIMATE_PRESETS_2027.middle.ceiling,(officialValue('sgk_tavan')??estimateSgkCeiling(ESTIMATE_PRESETS_2027.middle.minimum)*100)/100);
 assert.ok(DATA_2027.pending.every(p => p.status === 'pending' && p.value === null));
 for (const route of ['veriler', 'veriler/2027']) {
   const dataHtml = await readFile(join(dist, route, 'index.html'), 'utf8');
@@ -183,10 +185,10 @@ const format = n => (n/100).toLocaleString('tr-TR',{minimumFractionDigits:2,maxi
 for (const [index,gross] of [50000,60000,75000,100000,125000,150000].entries()) {
   const cells = [...januaryRows[index].matchAll(/<td>([^<]+)/g)].map(m=>m[1].trim());
   assert.ok(januaryRows[index].includes(format(gross*100)));
-  assert.deepEqual(cells,['cautious','middle','high'].map(name=>{const p=ESTIMATE_PRESETS_2027[name];return format(rowsFor(estimateParameters(p.minimum,p.ceiling,p.brackets),gross,'gross')[0].netKurus);}));
+  assert.deepEqual(cells,(full?['middle']:['cautious','middle','high']).map(name=>{const p=ESTIMATE_PRESETS_2027[name];return format(rowsFor(estimateParameters(p.minimum,p.ceiling,p.brackets),gross,'gross')[0].netKurus);}));
 }
-assert.ok(html.includes('Sütunlar asgari ücret ve vergi dilimi varsayımlarını gösterir; kişisel zam oranı değildir. Resmî 2027 parametreleri açıklandığında güncellenecektir.'));
-assert.ok(html.includes('<h1>2027 Brütten Nete Maaş Hesaplama ve Netten Brüte Tahmin</h1><p class="page-update-meta"'));
+assert.ok(html.includes(full?'Resmî 2027 parametreleriyle Ocak ayı hesabı; kişisel zam oranı değildir.':'Sütunlar asgari ücret ve vergi dilimi varsayımlarını gösterir; kişisel zam oranı değildir. Resmî 2027 parametreleri açıklandığında güncellenecektir.'));
+assert.ok(html.includes('<h1>'+h1+'</h1><p class="page-update-meta"'));
 const finalTitle=html.match(/<title>([^<]+)<\/title>/)[1];
 assert.ok(finalTitle.length<=65);
 assert.ok(html.match(/<meta name="description" content="([^"]+)"/)[1].length<=160);
@@ -201,21 +203,23 @@ assert.ok(!html.includes('class="estimate-warning"'));
 assert.equal((faqHtml.match(/<summary><h3>/g)||[]).length,10);
 for(const id of ['senaryolar','aylik-tablo','nasil-hesaplanir','sss']){assert.ok(html.includes('id="'+id+'"'));assert.ok(html.includes('href="#'+id+'"'));}
 assert.ok(html.indexOf('class="estimate-review-line"')>html.indexOf('id="estimate-error"'));
-assert.ok(html.indexOf('599 sıra numaralı VUK Genel Tebliği')>html.indexOf('Metodoloji ve kaynak tabanı'));
+if(!full)assert.ok(html.indexOf('599 sıra numaralı VUK Genel Tebliği')>html.indexOf('Metodoloji ve kaynak tabanı'));
+else assert.ok(html.includes('Doğrulanmış 2027 verileri ve istisna kuralları'));
 
-const {officialValue,minimumWageRecord2027}=await import('../src/data-2027.js');
+
 const {parameterTable,parameterCsv}=await import('./add-annual-data-hub.js');
 const {renderMinimumWagePage,OFFICIAL_2027_TITLE}=await import('./add-minimum-wage-calculator.js');
-const fixture=PARAMETERS_2027.map(p=>p.key==='asgari_ucret_brut'||p.key==='asgari_ucret_net'?{...p,status:'aciklandi',value:p.key==='asgari_ucret_brut'?3303000:2807550,effective_from:'2027-01-01',source_name:'Test fixture',source_url:'https://www.resmigazete.gov.tr/',source_date:'2026-11-25'}:p);
-assert.equal(parameterStatus2027().announced,0);
+const fixture=PARAMETERS_2027.map(p=>p.key==='asgari_ucret_brut'||p.key==='asgari_ucret_net'?{...p,status:'aciklandi',value:p.key==='asgari_ucret_brut'?3303000:2807550,effective_from:'2027-01-01',source_name:'Test fixture',source_url:'https://www.resmigazete.gov.tr/',source_date:'2026-11-25',last_checked:'2026-11-25'}:p.key==='yeniden_degerleme'?p:{...p,status:'bekleniyor',value:null});
+const pendingReview={...PAYROLL_RULE_REVIEW_2027,status:'bekleniyor'};
+assert.equal(status.announced,PARAMETERS_2027.filter(p=>p.key!=='yeniden_degerleme'&&p.status==='aciklandi').length);
 assert.equal(parameterStatus2027().total,16);
-assert.ok(parameterStatus2027().text.includes('(0/16 bordro parametresi açıklandı)'));
-assert.ok(annualHtml.includes('Resmî olarak açıklanan: 0/16 parametre'));
-assert.equal(parameterStatus2027(fixture).announced,2);
-assert.equal(parameterStatus2027(fixture).total,16);
-assert.ok(parameterStatus2027(fixture).text.includes('(2/16 bordro parametresi açıklandı)'));
-assert.ok(parameterStatus2027(fixture).text.includes('Asgari ücret resmî; vergi dilimleri tahmini; SGK tavanı tahmini'));
-const partialParameters=estimateParameters(middle.minimum,middle.ceiling,middle.brackets,fixture);
+assert.ok(status.text.includes('('+status.announced+'/'+status.total+' bordro parametresi açıklandı'));
+assert.ok(annualHtml.includes('Resmî olarak açıklanan: '+status.announced+'/'+status.total+' parametre'));
+assert.equal(parameterStatus2027(fixture,pendingReview).announced,2);
+assert.equal(parameterStatus2027(fixture,pendingReview).total,16);
+assert.ok(parameterStatus2027(fixture,pendingReview).text.includes('(2/16 bordro parametresi açıklandı)'));
+assert.ok(parameterStatus2027(fixture,pendingReview).text.includes('Asgari ücret resmî; vergi dilimleri tahmini; SGK tavanı tahmini'));
+const partialParameters=estimateParameters(middle.minimum,middle.ceiling,middle.brackets,fixture,pendingReview);
 assert.equal(partialParameters.minimumGrossKurus,3303000);
 assert.equal(partialParameters.referenceMinimumNetKurus,2807550);
 assert.equal(partialParameters.sgkCeilingKurus,Math.round(middle.ceiling*100));
