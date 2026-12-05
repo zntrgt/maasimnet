@@ -91,6 +91,8 @@ function applySingleFreshness(html,metadata){
   const scope=dateScope(metadata);
   // Remove legacy editorial date rows, not dates of laws, documents or validity periods.
   html=html
+    .replace(/<aside\b[^>]*(?:id="home-freshness"|class="[^"]*\bsite-freshness\b[^"]*")[^>]*>[\s\S]*?<\/aside>/gi,'')
+    .replace(/<aside\b[^>]*>\s*(?:<b\b[^>]*>Güncellik:<\/b>\s*)?İlk yayın \d{4}-\d{2}-\d{2} · Son güncelleme \d{4}-\d{2}-\d{2} · Son mevzuat kontrolü[^<]*<\/aside>/gi,'')
     .replace(/<div\b[^>]*>\s*<dt\b[^>]*>\s*(?:İlk yayın|Son güncelleme|Son mevzuat(?: \/ veri)? kontrolü|Kayıtlı içerik \/ veri kontrolü)\s*<\/dt>\s*<dd\b[^>]*>[\s\S]*?<\/dd>\s*<\/div>/gi,'')
     .replace(/<dt\b[^>]*>\s*(?:İlk yayın|Son güncelleme|Son mevzuat(?: \/ veri)? kontrolü)\s*<\/dt>\s*<dd\b[^>]*>[\s\S]*?<\/dd>/gi,'')
     .replace(/<p\b[^>]*>\s*(?:İlk yayın|Son güncelleme|Yayımlandı ve son (?:mevzuat|veri) kontrolü|Son içerik ve mevzuat kontrolü):?[^<]*(?:<time\b[^>]*>[^<]*<\/time>[^<]*)*<\/p>/gi,'')
