@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readPublishedPayrollAudit } from '../content/payroll-audit-report.js';
-import { TRANSPARENCY_ROUTES } from './apply-editorial-transparency.js';
+import { TRANSPARENCY_ROUTES, GENERAL_PAYROLL_SOURCES, exactSourceLinks } from './apply-editorial-transparency.js';
 import { EDITORIAL_AUTHORITY } from '../content/editorial-authority.js';
 import { SITE_METADATA, getPageMetadata } from '../content/site-metadata.js';
 import { indexableBlogPosts, blogOutputPath } from '../content/blog-manifest.js';
@@ -91,6 +91,23 @@ for(const route of TRANSPARENCY_ROUTES){
  const meta=getPageMetadata(route);
  for(const token of ['Hazırlayan',EDITORIAL_AUTHORITY.editorialTeam.name,'Dayanak','Kontrol','Yöntem','Kaynak belgeleri','href="/iletisim/"','href="/hesaplama-metodolojisi/"','href="/test-raporu/"',audit.passed+'/'+audit.total+' standart 2026 bordro sınır testi','Son kayıtlı başarılı test: <time datetime="'+audit.executedAt+'"','Bu araç resmî bordro veya vergi danışmanlığı yerine geçmez.'])if(!block.includes(token))failures.push(route+': A14 şeffaflık alanı eksik: '+token);
  if(/Ayrı kayıt bulunmuyor|yayımlanmamıştır|yayımlanmıyor|bağımsız teknik inceleme onayı değildir|tam değişiklik geçmişi yayımlanmıyor/i.test(block)) failures.push(route+': olumsuz eski metin kaldı');
+ // Prompt 7: test the final HTML, not only the source template.
+ if(/central-kurus-engine|Sayfaya özgü kaynaklar|Sayfadaki konuya özgü kaynak bağlantılarını inceleyebilirsin\./i.test(block)) failures.push(route+': eski kaynak veya motor kodu metni kaldı');
+ const basis=block.match(/<dt>Dayanak<\/dt><dd>([\s\S]*?)<\/dd>/)?.[1]||'';
+ const plainBasis=basis.replace(/<[^>]+>/g,'').trim();
+ if(!/tarafından yayımlanan .*belgeler/.test(plainBasis)||!/<a\b[^>]*href="/.test(basis)) failures.push(route+': Dayanak doğal, bağlantılı kaynak cümlesi olmalı');
+ const policyLinks=[...block.matchAll(/<a\b[^>]*href=["']\/kaynak-politikasi\/["'][^>]*>/gi)];
+ if(policyLinks.length!==1) failures.push(route+': kaynak politikası bağlantısı blokta tam bir kez bulunmalı');
+ const matches=exactSourceLinks(html.replace(block,''));
+ const expectedSources=matches.length?matches:GENERAL_PAYROLL_SOURCES;
+ const linksOf=value=>new Set([...value.matchAll(/<a\b[^>]*href=["']([^"']+)["']/gi)].map(m=>m[1].replace(/&amp;/g,'&')));
+ const blockLinks=linksOf(block),basisLinks=linksOf(basis);
+ for(const source of expectedSources)if(!blockLinks.has(source.url)) failures.push(route+': kaynak belge bağlantısı eksik: '+source.url);
+ if(!matches.length){
+   if(plainBasis!=='ÇSGB, GİB ve SGK tarafından yayımlanan 2026 bordro belgeleri (genel başvuru kaynakları).') failures.push(route+': genel kaynak dayanağı yanlış');
+   for(const source of GENERAL_PAYROLL_SOURCES)if(!basisLinks.has(source.url)) failures.push(route+': genel Dayanak bağlantısı eksik: '+source.url);
+ }
+
 }
 console.log('A14 şeffaflık kontrolü: '+TRANSPARENCY_ROUTES.length+' sayfa.');
 
