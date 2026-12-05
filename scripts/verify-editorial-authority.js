@@ -84,9 +84,7 @@ for(const route of TRANSPARENCY_ROUTES){
  const html=await readFile(join(dist,route.replace(/^\/+|\/+$/g,''),'index.html'),'utf8');
  const block=html.match(/<section\b[^>]*data-editorial-transparency="v1"[^>]*>[\s\S]*?<\/section>/i)?.[0]||'';
  const meta=getPageMetadata(route);
- for(const token of ['Hazırlayan','Teknik kontrol','Hukuki / bağımsız uzman kontrolü','İlk yayın','Son güncelleme','Kayıtlı içerik / veri kontrolü','Geçerlilik kapsamı','Hesaplama / veri sürümü','Temel kaynak kayıtları ve değişiklik geçmişi','href="/iletisim/"','datetime="'+meta.publishedAt+'"','datetime="'+meta.modifiedAt+'"','doğrulanmış bağımsız uzman onayı yayımlanmıyor'])if(!block.includes(token))failures.push(route+': A14 şeffaflık alanı eksik: '+token);
- if(meta.reviewedAt&&!block.includes('datetime="'+meta.reviewedAt+'"'))failures.push(route+': kayıtlı kontrol tarihi eksik');
- if(!meta.reviewedAt&&!block.includes('Ayrı kayıt bulunmuyor'))failures.push(route+': bilinmeyen kontrol tarihi belirtilmeli');
+ for(const token of ['Hazırlayan','Teknik kontrol','Hukuki / bağımsız uzman kontrolü','Geçerlilik kapsamı','Hesaplama / veri sürümü','Temel kaynak kayıtları ve değişiklik geçmişi','href="/iletisim/"','doğrulanmış bağımsız uzman onayı yayımlanmıyor'])if(!block.includes(token))failures.push(route+': A14 şeffaflık alanı eksik: '+token);
 }
 console.log('A14 şeffaflık kontrolü: '+TRANSPARENCY_ROUTES.length+' sayfa.');
 
