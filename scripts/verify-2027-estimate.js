@@ -1,4 +1,4 @@
-import { officialPayrollValidation2027 } from '../src/data-2027.js';
+import { officialPayrollValidation2027, OFFICIAL_PAYROLL_2027 } from '../src/data-2027.js';
 import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -105,7 +105,8 @@ if (home.includes('brütten nete veya netten brüte tahmin yap')) {
   throw new Error('Ana sayfa 2027 exact-query açıklamasını sahiplenmemeli; dedicated URL yalnız linkle desteklenmeli.');
 }
 const footer = home.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/i)?.[1] || '';
-if (!/href="\/2027-maas-hesaplama\/"[^>]*>2027 Maaş Tahmini<\/a>/.test(footer)) {
+const expectedYearLabel=OFFICIAL_PAYROLL_2027?'2027 Maaş Hesaplama':'2027 Maaş Tahmini';
+if (!new RegExp('href="/2027-maas-hesaplama/"[^>]*>'+expectedYearLabel+'</a>').test(footer)) {
   throw new Error('Sitewide footer 2027 tahmin aracına açıklayıcı iç link vermiyor.');
 }
 
