@@ -97,12 +97,6 @@ function page({ path, title, description, eyebrow, body, type }) {
     <h1>${esc(title)}</h1>
     <p class="authority-lead">${esc(description)}</p>
     ${body}
-    <aside class="freshness" aria-label="Güncellik bilgisi">
-      <strong>Güncellik</strong>
-      <span>İlk yayın: <time datetime="${metadata.publishedAt}">${formatSiteDateTr(metadata.publishedAt)}</time></span>
-      <span>Son güncelleme: <time datetime="${metadata.modifiedAt}">${formatSiteDateTr(metadata.modifiedAt)}</time></span>
-      <span>Politika ve yöntem değişiklikleri yalnız anlamlı içerik güncellemesinde tarih yeniler.</span>
-    </aside>
     <dl class="authority-meta">
       <div><dt>Yayınlayan</dt><dd>Maaşım.net</dd></div>
       <div><dt>Editoryal ekip</dt><dd>Maaşım.net Editoryal Ekibi</dd></div>
