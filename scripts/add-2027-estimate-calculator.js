@@ -99,25 +99,33 @@ let html = `<!doctype html>
 <aside class="estimate-final-warning"><h2>Son uyarı: Sonuçlar resmî değildir</h2><p>Bu sayfa yalnızca erken dönem senaryo planlaması içindir. 2027 bordrosu, iş sözleşmesi, ücret teklifi, vergi beyanı veya işveren bütçesi hazırlanırken resmî mevzuat ve uzman görüşü esas alınmalıdır.</p></aside>
 </main><script type="module" src="/assets/estimate-2027.js"></script></body></html>`;
 
+function mustReplace(html, old, replacement, all=false) {
+  const found=typeof old==='string'?html.includes(old):new RegExp(old.source,old.flags).test(html);
+  if(!found) throw new Error('2027 HTML dönüşümünde zorunlu eşleşme bulunamadı: '+String(old));
+  return all?html.replaceAll(old,replacement):html.replace(old,replacement);
+}
+function checked(value){
+  return {value,replace:(old,next)=>checked(mustReplace(value,old,next)),replaceAll:(old,next)=>checked(mustReplace(value,old,next,true))};
+}
 // Keep the pending-state content unchanged. In the published states, label fixed inputs
 // and remove the obsolete assumptions rather than claiming different scenarios use different wages.
 if(wageKnown){
-  html=html.replace('Varsayılan: asgari ücret %30, vergi eşikleri %27,83 artış;', 'Asgari ücret yayımlanan kayıttan alınır; vergi eşikleri açıklanmadıysa orta senaryoda YDO kullanılır;')
+  html=checked(html).replace('Varsayılan: asgari ücret %30, vergi eşikleri %27,83 artış;', 'Asgari ücret yayımlanan kayıttan alınır; vergi eşikleri açıklanmadıysa orta senaryoda YDO kullanılır;')
     .replace('Asgari ücret artışları bağımsız varsayımlardır.', 'Asgari ücret tüm senaryolarda aynı yayımlanan kayıttan alınır.')
     .replace('Asgari ücret / vergi dilimi artışı','Asgari ücret / vergi dilimi durumu')
     .replace('%20 / %20', 'Yayımlanan / '+(taxKnown?'resmî':'%20 tahmini'))
     .replace('%30 / %27,83', 'Yayımlanan / '+(taxKnown?'resmî':'%27,83 tahmini'))
     .replace('%40 / %40', 'Yayımlanan / '+(taxKnown?'resmî':'%40 tahmini'))
     .replace('2027 asgari ücreti, SGK tavanı ve gelir vergisi dilimleri henüz açıklanmadı.',parameterStatus2027().text)
-    .replace('<li>2027 brüt ve net asgari ücret</li>','');
+    .replace('<li>2027 brüt ve net asgari ücret</li>','').value;
 }
 for(let i=0;i<4;i++){
   const old=([15,20,27,35][i]);
-  html=html.replace('%'+old+' dilim üst sınırı <small>Tahmin</small>','%'+ratePpm[i]/10000+' dilim üst sınırı <small>'+(officialValue('gv_esik_'+(i+1))!==null?'Resmî':'Tahmin')+'</small>');
+  html=checked(html).replace('%'+old+' dilim üst sınırı <small>Tahmin</small>','%'+ratePpm[i]/10000+' dilim üst sınırı <small>'+(officialValue('gv_esik_'+(i+1))!==null?'Resmî':'Tahmin')+'</small>').value;
 }
-if(officialValue('sgk_tavan')!==null)html=html.replace('Tahmini aylık SGK tavanı <small>Resmî değil</small>','Aylık SGK tavanı <small>Resmî</small>');
+if(officialValue('sgk_tavan')!==null)html=checked(html).replace('Tahmini aylık SGK tavanı <small>Resmî değil</small>','Aylık SGK tavanı <small>Resmî</small>').value;
 if(full){
-  html=html.replace(/<div class="estimate-presets" aria-label="Hazır bordro parametresi senaryoları">[\s\S]*?<\/div>/,'')
+  html=checked(html).replace(/<div class="estimate-presets" aria-label="Hazır bordro parametresi senaryoları">[\s\S]*?<\/div>/,'')
     .replace(/<section class="estimate-section-card" id="senaryolar">[\s\S]*?<\/section>/,'<section class="estimate-section-card" id="senaryolar"><h2>Doğrulanmış 2027 bordro parametreleri</h2><p>Standart tam ay 4/a çalışan için resmî parametreler sabittir. <a href="/veriler/2027/">Kaynaklar ve geçerlilik tarihleri</a>.</p></section>')
     .replace('2027 maaşını tahmin et','2027 maaşını hesapla')
     .replace('2027 tahmin hesaplayıcı','2027 maaş hesaplayıcı')
@@ -137,7 +145,7 @@ if(full){
     .replace(/<div class="estimate-inline-warning">Bu bir tahmin aracıdır;[\s\S]*?<\/div>/,'<div class="estimate-inline-warning">Resmî parametrelerle standart bordro hesaplanır; gerçek bordro işverene ve kişisel koşullara göre değişebilir.</div>')
     .replace(/<aside class="estimate-final-warning">[\s\S]*?<\/aside>/,'<aside class="estimate-final-warning"><h2>Hesaplama kapsamı</h2><p>Standart tam ay 4/a hesabıdır; işveren bordrosu veya hukuki belge yerine geçmez. Kaynakları ve geçerlilik tarihlerini kontrol edin.</p></aside>')
     .replace(/<article class="estimate-info-card"><h2>Henüz bilinmeyen değişkenler<\/h2>[\s\S]*?<\/article>/,'')
-    .replace(/<article class="estimate-info-card"><h2>Metodoloji ve kaynak tabanı<\/h2>[\s\S]*?<div class="estimate-freshness">/,'<article class="estimate-info-card"><h2>Metodoloji ve kaynak tabanı</h2><p>Doğrulanmış 2027 verileri ve istisna kuralları merkezi kuruş bazlı motorda uygulanır. <a href="/veriler/2027/">Resmî kaynaklar</a>.</p><div class="estimate-freshness">');
+    .replace(/<article class="estimate-info-card"><h2>Metodoloji ve kaynak tabanı<\/h2>[\s\S]*?<div class="estimate-freshness">/,'<article class="estimate-info-card"><h2>Metodoloji ve kaynak tabanı</h2><p>Doğrulanmış 2027 verileri ve istisna kuralları merkezi kuruş bazlı motorda uygulanır. <a href="/veriler/2027/">Resmî kaynaklar</a>.</p><div class="estimate-freshness">').value;
 }
 
 export async function add2027EstimateCalculator(distDir) {
