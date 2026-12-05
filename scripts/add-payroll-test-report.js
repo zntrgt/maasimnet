@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { getPageMetadata, SITE_METADATA } from '../content/site-metadata.js';
+import { getPageMetadata, SITE_METADATA, formatSiteDateTr } from '../content/site-metadata.js';
 import { DATA_2026 } from '../src/data-2026.js';
 import { runPayrollAudit } from '../src/payroll-audit.js';
 
@@ -95,7 +95,7 @@ function renderReport(audit) {
 
     <section class="summary" aria-label="Test özeti">
       <div class="passed"><span>Durum</span><strong>${audit.status === 'passed' ? 'Tümü geçti' : 'Başarısız'}</strong></div>
-      <div><span>Geçen test</span><strong>${audit.passed}/${audit.total}</strong></div>
+      <div><span>Geçen test</span><strong>${audit.passed}/${audit.total}</strong><p>Test çalıştırma: <time data-payroll-audit-run datetime="${audit.executedAt}">${formatSiteDateTr(audit.executedAt)}</time></p></div>
       <div><span>Hesaplama yılı</span><strong>${audit.calculationYear}</strong></div>
       <div><span>Hesaplama hassasiyeti</span><strong>Kuruş düzeyi</strong></div>
     </section>
@@ -147,7 +147,9 @@ async function addMethodologyLink(distDir, audit) {
 }
 
 export async function addPayrollTestReport(distDir) {
-  const audit = runPayrollAudit();
+  const results = runPayrollAudit();
+  const executedAt = new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Europe/Istanbul'}).format(new Date());
+  const audit = Object.freeze({...results, executedAt});
   if (audit.failed > 0) {
     const failures = audit.cases.filter((item) => item.status === 'failed').map((item) => `${item.id}: ${item.details.join(' ')}`);
     throw new Error(`Bordro test raporu başarısız:\n${failures.join('\n')}`);
