@@ -4,7 +4,7 @@ import { indexableBlogPosts,blogRoute } from '../content/blog-manifest.js';
 import { GEO_CONTENT_ROUTES,getPageMetadata,formatSiteDateTr } from '../content/site-metadata.js';
 import { EDITORIAL_AUTHORITY } from '../content/editorial-authority.js';
 import { DATA_2026 } from '../src/data-2026.js';
-import { runPayrollAudit } from '../src/payroll-audit.js';
+import { readPublishedPayrollAudit } from '../content/payroll-audit-report.js';
 import { DATA_2027, OFFICIAL_PAYROLL_2027 } from '../src/data-2027.js';
 
 export const TRANSPARENCY_ROUTES=Object.freeze([...new Set([
@@ -44,12 +44,12 @@ function scope(path){
  return 'İçerikte belirtilen dönem, konu ve örnek koşulları.';
 }
 const css='<style data-editorial-transparency-style="v1">.editorial-transparency{margin:28px 0;color:inherit;border:1px solid #cbd5e1;border-radius:12px;padding:16px}.editorial-transparency h2{font-size:18px;margin:0 0 12px}.editorial-transparency p,.editorial-transparency li,.editorial-transparency dd,.editorial-transparency dt{font-size:14px;line-height:1.6;overflow-wrap:anywhere}.editorial-transparency dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.editorial-transparency dt{font-weight:700}.editorial-transparency dd{margin:0}.editorial-transparency summary{cursor:pointer;font-weight:600}.editorial-transparency a{text-decoration:underline;text-underline-offset:2px}@media(max-width:640px){.editorial-transparency dl{grid-template-columns:1fr}}</style>';
-export function addTransparencyBlock(html,path,audit=runPayrollAudit()){
+export function addTransparencyBlock(html,path,audit=readPublishedPayrollAudit()){
  if(html.includes('data-editorial-transparency="v1"'))return html;
  const matches=exactSourceLinks(html);
  const institutions=[...new Set(matches.map(s=>s.institution))];
  const basis=institutions.length?esc(institutions.join(' · '))+' belgeleri; '+esc(scope(path)):'Sayfaya özgü kaynaklar; '+esc(scope(path));
- const control=link('/test-raporu/',audit.passed+'/'+audit.total+' standart 2026 bordro sınır testi')+(audit.executedAt?' · Test çalıştırma: '+time(audit.executedAt):'');
+ const control=link('/test-raporu/',audit.passed+'/'+audit.total+' standart 2026 bordro sınır testi')+(audit.executedAt?' · Son kayıtlı başarılı test: '+time(audit.executedAt):'');
  const fields=[
  ['Hazırlayan',link('/editoryal-politika/',EDITORIAL_AUTHORITY.editorialTeam.name)],
  ['Dayanak',basis],
