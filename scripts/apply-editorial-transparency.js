@@ -5,7 +5,7 @@ import { GEO_CONTENT_ROUTES,getPageMetadata,formatSiteDateTr } from '../content/
 import { EDITORIAL_AUTHORITY } from '../content/editorial-authority.js';
 import { DATA_2026 } from '../src/data-2026.js';
 import { readPublishedPayrollAudit } from '../content/payroll-audit-report.js';
-import { DATA_2027, OFFICIAL_PAYROLL_2027 } from '../src/data-2027.js';
+import { DATA_2027 } from '../src/data-2027.js';
 
 export const TRANSPARENCY_ROUTES=Object.freeze([...new Set([
  ...indexableBlogPosts.map(blogRoute),...GEO_CONTENT_ROUTES,
@@ -21,7 +21,16 @@ const records=[
  ...Object.values(DATA_2026.sources),
  {institution:'Hazine ve Maliye Bakanlığı / Gelir İdaresi Başkanlığı',documentTitle:DATA_2027.revaluation.sourceTitle||'2026 yeniden değerleme oranı',legalBasis:'Vergi Usul Kanunu Genel Tebliği',url:DATA_2027.revaluation.sourceUrl,publishedAt:DATA_2027.revaluation.publishedAt}
 ];
-function exactSourceLinks(html){
+// General payroll references are clearly distinguished from a page's matched sources.
+export const GENERAL_PAYROLL_SOURCES=Object.freeze([DATA_2026.sources.minimumWage,DATA_2026.sources.incomeTax,DATA_2026.sources.sgk]);
+const institutionNames=new Map([
+ ['Çalışma ve Sosyal Güvenlik Bakanlığı','ÇSGB'],
+ ['Gelir İdaresi Başkanlığı','GİB'],
+ ['Sosyal Güvenlik Kurumu','SGK'],
+ ['Türkiye İş Kurumu (İŞKUR)','İŞKUR'],
+ ['Hazine ve Maliye Bakanlığı / Gelir İdaresi Başkanlığı','Hazine ve Maliye Bakanlığı / GİB']
+]);
+export function exactSourceLinks(html){
  const urls=new Set([...html.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["']/gi)].map(m=>m[1].replace(/&amp;/g,'&')));
  return records.filter(s=>urls.has(s.url));
 }
@@ -32,29 +41,35 @@ function sourceRecords(matches){
  const details=[s.legalBasis?esc(s.legalBasis):'',s.publishedAt?'Yayın: '+time(s.publishedAt):'',s.reviewedAt?'Kaynağa özel kontrol: '+time(s.reviewedAt):''].filter(Boolean);
  return '<li><strong>'+esc(s.institution)+'</strong> — '+link(s.url,s.documentTitle)+(primary?'':' (belgenin üçüncü taraf kopyası)')+(details.length?'<br><small>'+details.join(' · ')+'</small>':'')+'</li>';
  });
- return '<p>Sayfanın dayandığı belgeler ve kaynak bağlantıları:</p>'+(items.length?'<ul>'+items.join('')+'</ul>':'<p>Sayfadaki konuya özgü kaynak bağlantılarını inceleyebilirsin. '+link('/kaynak-politikasi/','Kaynak politikası')+'</p>');
+ return '<ul>'+items.join('')+'</ul>';
 }
 const monthly2026=new Set(['/','/senaryolar/','/temmuz-zam-senaryosu/','/100000-brut-maas-hesaplama/','/isveren-maliyeti-hesaplama/','/vergi-dilimi-hesaplama/','/asgari-ucret-hesaplama/','/asgari-ucret-isveren-maliyeti/','/emekli-calisan-maas-hesaplama/','/net-maastan-kidem-tazminati-hesaplama/','/prim-ikramiye-maas-hesaplama/','/sgk-prim-hesaplama/','/veriler/2026/']);
 const year2026=new Set([...monthly2026,'/tazminat-hesaplama/','/kidem-tazminati-hesaplama/','/ihbar-tazminati-hesaplama/','/issizlik-maasi-hesaplama/','/fazla-mesai-hesaplama/','/yillik-izin-ucreti-hesaplama/','/resmi-tatil-mesai-ucreti-hesaplama/','/hafta-tatili-ucreti-hesaplama/','/part-time-maas-hesaplama/','/eksik-gun-maas-hesaplama/','/gunluk-ucret-hesaplama/','/is-goremezlik-odenegi-hesaplama/']);
-function scope(path){
- if(path==='/2027-maas-hesaplama/'||path==='/veriler/2027/')return OFFICIAL_PAYROLL_2027?'2027 doğrulanmış bordro parametreleri':'2027 senaryosu / açıklanma durumu';
- if(year2026.has(path))return '2026; ilgili mevzuat, bordro veya fesih dönemi sayfada açıklanır.';
- const historical=path.match(/^\/(202[0-5])-maas-hesaplama\/$/);
- if(historical)return historical[1]+' yılı; dönemsel kurallar kullanılır.';
- return 'İçerikte belirtilen dönem, konu ve örnek koşulları.';
+function basisText(matches,path){
+ const isGeneral=matches.length===0;
+ const sources=isGeneral?GENERAL_PAYROLL_SOURCES:matches;
+ const groups=new Map();
+ for(const source of sources){
+   const name=institutionNames.get(source.institution)||source.institution;
+   if(!groups.has(name))groups.set(name,link(source.url,name));
+ }
+ const institutions=[...groups.values()];
+ const names=institutions.length>1?institutions.slice(0,-1).join(', ')+' ve '+institutions.at(-1):institutions[0];
+ if(isGeneral)return names+' tarafından yayımlanan 2026 bordro belgeleri (genel başvuru kaynakları).';
+ const period=year2026.has(path)&&path!=='/asgari-ucret-hesaplama/'?'2026 bordro dönemine ilişkin ':'';
+ return names+' tarafından yayımlanan '+period+'belgeler.';
 }
 const css='<style data-editorial-transparency-style="v1">.editorial-transparency{margin:28px 0;color:inherit;border:1px solid #cbd5e1;border-radius:12px;padding:16px}.editorial-transparency h2{font-size:18px;margin:0 0 12px}.editorial-transparency p,.editorial-transparency li,.editorial-transparency dd,.editorial-transparency dt{font-size:14px;line-height:1.6;overflow-wrap:anywhere}.editorial-transparency dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.editorial-transparency dt{font-weight:700}.editorial-transparency dd{margin:0}.editorial-transparency summary{cursor:pointer;font-weight:600}.editorial-transparency a{text-decoration:underline;text-underline-offset:2px}@media(max-width:640px){.editorial-transparency dl{grid-template-columns:1fr}}</style>';
 export function addTransparencyBlock(html,path,audit=readPublishedPayrollAudit()){
  if(html.includes('data-editorial-transparency="v1"'))return html;
  const matches=exactSourceLinks(html);
- const institutions=[...new Set(matches.map(s=>s.institution))];
- const basis=institutions.length?esc(institutions.join(' · '))+' belgeleri; '+esc(scope(path)):'Sayfaya özgü kaynaklar; '+esc(scope(path));
+ const basis=basisText(matches,path);
  const control=link('/test-raporu/',audit.passed+'/'+audit.total+' standart 2026 bordro sınır testi')+(audit.executedAt?' · Son kayıtlı başarılı test: '+time(audit.executedAt):'');
  const fields=[
  ['Hazırlayan',link('/editoryal-politika/',EDITORIAL_AUTHORITY.editorialTeam.name)],
  ['Dayanak',basis],
  ['Kontrol',control],
- ['Yöntem',link('/hesaplama-metodolojisi/','Hesaplama metodolojisi')+(monthly2026.has(path)?' · '+esc(DATA_2026.engineVersion):'')]
+ ['Yöntem',link('/hesaplama-metodolojisi/','Hesaplama metodolojisi')]
  ];
  const block='<section class="editorial-transparency" id="sayfa-kaynaklari" data-editorial-transparency="v1" aria-label="Yayın ve kaynak şeffaflığı"><h2>Yayın, kaynak ve kontrol bilgileri</h2><dl>'+fields.map(([l,v])=>row(l,v)).join('')+'</dl><details><summary>Kaynak belgeleri</summary>'+sourceRecords(matches)+'</details><p>Bu araç resmî bordro veya vergi danışmanlığı yerine geçmez.</p><p>'+link('/kaynak-politikasi/','Kaynak politikası')+' · '+link('/iletisim/','Hata veya kaynak düzeltmesi bildir')+'</p></section>';
  const at=html.lastIndexOf('</main>');
