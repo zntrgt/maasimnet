@@ -30,17 +30,54 @@ const core=slug=>{const p=coreSourcePosts.find(x=>x.slug===slug);assert.ok(p,slu
 const benefit=slug=>{const p=benefitSourcePosts.find(x=>x.slug===slug);assert.ok(p,slug+' source');return p;};
 const money=k=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}).format(k/100)+' TL';
 
+// All legal rates and the minimum wage come from the 2026 source records.
+const pct=ppm=>'%'+new Intl.NumberFormat('tr-TR').format(ppm/10000);
+const rateAmount=(kurus,ppm)=>Math.round(kurus*ppm/1000000);
+export function besLimits2026(data=DATA_2026){
+  const b=data.publishedData.bes;
+  const monthlyMinimumKurus=data.payroll.minimumGrossKurus;
+  const annualMinimumKurus=monthlyMinimumKurus*12;
+  return {monthlyMinimumKurus,annualMinimumKurus,
+    monthlySgkLimitKurus:rateAmount(monthlyMinimumKurus,b.sgkCombinedMonthlyRatePpm),
+    maxStateContributionKurus:rateAmount(annualMinimumKurus,b.stateContributionRatePpm),
+    incomeTaxMonthlyRatePpm:b.incomeTaxMonthlyRatePpm,
+    sgkCombinedMonthlyRatePpm:b.sgkCombinedMonthlyRatePpm,
+    stateContributionRatePpm:b.stateContributionRatePpm};
+}
+export function besPayrollSection(data=DATA_2026){
+  const b=data.publishedData.bes, limits=besLimits2026(data), sources=data.sources;
+  const gross=10000000, contribution=500000;
+  const monthlyTaxLimit=rateAmount(gross,limits.incomeTaxMonthlyRatePpm);
+  const annualContribution=contribution*12;
+  const taxLink=link(sources[b.incomeTaxSourceKey].url,'Gelir Vergisi Kanunu, madde 40/9');
+  const sgkLink=link(sources[b.sgkSourceKey].url,'SGK prime esas kazanç miktarları');
+  const egmLink=link(sources[b.stateContributionSourceKey].url,'EGM devlet katkısı bilgileri');
+  return '<p>İşveren katkısı sabit, maaşa bağlı veya çalışan katkısıyla eşleşen bir modelde olabilir. Hak ediş, fon giderleri ve ayrılma şartları gerçek paket değerini etkiler.</p>'+
+    '<h3>Gelir vergisi yönünden sınır</h3><p>GVK 40/9 kapsamında işverenin çalışan adına ödediği BES katkıları, ücretle ilişkilendirilmeksizin ticari kazancın tespitinde gider olarak dikkate alınabilir. Bu katkılar ile GVK 63/1-3 kapsamındaki indirilebilir şahıs sigortası primleri birlikte, ödemenin yapıldığı ayda elde edilen ücretin '+pct(limits.incomeTaxMonthlyRatePpm)+'’ini ve yıllık brüt asgari ücret toplamını ('+money(limits.annualMinimumKurus)+') aşamaz. '+taxLink+'.</p>'+
+    '<h3>SGK yönünden sınır</h3><p>İşverenin çalışan adına ödediği BES katkısı ve özel sağlık sigortası primlerinin aylık toplamında, brüt asgari ücretin '+pct(limits.sgkCombinedMonthlyRatePpm)+'’una kadar olan bölüm prime esas kazanca dahil edilmez. 2026 aylık brüt asgari ücret '+money(limits.monthlyMinimumKurus)+' olduğundan ortak sınır '+money(limits.monthlySgkLimitKurus)+'’dir; aşan bölüm prime esas kazanca eklenir. '+sgkLink+'.</p>'+
+    '<h3>İşveren katkısına devlet katkısı gelir mi?</h3><p>Hayır. İşveren tarafından çalışan adına ödenen BES katkılarına devlet katkısı verilmez. Katılımcının kendi uygun ödemeleri için 2026 devlet katkısı '+pct(limits.stateContributionRatePpm)+'; yıllık katkı üst sınırına esas tutar '+money(limits.annualMinimumKurus)+' ve azami devlet katkısı '+money(limits.maxStateContributionKurus)+'’dir. Çalışanın kendi BES katkı payı ücret matrahından indirilemez. '+egmLink+' · '+link(sources.incomeTax.url,'GİB ücret geliri rehberi')+'.</p>'+
+    '<h3 id="bes-ornek">Örnek senaryo: Aylık '+money(contribution)+' işveren BES katkısı</h3><p>Aylık brüt ücret '+money(gross)+', işveren BES katkısı '+money(contribution)+'; aynı ayda başka işveren özel sağlık primi ve GVK 63/1-3 kapsamında indirilebilir başka şahıs sigortası primi bulunmadığı varsayılır.</p>'+
+    '<div class="table-scroll" tabindex="0" role="region" aria-label="BES örnek hesabı"><table class="table" data-bes-example="v1"><thead><tr><th scope="col">Kontrol</th><th scope="col">Hesap</th><th scope="col">Sonuç</th><th scope="col">Kaynak</th></tr></thead><tbody>'+
+    '<tr><th scope="row">Gelir vergisi aylık sınırı</th><td>'+money(gross)+' × '+pct(limits.incomeTaxMonthlyRatePpm)+'</td><td>'+money(monthlyTaxLimit)+'</td><td>'+taxLink+'</td></tr>'+
+    '<tr><th scope="row">Yıllık BES katkısı</th><td>'+money(contribution)+' × 12</td><td>'+money(annualContribution)+'</td><td>Örnek varsayımı</td></tr>'+
+    '<tr><th scope="row">GVK yıllık üst sınırı</th><td>'+money(limits.monthlyMinimumKurus)+' × 12</td><td>'+money(limits.annualMinimumKurus)+'</td><td>'+taxLink+'</td></tr>'+
+    '<tr><th scope="row">SGK aylık sınırı</th><td>'+money(limits.monthlyMinimumKurus)+' × '+pct(limits.sgkCombinedMonthlyRatePpm)+'</td><td>'+money(limits.monthlySgkLimitKurus)+'</td><td>'+sgkLink+'</td></tr></tbody></table></div>'+
+    '<p>'+money(contribution)+' katkı bu örnekte aylık '+money(monthlyTaxLimit)+' gelir vergisi sınırının ve '+money(limits.monthlySgkLimitKurus)+' SGK sınırının altındadır; yıllık '+money(annualContribution)+' katkı da '+money(limits.annualMinimumKurus)+' yıllık sınırın altındadır. Ancak çalışan işveren katkısı üzerinden devlet katkısı alamaz. Diğer sigorta ödemeleri ve yıl içindeki toplam katkılar sonucu değiştirebilir. BES likit maaşın yerine geçmez.</p>';
+}
+
 export function benefitSummaryTable(){
-  const m=DATA_2026.publishedData.mealAllowance, s=DATA_2026.sources;
+  const m=DATA_2026.publishedData.mealAllowance, b=DATA_2026.publishedData.bes, s=DATA_2026.sources, limits=besLimits2026();
   const rows=[
     ['Yemek bedeli – gelir vergisi',m.incomeTaxDailyKurus,'Fiilî çalışma günü; işyerinde yemek verilmemesi',s[m.incomeTaxSourceKey]],
     ['Yemek bedeli – SGK (güncel)',m.sgkDailyKurus,'Günlük, '+m.sgkChangedAt+' tarihinden itibaren',s[m.sgkSourceKey]],
-    ['Yemek bedeli – SGK (önceki dönem)',m.sgkPreviousDailyKurus,'Günlük, 1 Ocak–16 Nisan 2026',s[m.sgkSourceKey]]
+    ['Yemek bedeli – SGK (önceki dönem)',m.sgkPreviousDailyKurus,'Günlük, 1 Ocak–16 Nisan 2026',s[m.sgkSourceKey]],
+    ['İşveren BES – GVK 40/9 yıllık gider üst sınırı',limits.annualMinimumKurus,'Aylık ücretin '+pct(limits.incomeTaxMonthlyRatePpm)+'’i ve yıllık brüt asgari ücret toplamı; GVK 63/1-3 primleriyle birlikte',s[b.incomeTaxSourceKey],s.minimumWage],
+    ['İşveren BES + özel sağlık – SGK aylık istisnası',limits.monthlySgkLimitKurus,'Aylık brüt asgari ücretin '+pct(limits.sgkCombinedMonthlyRatePpm)+'’u; iki ödeme birlikte',s[b.sgkSourceKey],s.minimumWage]
   ];
-  return '<div class="table-scroll" tabindex="0" role="region" aria-label="Kaynaklı istisna tutarları"><table class="table" data-benefit-parameter-table="v1"><caption>2026: merkezi veri setinde tutarı ve kaynağı bulunan istisnalar</caption><thead><tr><th scope="col">Yan hak ve kesinti</th><th scope="col">İstisna</th><th scope="col">Koşul / dönem</th><th scope="col">Kaynak</th></tr></thead><tbody>'+rows.map(([name,value,condition,source])=>{
+  return '<div class="table-scroll" tabindex="0" role="region" aria-label="Kaynaklı istisna ve gider sınırları"><table class="table" data-benefit-parameter-table="v1"><caption>2026: merkezi veri setinden hesaplanan istisnalar ve gider sınırları</caption><thead><tr><th scope="col">Yan hak ve kesinti</th><th scope="col">İstisna / sınır</th><th scope="col">Koşul / dönem</th><th scope="col">Kaynak</th></tr></thead><tbody>'+rows.map(([name,value,condition,source,minimumSource])=>{
     assert.ok(Number.isFinite(value)&&source?.url,name+' doğrulanmış parametre ve kaynak gerekli');
-    return '<tr><th scope="row">'+esc(name)+'</th><td>'+esc(money(value))+'</td><td>'+esc(condition)+'</td><td>'+link(source.url,source.documentTitle)+'</td></tr>';
-  }).join('')+'</tbody></table></div><p>BES, ev ofis, esnek bütçe ve diğer haklar için merkezi veri setinde ayrı doğrulanmış bir tutar/oran bulunmadığından tabloya rakam eklenmemiştir. Ödeme biçimine ve geçerli mevzuata göre değerlendirilir.</p>';
+    return '<tr><th scope="row">'+esc(name)+'</th><td>'+esc(money(value))+'</td><td>'+esc(condition)+'</td><td>'+link(source.url,source.documentTitle)+(minimumSource?' · '+link(minimumSource.url,'2026 brüt asgari ücret'):'')+'</td></tr>';
+  }).join('')+'</tbody></table></div><p>Ev ofis, esnek bütçe ve diğer haklar için merkezi veri setinde ayrı doğrulanmış bir tutar/oran bulunmadığından tabloya rakam eklenmemiştir. BES gider indirimi ile SGK istisnası birbirinden farklı kurallardır. Ödeme biçimine ve geçerli mevzuata göre değerlendirilir.</p>';
 }
 
 function sourceLinks(htmls,posts=[]){
@@ -101,9 +138,9 @@ async function buildBenefitsHub(dist,sourceHtml){
  const sport=benefit('sirket-destekli-spor-wellness'), mental=benefit('mental-saglik-yan-haklari-burnout'), life=benefit('yasam-evresine-gore-yan-haklar');
  const all=[meal,bes,home,flex,sport,mental,life];
  const hubSources=[...sourceHtml].filter(([slug])=>!['is-degisikliginde-vergi-matrahi','100000-tl-brut-maas-neti-2026','prim-ikramiye-net-maasi-neden-dusurur'].includes(slug)).map(([,html])=>html);
- const article='<article><header><span class="tag">Yan haklar · 2026</span><h1>'+esc(hubTitle)+'</h1><p class="lead">'+esc(hubDescription)+'</p></header><section class="answer"><h2>Kısa cevap</h2><p>2026 yılında yan hakların gelir vergisi ve SGK etkisi, hakkın niteliği ve ödeme biçimine göre değişir. Yemek yardımı için günlük istisnalar merkezi bordro verilerinden hesaplanır; diğer hakların vergi durumu ayrı değerlendirilir.</p></section><section class="ai-quick-facts"><h2>2026 yan haklar ve vergi karşılaştırması</h2>'+benefitSummaryTable()+'</section><div class="body">'+hero+
+ const article='<article><header><span class="tag">Yan haklar · 2026</span><h1>'+esc(hubTitle)+'</h1><p class="lead">'+esc(hubDescription)+'</p></header><section class="answer"><h2>Kısa cevap</h2><p>2026 yılında yan hakların gelir vergisi ve SGK etkisi, hakkın niteliği ve ödeme biçimine göre değişir. Yemek yardımı günlük istisnaları ile işveren BES katkısının gelir vergisi ve SGK sınırları merkezi bordro verilerinden hesaplanır; diğer hakların vergi durumu ayrı değerlendirilir.</p></section><section class="ai-quick-facts"><h2>2026 yan haklar ve vergi karşılaştırması</h2>'+benefitSummaryTable()+'</section><div class="body">'+hero+
  bodyHeading('yemek-karti','Yemek kartı ve vergi istisnaları',lowerHeadings(meal.body)+originalBlock(template,true))+
- bodyHeading('isveren-katkili-bes','İşveren katkılı BES ve SGK','<p>İşveren katkısı sabit, maaşa bağlı veya çalışan katkısıyla eşleşen bir modelde olabilir. İşverenin ödediği katkılar için devlet katkısı hesaplanmaz; çalışanın kendi katkıları ayrı değerlendirilir. Hak ediş, fon giderleri ve ayrılma şartları gerçek paket değerini etkiler.</p><p>BES ve özel sağlık ödemelerinin prime esas kazanç istisnası için uygulama sınırı ve koşulları SGK mevzuatına göre değerlendirilmelidir. '+link(bes.sources[0][0],bes.sources[0][1])+' · '+link(DATA_2026.sources.sgk.url,'SGK prime esas kazanç bilgileri')+'.</p><p>Yıllık işveren katkısını hak ediş koşullarıyla birlikte hesaplayın. BES likit maaşın yerine geçmez.</p>')+
+ bodyHeading('isveren-katkili-bes','İşveren katkılı BES ve SGK',besPayrollSection())+
  bodyHeading('ev-ofis-destegi','Ev ofis desteğinin vergilendirilmesi',lowerHeadings(home.body))+
  bodyHeading('esnek-yan-haklar','Esnek yan hak bütçesi ve bordro',lowerHeadings(flex.body))+
  bodyHeading('vergi-disi-yan-haklar','Vergi dışı yan haklar: finansal sağlık, mental sağlık ve yaşam evresi',

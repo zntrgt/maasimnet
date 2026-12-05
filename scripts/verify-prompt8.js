@@ -4,7 +4,7 @@ import { join, relative } from 'node:path';
 import { permanentRedirectFor } from '../src/worker.js';
 import { CONSOLIDATED_REDIRECTS } from '../src/consolidated-redirects.js';
 import { RETIRED_GUIDE_REDIRECTS } from '../src/retired-guide-redirects.js';
-import { benefitSummaryTable, gross100kDescription, julyNetExplanation } from './apply-prompt8-consolidation.js';
+import { benefitSummaryTable, besPayrollSection, gross100kDescription, julyNetExplanation } from './apply-prompt8-consolidation.js';
 import { createGross100kScenarioData } from './render-scenarios.js';
 import { metaOf } from '../content/html-attrs.js';
 
@@ -23,6 +23,8 @@ export async function auditPrompt8(dist){
  const hub=await page(dist,'/blog/yan-haklar-ve-vergi/');
  const expectedTable=benefitSummaryTable().match(/<table\b[\s\S]*?<\/table>/i)[0];
  assert.ok(hub.includes(expectedTable),'Parametre ve kaynak tablosu nihai HTML ile eşleşmiyor');
+ const besSection=hub.match(/<section id="isveren-katkili-bes"[^>]*>[\s\S]*?<\/section>/)?.[0]||'';
+ assert.ok(besSection.includes(besPayrollSection()),'BES kaynaklı sınır, devlet katkısı ve örnek hesap nihai HTML ile eşleşmiyor');
  for(const id of ['yemek-karti','isveren-katkili-bes','ev-ofis-destegi','esnek-yan-haklar','vergi-disi-yan-haklar'])assert.ok(hub.includes('id="'+id+'"'),id);
  const scenario=await page(dist,'/100000-brut-maas-hesaplama/');
  assert.equal(metaOf(scenario,'name','description')?.attrs.content,gross100kDescription);
