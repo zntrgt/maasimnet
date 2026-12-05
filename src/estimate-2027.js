@@ -1,3 +1,4 @@
+import { incomingCalculation, calculationShareUrl, bindCalculationCopy, focusCalculationResult } from './calculation-link.js';
 import {
   calculatePayrollYear,
   solveMonthlyGrossForFixedNet,
@@ -127,6 +128,15 @@ export function renderEstimateMonthlyRows(rows) {
 function render() {
   const errorBox = document.getElementById('estimate-error');
   errorBox.hidden = true;
+  const share=document.getElementById('estimate-share-link');
+  if(share)share.disabled=true;
+  if(!document.getElementById('estimate-salary').value.trim()){
+    for(const id of ['estimate-primary-value','estimate-metric-one','estimate-employer-cost','estimate-effective-rate'])document.getElementById(id).textContent='—';
+    for(const id of ['estimate-compare-body','estimate-table-body','estimate-compare-summary'])document.getElementById(id).innerHTML='';
+    document.getElementById('estimate-assumption-summary').textContent='Maaşını gir, 12 aylık tablo burada görünsün.';
+    document.getElementById('estimate-minimum-warning').hidden=true;
+    return;
+  }
 
   try {
     const salary = numberValue('estimate-salary');
@@ -183,6 +193,7 @@ function render() {
 
     document.getElementById('estimate-assumption-summary').textContent =
       `${currentMode === 'net' ? money(target) + ' hedef net' : money(target) + ' brüt'}; ${money(parameters.minimumGrossKurus/100)} ${officialValue('asgari_ucret_brut')!==null?'resmî':publishedValue('asgari_ucret_brut')!==null?'duyurulan (Resmî Gazete bekleniyor)':'tahmini'} asgari brüt ve ${money(parameters.sgkCeilingKurus/100)} ${officialValue('sgk_tavan')!==null?'resmî':'tahmini'} SGK tavanıyla hesaplandı.`;
+    if(share)share.disabled=false;
   } catch (error) {
     for(const id of ['estimate-primary-value','estimate-metric-one','estimate-employer-cost','estimate-effective-rate'])document.getElementById(id).textContent='—';
     for(const id of ['estimate-compare-body','estimate-table-body'])document.getElementById(id).innerHTML='';
@@ -265,5 +276,41 @@ document.querySelectorAll('[data-estimate-preset-link]').forEach(button=>button.
 document.getElementById('estimate-mode-gross')?.addEventListener('click', () => setMode('gross'));
 document.getElementById('estimate-mode-net')?.addEventListener('click', () => setMode('net'));
 document.getElementById('estimate-reset')?.addEventListener('click', () => applyPreset('middle'));
-updateEntry();
+const incoming=incomingCalculation(2027);
+const share=document.getElementById('estimate-share-link');
+bindCalculationCopy(share,document.getElementById('estimate-share-status'),()=>{
+  if(share.disabled)return null;
+  const params=buildParameters(), customRaw=document.getElementById('estimate-custom-rate').value.trim();
+  return calculationShareUrl({mode:currentMode,salary:numberValue('estimate-salary'),
+    raise:entryMode==='raise'?(selectedRaise==='custom'?parseEstimateNumber(customRaw):Number(selectedRaise)):null,
+    custom:entryMode==='raise'&&customRaw?parseEstimateNumber(customRaw):null,
+    minimum:params.minimumGrossKurus/100,ceiling:params.sgkCeilingKurus/100,
+    brackets:params.incomeTaxBrackets.slice(0,4).map(b=>b.upToKurus/100),
+    manual:document.getElementById('estimate-sgk-manual').checked},2027,location.origin);
+});
+if(incoming.requested){
+  const state=incoming.state;
+  if(!state){salaryByMode.raise.gross='';updateEntry();}
+  else{
+    currentMode=state.mode;entryMode=state.raise===null?'direct':'raise';
+    salaryByMode[entryMode][currentMode]=String(state.salary).replace('.',',');
+    if(state.minimum!==undefined){
+      for(const [id,value,key] of [['estimate-minimum-gross',state.minimum,'asgari_ucret_brut'],['estimate-sgk-ceiling',state.ceiling,'sgk_tavan'],...state.brackets.map((v,i)=>['estimate-bracket-'+(i+1),v,'gv_esik_'+(i+1)])]){
+        if(publishedValue(key)===null)document.getElementById(id).value=String(value).replace('.',',');
+      }
+      document.getElementById('estimate-sgk-manual').checked=state.manual&&officialValue('sgk_tavan')===null;
+      syncEstimateCeiling();
+      document.querySelectorAll('[data-estimate-preset]').forEach(b=>b.setAttribute('aria-pressed','false'));
+    }
+    if(state.raise!==null){
+      selectedRaise=[27,30,35].includes(state.raise)?String(state.raise):'custom';
+      const custom=state.custom??(selectedRaise==='custom'?state.raise:null);
+      document.getElementById('estimate-custom-rate').value=custom===null?'':String(custom).replace('.',',');
+      if(selectedRaise==='custom')document.getElementById('estimate-custom-rate').value=String(state.raise).replace('.',',');
+      document.querySelectorAll('[data-estimate-raise]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.estimateRaise===selectedRaise)));
+    }
+    updateEntry();
+    if(!share?.disabled)focusCalculationResult(document.querySelector('.estimate-result-hero'));
+  }
+}else updateEntry();
 }
