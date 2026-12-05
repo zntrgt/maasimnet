@@ -24,7 +24,7 @@ for (const value of ['75.953,03 TL', '69.490,14 TL', '833.881,63 TL', '%15 → %
 }
 const offerGuide = scenario;
 if (!offerGuide.includes('100.000 TL Brüt Maaş Teklifi Nasıl Değerlendirilir?')) failures.push('100.000 TL rehberi: teklif niyeti başlıkta yok');
-if (!offerGuide.includes('id="birlesik-rehber"') || offerGuide.indexOf('class="maasim-original-data"') < offerGuide.indexOf('id="birlesik-rehber"')) failures.push('100.000 TL rehberi: özgün veri hedef H2 altında değil');
+if (!offerGuide.includes('id="birlesik-rehber"') || !offerGuide.includes('class="maasim-original-data"') || offerGuide.indexOf('class="maasim-original-data"') < offerGuide.indexOf('id="birlesik-rehber"')) failures.push('100.000 TL rehberi: özgün veri hedef H2 altında değil');
 if (!offerGuide.includes('77.554,73 TL')) failures.push('100.000 TL rehberi: Ocak yıllıklaştırma farkı hatalı');
 
 for (const slug of primary) {
