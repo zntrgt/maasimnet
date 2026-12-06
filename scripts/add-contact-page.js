@@ -24,7 +24,7 @@ const page = `<!doctype html>
         <div class="contact-points">
           <div class="contact-point"><strong>Doğrudan e-posta</strong><span><a href="mailto:iletisim@maasim.net">iletisim@maasim.net</a></span></div>
           <div class="contact-point"><strong>Veri düzeltme bildirimi</strong><span>İlgili sayfanın adresini ve hatalı gördüğünüz değeri mesajınıza ekleyin.</span></div>
-          <div class="contact-point"><strong>Yanıt süresi</strong><span>Mesajları iş günlerinde mümkün olan en kısa sürede inceliyoruz.</span></div>
+          <div class="contact-point"><strong>Düzeltme taleplerinin inceleme süresi</strong><span>Düzeltme taleplerini 5 iş günü içinde inceleriz. Diğer mesajları iş günlerinde mümkün olan en kısa sürede inceliyoruz. Ayrıntılar <a href="/editoryal-politika/#duzeltme-politikasi">düzeltme politikamızda</a>.</span></div>
         </div>
       </section>
       <section class="contact-card" aria-labelledby="contact-form-title">

@@ -2,6 +2,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { EDITORIAL_AUTHORITY, editorialTeamSchema } from '../content/editorial-authority.js';
 import { getPageMetadata, formatSiteDateTr } from '../content/site-metadata.js';
+import { readPublishedPayrollAudit } from '../content/payroll-audit-report.js';
+import { DATA_2026 } from '../src/data-2026.js';
 
 const SITE = EDITORIAL_AUTHORITY.site.origin;
 const esc = (value = '') => String(value)
@@ -108,6 +110,8 @@ function page({ path, title, description, eyebrow, body, type }) {
 
 const sharedPolicyLinks = `<div class="authority-links"><a href="/hakkimizda/">Hakkımızda</a><a href="/editoryal-politika/">Editoryal politika</a><a href="/kaynak-politikasi/">Kaynak politikası</a><a href="/hesaplama-metodolojisi/">Hesaplama metodolojisi</a><a href="/iletisim/">Düzeltme bildirimi</a></div>`;
 
+const audit = readPublishedPayrollAudit();
+const correctionPolicy = `<section class="authority-section" id="duzeltme-politikasi"><h2>Düzeltme politikası</h2><p>Hesaplama hatası, yanlış veya güncelliğini yitirmiş veri, kaynak bağlantısı ya da içerik hatası bildirmek için <a href="/iletisim/">iletişim sayfasındaki formu</a> “İçerik veya veri düzeltme” konusunu seçerek kullanabilir veya <a href="mailto:iletisim@maasim.net">iletisim@maasim.net</a> adresine yazabilirsiniz. İlgili sayfanın URL’sini, hatalı olduğunu düşündüğünüz bölümü ve varsa dayanak belgenin bağlantısını paylaşın. Hesaplama örneği gerekiyorsa kişisel bilgi içermeyen örnek değerler kullanın; bordro belgesi, kimlik numarası veya başka hassas kişisel veriler göndermeyin.</p><p>Düzeltme taleplerini bize ulaştığı tarihten itibaren <strong>5 iş günü içinde inceleriz.</strong> Bu süre inceleme içindir; düzeltmenin tamamlanma süresi konunun kapsamına ve kaynakların doğrulanmasına bağlıdır.</p><p>Bildirimdeki iddiayı ilgili resmî kaynaklar ve gerektiğinde hesaplama motoru ile karşılaştırırız. Hata doğrulanırsa ilgili içerik veya hesaplama düzeltilir; düzeltmeler sayfanın “Son güncelleme” tarihi yenilenerek duyurulur. İletişim bilgisi paylaşılmışsa incelemenin sonucu veya ek bilgi ihtiyacı hakkında bilgi veririz.</p></section>`;
 const aboutBody = `
 <section class="authority-grid" aria-label="Maaşım.net hakkında temel bilgiler">
   <article class="authority-card"><h2>Ne yapıyoruz?</h2><p>Maaşım.net, Türkiye’de ücret bordrosunu daha anlaşılır hale getirmek için maaş hesaplama araçları, resmî parametre sayfaları, senaryolar ve çalışma hayatı rehberleri yayımlar.</p></article>
@@ -115,7 +119,9 @@ const aboutBody = `
   <article class="authority-card"><h2>Hesaplama temeli</h2><p>Bordro motoru; gelir vergisi tarifesi, SGK taban ve tavanı, çalışan primleri ve ilgili istisnaları ay bazında uygular. Teknik ayrıntılar <a href="/hesaplama-metodolojisi/">hesaplama metodolojisinde</a> açıklanır.</p></article>
   <article class="authority-card"><h2>İçerik temeli</h2><p>Kaynak önceliği resmî ve birincil belgelerdedir. Akademik veya ikincil kaynaklar konu gerektiriyorsa açıkça etiketlenerek kullanılır. Ayrıntılar <a href="/kaynak-politikasi/">kaynak politikasında</a> yer alır.</p></article>
 </section>
-<section class="authority-section"><h2>Şeffaflık ve düzeltme</h2><p>Her önemli veri güncellemesinde kullanılan parametreler, kaynaklar ve kontrol tarihleri gözden geçirilir. Hata veya güncellik sorunu bildirmek için ilgili URL ve gözlemle birlikte <a href="/iletisim/">iletişim sayfasından</a> bize ulaşabilirsiniz.</p>${sharedPolicyLinks}</section>`;
+<section class="authority-section" id="editor-ekibi"><h2>Maaşım.net Editör Ekibi kimdir</h2><p>Maaşım.net'in hesaplayıcılarını, veri sayfalarını ve rehberlerini kurumsal editör ekibi hazırlar. Ücret bordrosu için <a href="${esc(DATA_2026.sources.minimumWage.url)}">Çalışma ve Sosyal Güvenlik Bakanlığı (ÇSGB)</a>, <a href="${esc(DATA_2026.sources.incomeTax.url)}">Gelir İdaresi Başkanlığı (GİB)</a> ve <a href="${esc(DATA_2026.sources.sgk.url)}">Sosyal Güvenlik Kurumu (SGK)</a> belgeleri esas alınır; kaynakların dönem ve kapsamı ayrıca kontrol edilir.</p><p>Merkezi bordro motoru, vergi ve SGK sınırları ile istisnaları kapsayan otomatik sınır testleriyle doğrulanır. Kayıtlı ${audit.calculationYear} bordro test sonucu: <strong>${audit.passed}/${audit.total} başarılı test</strong>. Son kayıtlı başarılı test: <time datetime="${esc(audit.executedAt)}">${esc(formatSiteDateTr(audit.executedAt))}</time>. <a href="/test-raporu/">Test raporunu</a> ve <a href="/hesaplama-metodolojisi/">hesaplama yöntemini</a> inceleyebilirsiniz.</p></section>
+${correctionPolicy}
+<section class="authority-section" id="iletisim"><h2>İletişim</h2><p><a href="mailto:iletisim@maasim.net">iletisim@maasim.net</a> adresinden veya <a href="/iletisim/">iletişim formundan</a> bize ulaşabilirsiniz.</p>${sharedPolicyLinks}</section>`;
 
 const editorialBody = `
 <section class="authority-section"><h2>İçerik üretim ve kontrol süreci</h2><ol class="authority-steps">
@@ -126,6 +132,7 @@ const editorialBody = `
 <li><strong>Yayın sonrası güncellik izlenir.</strong> Mevzuat veya parametre değişirse ilgili içerik güncellenir; yalnız build çalıştığı için son güncelleme tarihi değiştirilmez.</li>
 <li><strong>Düzeltmeler görünür biçimde uygulanır.</strong> Maddi hata tespit edilirse içerik düzeltilir; karar etkisi olan değişikliklerde güncelleme tarihi yenilenir. Sayfadaki son güncelleme kaydı, ayrıntılı bir geçmişin mevcut olmadığı durumlarda tam değişiklik geçmişi gibi sunulmaz.</li>
 </ol></section>
+${correctionPolicy}
 <section class="authority-grid">
 <article class="authority-card"><h2>Yazarlık</h2><p>Kurumsal içeriklerin yazarı <strong>${EDITORIAL_AUTHORITY.editorialTeam.name}</strong> olarak gösterilir. Kurumsal yazar bilgisi, bağımsız bir mali müşavir, avukat veya bordro uzmanının inceleme yaptığı anlamına gelmez. Teknik test, kaynak kontrolü ve bağımsız uzman incelemesi ayrı bilgilerdir; doğrulanmış uzman bilgisi yoksa kişisel isim, unvan veya onay gösterilmez.</p></article>
 <article class="authority-card"><h2>Yapay zekâ kullanımı</h2><p>Yapay zekâ araçları yapı, dil ve analiz desteğinde kullanılabilir; ancak mevzuat, finansal parametre veya akademik bulgu yalnız model çıktısına dayanarak yayımlanmaz. Kaynak ve hesap kontrolü ayrıca yapılır.</p></article>

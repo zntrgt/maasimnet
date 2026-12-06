@@ -8,6 +8,8 @@ import { indexableBlogPosts, blogOutputPath } from '../content/blog-manifest.js'
 
 const dist = join(process.cwd(), 'dist');
 const failures = [];
+const { auditPrompt14 } = await import('./verify-prompt14.js');
+await auditPrompt14(dist);
 
 function jsonLdNodes(html, label) {
   const nodes = [];
@@ -66,11 +68,19 @@ for (const post of indexableBlogPosts) {
 
   if (article.author?.['@type'] !== 'Organization') failures.push(`${post.slug}: author Organization değil`);
   if (article.author?.name !== EDITORIAL_AUTHORITY.editorialTeam.name) failures.push(`${post.slug}: author adı merkezi entity ile eşleşmiyor`);
-  if (article.author?.url !== EDITORIAL_AUTHORITY.editorialTeam.url) failures.push(`${post.slug}: author.url editoryal politika entity'sine gitmiyor`);
-  if (article.reviewedBy?.url !== EDITORIAL_AUTHORITY.editorialTeam.url) failures.push(`${post.slug}: reviewedBy merkezi editoryal entity ile eşleşmiyor`);
+  if (article.author?.url !== EDITORIAL_AUTHORITY.editorialTeam.url) failures.push(`${post.slug}: author.url kurumsal ekip sayfasına gitmiyor`);
+  if (article.reviewedBy !== undefined) failures.push(`${post.slug}: doğrulanmamış reviewedBy alanı`);
   if (article.publisher?.['@id'] !== EDITORIAL_AUTHORITY.site.organizationId) failures.push(`${post.slug}: publisher merkezi Organization @id kullanmıyor`);
   if (article.lastReviewed !== getPageMetadata(`/blog/${post.slug}/`).reviewedAt) failures.push(`${post.slug}: lastReviewed merkezi tarihle eşleşmiyor`);
 }
+
+const correctionPage = await readFile(join(dist, 'editoryal-politika', 'index.html'), 'utf8');
+const correctionSection = correctionPage.match(/<section\b[^>]*id="duzeltme-politikasi"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+for (const token of ['Düzeltme politikası', '5 iş günü içinde inceleriz', 'Bu süre inceleme içindir', 'href="/iletisim/"', 'mailto:iletisim@maasim.net', 'hassas kişisel veriler göndermeyin']) {
+  if (!correctionSection.includes(token)) failures.push('Düzeltme politikası: eksik ifade veya bağlantı: ' + token);
+}
+const contactPage = await readFile(join(dist, 'iletisim', 'index.html'), 'utf8');
+if (!contactPage.includes('5 iş günü içinde inceleriz') || !contactPage.includes('href="/editoryal-politika/#duzeltme-politikasi"')) failures.push('İletişim sayfası: düzeltme süresi veya politika bağlantısı eksik');
 
 const sitemap=await readFile(join(dist,'sitemap.xml'),'utf8');
 const llms=await readFile(join(dist,'llms.txt'),'utf8');
