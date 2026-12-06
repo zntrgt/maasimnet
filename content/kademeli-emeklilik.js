@@ -5,7 +5,7 @@ export const KADEMELI_EMEKLILIK = Object.freeze({
   reviewedAt: '2026-12-02',
   status: 'Henüz yasalaşmadı',
   statusShort: 'Yürürlükte yeni bir kademeli emeklilik düzenlemesi yok',
-  latestOfficialUpdate: 'YENİ Parti Burdur Milletvekili İzzet Akbulut’a ait olduğu bildirilen 2/4068 esas numaralı kanun teklifi geri alındı: TBMM Plan ve Bütçe Komisyonunun esas olarak havale edilen işler listesinde teklif 2 Aralık 2026 kontrolünde “GERİ ALINDI – Geri Alındığı İçin İade” durumuyla görünüyor; haberler geri alma tarihini 24 Kasım 2026 olarak veriyor. Kademeli emeklilik içeren ve komisyonda bekleyen teklif olarak 26 Ekim’de sunulan 2/3988 sayılı DEM Parti teklifi kalıyor (28 Ekim’den bu yana “Komisyonda”). 7/48458 sayılı soru önergesinin TBMM durumu “Cevaplanmadığı Gelen Kağıtlarda İlan Edildi”; bakanlık yanıtı yok.',
+  latestOfficialUpdate: 'YENİ Parti Burdur Milletvekili İzzet Akbulut’a ait olduğu bildirilen 2/4068 esas numaralı kanun teklifi geri alındı: TBMM Plan ve Bütçe Komisyonunun esas olarak havale edilen işler listesinde teklif 2 Aralık 2026 kontrolünde “GERİ ALINDI – Geri Alındığı İçin İade” durumuyla görünüyor; haberler geri alma tarihini 24 Kasım 2026 olarak veriyor. 26 Ekim’de sunulan 2/3988 sayılı DEM Parti teklifi 28 Ekim’den bu yana “Komisyonda”; daha önce sunulan 2/2755 ve 2/2959 sayılı teklifler de komisyonda. 7/48458 sayılı soru önergesinin TBMM durumu “Cevaplanmadığı Gelen Kağıtlarda İlan Edildi”; bakanlık yanıtı yok.',
   officialTableExists: false,
   emadderProposal: Object.freeze([
     Object.freeze({ start: '9 Eylül 1999–2000', women: 43, men: 45, days: 6400 }),

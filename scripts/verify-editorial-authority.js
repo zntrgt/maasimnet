@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readPublishedPayrollAudit } from '../content/payroll-audit-report.js';
-import { TRANSPARENCY_ROUTES, GENERAL_PAYROLL_SOURCES, exactSourceLinks } from './apply-editorial-transparency.js';
+import { TRANSPARENCY_ROUTES, GENERAL_PAYROLL_SOURCES, RETIREMENT_SOURCES, exactSourceLinks } from './apply-editorial-transparency.js';
+import { KADEMELI_EMEKLILIK as RETIREMENT } from '../content/kademeli-emeklilik.js';
 import { EDITORIAL_AUTHORITY } from '../content/editorial-authority.js';
 import { SITE_METADATA, getPageMetadata } from '../content/site-metadata.js';
 import { indexableBlogPosts, blogOutputPath } from '../content/blog-manifest.js';
@@ -99,7 +100,9 @@ for(const route of TRANSPARENCY_ROUTES){
  const html=await readFile(join(dist,route.replace(/^\/+|\/+$/g,''),'index.html'),'utf8');
  const block=html.match(/<section\b[^>]*data-editorial-transparency="v1"[^>]*>[\s\S]*?<\/section>/i)?.[0]||'';
  const meta=getPageMetadata(route);
- for(const token of ['Hazırlayan',EDITORIAL_AUTHORITY.editorialTeam.name,'Dayanak','Kontrol','Yöntem','Kaynak belgeleri','href="/iletisim/"','href="/hesaplama-metodolojisi/"','href="/test-raporu/"',audit.passed+'/'+audit.total+' standart 2026 bordro sınır testi','Son kayıtlı başarılı test: <time datetime="'+audit.executedAt+'"','Bu araç resmî bordro veya vergi danışmanlığı yerine geçmez.'])if(!block.includes(token))failures.push(route+': A14 şeffaflık alanı eksik: '+token);
+ const retirement=route===RETIREMENT.path;
+ const controlTokens=retirement?['Son kayıtlı içerik / kaynak kontrolü: <time datetime="'+RETIREMENT.reviewedAt+'"','href="#tbmm-teklifleri"','Bu sayfa ve koşullu senaryo resmî SGK emeklilik kararı veya kişisel hak tespiti yerine geçmez.']:['href="/test-raporu/"',audit.passed+'/'+audit.total+' standart 2026 bordro sınır testi','Son kayıtlı başarılı test: <time datetime="'+audit.executedAt+'"','Bu araç resmî bordro veya vergi danışmanlığı yerine geçmez.'];
+ for(const token of ['Hazırlayan',EDITORIAL_AUTHORITY.editorialTeam.name,'Dayanak','Kontrol','Yöntem','Kaynak belgeleri','href="/iletisim/"','href="/hesaplama-metodolojisi/"',...controlTokens])if(!block.includes(token))failures.push(route+': A14 şeffaflık alanı eksik: '+token);
  if(/Ayrı kayıt bulunmuyor|yayımlanmamıştır|yayımlanmıyor|bağımsız teknik inceleme onayı değildir|tam değişiklik geçmişi yayımlanmıyor/i.test(block)) failures.push(route+': olumsuz eski metin kaldı');
  // Prompt 7: test the final HTML, not only the source template.
  if(/central-kurus-engine|Sayfaya özgü kaynaklar|Sayfadaki konuya özgü kaynak bağlantılarını inceleyebilirsin\./i.test(block)) failures.push(route+': eski kaynak veya motor kodu metni kaldı');
@@ -109,11 +112,17 @@ for(const route of TRANSPARENCY_ROUTES){
  const policyLinks=[...block.matchAll(/<a\b[^>]*href=["']\/kaynak-politikasi\/["'][^>]*>/gi)];
  if(policyLinks.length!==1) failures.push(route+': kaynak politikası bağlantısı blokta tam bir kez bulunmalı');
  const matches=exactSourceLinks(html.replace(block,''));
- const expectedSources=matches.length?matches:GENERAL_PAYROLL_SOURCES;
+ const expectedSources=retirement?RETIREMENT_SOURCES:matches.length?matches:GENERAL_PAYROLL_SOURCES;
  const linksOf=value=>new Set([...value.matchAll(/<a\b[^>]*href=["']([^"']+)["']/gi)].map(m=>m[1].replace(/&amp;/g,'&')));
  const blockLinks=linksOf(block),basisLinks=linksOf(basis);
  for(const source of expectedSources)if(!blockLinks.has(source.url)) failures.push(route+': kaynak belge bağlantısı eksik: '+source.url);
- if(!matches.length){
+ if(retirement){
+   if(/bordro|vergi danışmanlığı|\/test-raporu\//i.test(block)) failures.push(route+': ilgisiz bordro dayanağı');
+   if(!blockLinks.has(RETIREMENT.sources.emadderPresentation)) failures.push(route+': EMADDER öneri kaynağı eksik');
+   const table=html.match(/<h3 id="tbmm-teklifleri">[\s\S]*?<\/table>/)?.[0]||'';
+   for(const token of ['2/2755','2/2959','2/3988','2/4068','Komisyonda','Geri alındı']) if(!table.includes(token)) failures.push(route+': teklif tablosu eksik: '+token);
+ }
+ if(!retirement&&!matches.length){
    if(plainBasis!=='ÇSGB, GİB ve SGK tarafından yayımlanan 2026 bordro belgeleri (genel başvuru kaynakları).') failures.push(route+': genel kaynak dayanağı yanlış');
    for(const source of GENERAL_PAYROLL_SOURCES)if(!basisLinks.has(source.url)) failures.push(route+': genel Dayanak bağlantısı eksik: '+source.url);
  }

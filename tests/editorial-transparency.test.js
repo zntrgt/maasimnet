@@ -58,3 +58,17 @@ test('Prompt 7 source attribution is natural, linked and unique for general or m
    assert.equal((block.match(/href="\/kaynak-politikasi\/"/g)||[]).length,1);
  }
 });
+
+
+test('Kademeli emeklilik uses retirement sources instead of payroll audit',async()=>{
+ const {KADEMELI_EMEKLILIK:d}=await import('../content/kademeli-emeklilik.js');
+ const result=addTransparencyBlock(doc('<h1>Emeklilik</h1>'),d.path);
+ const block=result.match(/<section\b[^>]*data-editorial-transparency="v1"[^>]*>[\s\S]*?<\/section>/)[0];
+ assert.match(block,/Son kayıtlı içerik \/ kaynak kontrolü/);
+ assert.ok(block.includes('datetime="'+d.reviewedAt+'"'));
+ assert.ok(block.includes(d.sources.sgk4a));
+ assert.ok(block.includes(d.sources.proposal3988));
+ assert.ok(block.includes(d.sources.emadderPresentation));
+ assert.doesNotMatch(block,/bordro|\/test-raporu\//i);
+ assert.equal(addTransparencyBlock(result,d.path),result);
+});

@@ -6,6 +6,7 @@ import { renderEditorialSignature } from '../content/editorial-authority.js';
 import { DATA_2026 } from '../src/data-2026.js';
 import { readPublishedPayrollAudit } from '../content/payroll-audit-report.js';
 import { DATA_2027 } from '../src/data-2027.js';
+import { KADEMELI_EMEKLILIK as RETIREMENT } from '../content/kademeli-emeklilik.js';
 
 export const TRANSPARENCY_ROUTES=Object.freeze([...new Set([
  ...indexableBlogPosts.map(blogRoute),...GEO_CONTENT_ROUTES,
@@ -59,17 +60,28 @@ function basisText(matches,path){
  const period=year2026.has(path)&&path!=='/asgari-ucret-hesaplama/'?'2026 bordro dönemine ilişkin ':'';
  return names+' tarafından yayımlanan '+period+'belgeler.';
 }
+export const RETIREMENT_SOURCES=Object.freeze([
+ {institution:'SGK',documentTitle:'4/A Hizmet Akdi ile Çalışanlar',url:RETIREMENT.sources.sgk4a},
+ {institution:'Resmî Gazete',documentTitle:'7438 sayılı Kanun',url:RETIREMENT.sources.officialGazetteEyt},
+ {institution:'TBMM',documentTitle:'2/2755 sayılı teklif',url:RETIREMENT.sources.proposal2755},
+ {institution:'TBMM',documentTitle:'2/2959 sayılı teklif',url:RETIREMENT.sources.proposal2959},
+ {institution:'TBMM',documentTitle:'2/3988 sayılı teklif',url:RETIREMENT.sources.proposal3988},
+ {institution:'TBMM',documentTitle:'2/4068 komisyon kaydı',url:RETIREMENT.sources.proposal4068Withdrawn}
+]);
 const css='<style data-editorial-transparency-style="v1">.editorial-transparency{margin:28px 0;color:inherit;border:1px solid #cbd5e1;border-radius:12px;padding:16px}.editorial-transparency h2{font-size:18px;margin:0 0 12px}.editorial-transparency p,.editorial-transparency li,.editorial-transparency dd,.editorial-transparency dt{font-size:14px;line-height:1.6;overflow-wrap:anywhere}.editorial-transparency dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.editorial-transparency dt{font-weight:700}.editorial-transparency dd{margin:0}.editorial-transparency summary{cursor:pointer;font-weight:600}.editorial-transparency a{text-decoration:underline;text-underline-offset:2px}@media(max-width:640px){.editorial-transparency dl{grid-template-columns:1fr}}</style>';
 export function addTransparencyBlock(html,path,audit=readPublishedPayrollAudit()){
  if(html.includes('data-editorial-transparency="v1"'))return html;
  const matches=exactSourceLinks(html);
- const basis=basisText(matches,path);
- const control=link('/test-raporu/',audit.passed+'/'+audit.total+' standart 2026 bordro sınır testi')+(audit.executedAt?' · Son kayıtlı başarılı test: '+time(audit.executedAt):'');
+ const retirement=path===RETIREMENT.path;
+ const basis=retirement?link(RETIREMENT.sources.sgk4a,'SGK')+', '+link(RETIREMENT.sources.officialGazetteEyt,'Resmî Gazete')+' ve '+link(RETIREMENT.sources.proposal3988,'TBMM')+' tarafından yayımlanan emeklilik ve yasama belgeleri. '+link(RETIREMENT.sources.emadderPresentation,'EMADDER öneri belgesi')+' ayrı bir sivil toplum kaynağıdır.':basisText(matches,path);
+ const control=retirement?'Son kayıtlı içerik / kaynak kontrolü: '+time(RETIREMENT.reviewedAt)+' · '+link('#tbmm-teklifleri','Tekliflerin durumunu inceleyin'):link('/test-raporu/',audit.passed+'/'+audit.total+' standart 2026 bordro sınır testi')+(audit.executedAt?' · Son kayıtlı başarılı test: '+time(audit.executedAt):'');
+ const documents=retirement?sourceRecords(RETIREMENT_SOURCES)+'<p>Sivil toplum kaynağı (yasa değildir): '+link(RETIREMENT.sources.emadderPresentation,'EMADDER öneri belgesi')+'</p>':sourceRecords(matches.length ? matches : GENERAL_PAYROLL_SOURCES);
+ const disclaimer=retirement?'Bu sayfa ve koşullu senaryo resmî SGK emeklilik kararı veya kişisel hak tespiti yerine geçmez.':'Bu araç resmî bordro veya vergi danışmanlığı yerine geçmez.';
  const fields=[
  ['Dayanak',basis],
  ['Kontrol',control]
  ];
- const block='<section class="editorial-transparency" id="sayfa-kaynaklari" data-editorial-transparency="v1" aria-label="Yayın ve kaynak şeffaflığı"><h2>Yayın, kaynak ve kontrol bilgileri</h2>'+renderEditorialSignature()+'<dl>'+fields.map(([l,v])=>row(l,v)).join('')+'</dl><details><summary>Kaynak belgeleri</summary>'+sourceRecords(matches.length ? matches : GENERAL_PAYROLL_SOURCES)+'</details><p>Bu araç resmî bordro veya vergi danışmanlığı yerine geçmez.</p><p>'+link('/editoryal-politika/','Editoryal politika')+' · '+link('/iletisim/','Hata veya kaynak düzeltmesi bildir')+'</p></section>';
+ const block='<section class="editorial-transparency" id="sayfa-kaynaklari" data-editorial-transparency="v1" aria-label="Yayın ve kaynak şeffaflığı"><h2>Yayın, kaynak ve kontrol bilgileri</h2>'+renderEditorialSignature()+'<dl>'+fields.map(([l,v])=>row(l,v)).join('')+'</dl><details><summary>Kaynak belgeleri</summary>'+documents+'</details><p>'+disclaimer+'</p><p>'+link('/editoryal-politika/','Editoryal politika')+' · '+link('/iletisim/','Hata veya kaynak düzeltmesi bildir')+'</p></section>';
  const at=html.lastIndexOf('</main>');
  const fallback=html.lastIndexOf('</article>');
  const i=at>=0?at:fallback;
@@ -82,7 +94,7 @@ export async function applyEditorialTransparency(dist,audit){
  const html=await readFile(file,'utf8');
  const updated=addTransparencyBlock(html,path,audit);
  // Legacy block linked each exact central record plus policy, test, contact and (for monthly pages) methodology.
- const before=[...exactSourceLinks(html).map(s=>s.url),'/editoryal-politika/','/test-raporu/','/kaynak-politikasi/','/iletisim/',...(monthly2026.has(path)?['/hesaplama-metodolojisi/']:[])];
+ const before=[...(path===RETIREMENT.path?RETIREMENT_SOURCES.map(s=>s.url):[...exactSourceLinks(html).map(s=>s.url),'/test-raporu/']),'/editoryal-politika/','/kaynak-politikasi/','/iletisim/',...(monthly2026.has(path)?['/hesaplama-metodolojisi/']:[])];
  const block=updated.match(/<section\b[^>]*data-editorial-transparency="v1"[^>]*>[\s\S]*?<\/section>/i)?.[0]||'';
  const after=[...block.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(m=>m[1].replace(/&amp;/g,'&'));
  for(const url of before)if(!after.includes(url))throw new Error(path+': önceki kaynak bağlantısı kayboldu: '+url);
