@@ -46,3 +46,7 @@ test('erken taşıma iadesi kalan aylara orantılı', () => {
   assert.equal(refundEstimate({ promoTl: 12_000, monthsStayed: 40 }).refundTl, 0);
   assert.throws(() => refundEstimate({ promoTl: 12_000, monthsStayed: 1.5 }), /tam sayı/);
 });
+
+test('published campaign end dates cannot precede the data review date', () => {
+  for (const p of PROMOS) if (p.until) assert.ok(p.until >= PROMO_CHECKED_AT, p.bank);
+});
