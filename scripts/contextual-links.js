@@ -40,7 +40,7 @@ const labels=Object.freeze({
  '/tazminat-hesaplama/':'Kıdem ve ihbar tazminatı hesaplama',
  '/yillik-izin-ucreti-hesaplama/':'Kullanılmayan yıllık izin ücretini hesapla',
  '/emeklilik-hesaplama/':'Mevcut mevzuata göre emeklilik tarihini hesapla',
- '/kademeli-emeklilik/':'Kademeli emeklilik: teklif ve mevcut durum',
+ '/kademeli-emeklilik/':'Kademeli emeklilik 2026: son durum, öneri tablosu ve hesaplama',
  '/borclanma-hesaplama/':'Askerlik ve doğum borçlanması hesaplama',
  '/emekli-calisan-maas-hesaplama/':'Emekli çalışan maaş hesaplama',
  '/emekli-zammi-hesaplama/':'Emekli zammı hesaplama',
@@ -55,7 +55,7 @@ export const CONTEXTUAL_LINKS=Object.freeze({
  '/fazla-mesai-hesaplama/':['/gunluk-ucret-hesaplama/','/hafta-tatili-ucreti-hesaplama/','/resmi-tatil-mesai-ucreti-hesaplama/'],
  '/is-goremezlik-odenegi-hesaplama/':['/sgk-prim-hesaplama/','/eksik-gun-maas-hesaplama/','/veriler/2026/'],
  '/net-maastan-kidem-tazminati-hesaplama/':['/kidem-tazminati-hesaplama/','/','/vergi-dilimi-hesaplama/'],
- '/':['/2027-maas-hesaplama/','/veriler/','/vergi-dilimi-hesaplama/','/isveren-maliyeti-hesaplama/'],
+ '/':['/2027-maas-hesaplama/','/veriler/','/vergi-dilimi-hesaplama/','/isveren-maliyeti-hesaplama/','/kademeli-emeklilik/'],
  '/veriler/':['/veriler/2026/','/veriler/2027/'],
  '/veriler/2026/':['/veriler/','/veriler/2027/','/2027-maas-hesaplama/','/vergi-dilimi-hesaplama/','/isveren-maliyeti-hesaplama/'],
  '/veriler/2027/':['/veriler/','/2027-maas-hesaplama/'],
@@ -85,10 +85,10 @@ export const CONTEXTUAL_LINKS=Object.freeze({
  '/emeklilik-hesaplama/':['/kademeli-emeklilik/','/borclanma-hesaplama/','/en-dusuk-emekli-maasi/'],
  '/blog/kira-artisi-maas-butcesi/':['/kira-artis-orani-hesaplama/'],
  '/kademeli-emeklilik/':['/emeklilik-hesaplama/','/borclanma-hesaplama/'],
- '/borclanma-hesaplama/':['/emeklilik-hesaplama/'],
+ '/borclanma-hesaplama/':['/emeklilik-hesaplama/','/kademeli-emeklilik/'],
  '/emekli-calisan-maas-hesaplama/':['/isveren-maliyeti-hesaplama/','/sgk-prim-hesaplama/'],
  '/emekli-zammi-hesaplama/':['/en-dusuk-emekli-maasi/'],
- '/en-dusuk-emekli-maasi/':['/emekli-zammi-hesaplama/'],
+ '/en-dusuk-emekli-maasi/':['/emekli-zammi-hesaplama/','/kademeli-emeklilik/'],
  '/hesaplama-metodolojisi/':['/test-raporu/','/veriler/']
 });
 const marker='data-contextual-links="a8"';
@@ -142,7 +142,7 @@ export async function auditContextualLinks(dist,{repair=false}={}){
  const reached=new Set(['/']),depth=new Map([['/',0]]),queue=['/'];
  for(let i=0;i<queue.length;i++)for(const target of edges.get(queue[i])||[])if(!reached.has(target)){reached.add(target);depth.set(target,depth.get(queue[i])+1);queue.push(target);}
  const unreachable=[...paths].filter(p=>!reached.has(p));
- const priority=['/veriler/','/veriler/2027/','/2027-maas-hesaplama/','/isveren-maliyeti-hesaplama/','/vergi-dilimi-hesaplama/'];
+ const priority=['/kademeli-emeklilik/','/veriler/','/veriler/2027/','/2027-maas-hesaplama/','/isveren-maliyeti-hesaplama/','/vergi-dilimi-hesaplama/'];
  for(const p of priority)if(!depth.has(p)||depth.get(p)>2)throw new Error('A8 öncelikli URL en fazla iki bağlantı adımında olmalı: '+p);
  const report={plannedPages:Object.keys(CONTEXTUAL_LINKS).length,plannedLinks,changedPages,addedLinks,sitemapPages:paths.size,reachedFromHome:reached.size,unreachable,maxDepth:Math.max(...depth.values()),priorityDepth:Object.fromEntries(priority.map(p=>[p,depth.get(p)]))};
  console.log('A8 internal links: '+JSON.stringify(report));
