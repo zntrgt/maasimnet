@@ -1,7 +1,7 @@
 export const KADEMELI_EMEKLILIK = Object.freeze({
   path: '/kademeli-emeklilik/',
   publishedAt: '2026-09-18',
-  modifiedAt: '2026-12-02',
+  modifiedAt: '2026-12-06',
   reviewedAt: '2026-12-02',
   status: 'Henüz yasalaşmadı',
   statusShort: 'Yürürlükte yeni bir kademeli emeklilik düzenlemesi yok',
@@ -61,6 +61,16 @@ export const KADEMELI_EMEKLILIK = Object.freeze({
       sourceLabel: 'TBMM Plan ve Bütçe Komisyonu iş listesi (2/4068)',
       reportUrl: 'https://www.ankaramasasi.com.tr/haber/2230497/yeni-parti-den-emeklilik-hamlesi-kademeli-emeklilik-teklifi-meclis-te',
       reportLabel: 'Teklif haberi (Ankara Masası)'
+    }),
+    Object.freeze({
+      date: '2026-11-03',
+      label: 'TBMM Plan ve Bütçe Komisyonu / Bakanlık bütçesi',
+      text: 'Çalışma ve Sosyal Güvenlik Bakanlığının 2027 bütçesi görüşülürken İYİ Parti Bursa Milletvekili Selçuk Türkoğlu kademeli emeklilik düzenlemesi yapılmasını istedi. CHP Ankara Milletvekili Semra Dinçer de 8 Eylül 1999 sonrası sigortalılar için hakkaniyetli bir kademeli geçiş çağrısında bulundu. Bunlar milletvekili talepleridir; yeni bir kanun teklifi veya hükümet kararı değildir.',
+      kind: 'advocacy',
+      sourceUrl: 'https://ankahaber.net/haber/tbmm-plan-ve-butce-komisyonu-iyi-partili-turkoglu-bakan-isikhan-a-sordu-emeklinin-maasina-ne-kadar-zam-yapacaksiniz-54bbd5d7',
+      sourceLabel: 'ANKA haberi (3 Kasım)',
+      reportUrl: 'https://vekilpedia.com/konusma/semra-dincer-2026-11-03-tutanak-metni',
+      reportLabel: 'Semra Dinçer komisyon konuşması'
     }),
     Object.freeze({
       date: '2026-11-03',
