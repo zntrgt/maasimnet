@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { EDITORIAL_AUTHORITY, EDITORIAL_REVIEWER, renderEditorialSignature } from '../content/editorial-authority.js';
+import { EDITORIAL_AUTHORITY, EDITORIAL_REVIEWER, renderEditorialSignature, renderEditorialReviewer } from '../content/editorial-authority.js';
 import { readPublishedPayrollAudit } from '../content/payroll-audit-report.js';
 import { htmlFiles, LD, types, isArticle, isPage, pageRoute, isSelfCanonical, HOME_POLICY_LINKS } from './apply-prompt14.js';
 
 export async function auditPrompt14(dist) {
   const audit = readPublishedPayrollAudit();
-  assert.ok(Object.values(EDITORIAL_REVIEWER).every(v => v === null), 'reviewer must remain empty until verified');
+  const { reviewedRoutes, ...identity } = EDITORIAL_REVIEWER;
+  if (reviewedRoutes.length === 0) assert.ok(Object.values(identity).every(v => v === null), 'reviewer identity must remain empty until verified');
   let signed=0, articles=0;
   const verifiedRoutes = new Set();
   const signature = renderEditorialSignature();
@@ -26,7 +27,10 @@ export async function auditPrompt14(dist) {
   };
   for (const file of await htmlFiles(dist)) {
     const html=await readFile(file,'utf8'),route=pageRoute(dist,file);
-    assert.doesNotMatch(html,/uzman\s+onaylı|Kontrol eden|schema\.org\/Person/i,route+': prohibited editorial claim');
+    assert.doesNotMatch(html,/uzman\s+onaylı|schema\.org\/Person/i,route+': prohibited editorial claim');
+    const expectedReviewer = isSelfCanonical(html,route) ? renderEditorialReviewer(route) : '';
+    if (!expectedReviewer) assert.doesNotMatch(html,/Kontrol eden|data-editorial-reviewer=/i,route+': unverified reviewer shown');
+    else assert.equal(html.split(expectedReviewer).length-1,1,route+': verified reviewer should occur once');
     for (const [,body] of html.matchAll(LD)) inspect(JSON.parse(body),route);
     for (const tag of html.match(/<meta\b[^>]*\bname=["']author["'][^>]*>/gi)||[]) assert.match(tag,/content="Maaşım.net Editör Ekibi"/,route+': personal author metadata');
     if (!isSelfCanonical(html,route)) continue;

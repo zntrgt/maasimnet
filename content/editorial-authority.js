@@ -28,7 +28,21 @@ export function editorialTeamSchema() {
 }
 
 // No verified individual reviewer is currently appointed. Populate only with verified data.
-export const EDITORIAL_REVIEWER = Object.freeze({ name: null, title: null, credential: null, profileUrl: null });
+export const EDITORIAL_REVIEWER = Object.freeze({
+  name: null, title: null, credential: null, profileUrl: null, reviewedRoutes: Object.freeze([])
+});
+
+// Only show a real reviewer on routes that the reviewer has actually checked.
+// To activate, fill verified identity/title and reviewedRoutes in the data above.
+export function renderEditorialReviewer(route, reviewer = EDITORIAL_REVIEWER) {
+  if (!reviewer.name && !reviewer.title && !reviewer.credential && !reviewer.profileUrl && reviewer.reviewedRoutes.length === 0) return '';
+  if (typeof reviewer.name !== 'string' || !reviewer.name.trim() ||
+      !['SMMM', 'YMM'].includes(reviewer.title) || !Array.isArray(reviewer.reviewedRoutes) ||
+      !reviewer.reviewedRoutes.length) throw new Error('Incomplete verified editorial reviewer data');
+  if (!reviewer.reviewedRoutes.includes(route)) return '';
+  const escape = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  return '<p data-editorial-reviewer="v1"><strong>Kontrol eden:</strong> ' + escape(reviewer.name) + ' (' + escape(reviewer.title) + ')</p>';
+}
 
 export function renderEditorialSignature() {
   const { paths, editorialTeam } = EDITORIAL_AUTHORITY;

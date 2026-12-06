@@ -1,6 +1,6 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { EDITORIAL_AUTHORITY, editorialTeamSchema, renderEditorialSignature } from '../content/editorial-authority.js';
+import { EDITORIAL_AUTHORITY, editorialTeamSchema, renderEditorialSignature, renderEditorialReviewer } from '../content/editorial-authority.js';
 import { canonicalOf } from '../content/html-attrs.js';
 
 export async function htmlFiles(dir) {
@@ -62,6 +62,11 @@ export function patchEditorialHtml(html, path, selfCanonical) {
     // Legacy bylines use the same class. Replace, rather than adding a second signature.
     const old = next.match(/<p\b[^>]*class=["']editorial-byline["'][^>]*>[\s\S]*?<\/p>/i)?.[0];
     next = old ? mustReplace(next, old, renderEditorialSignature(), path) : mustReplace(next, closing, renderEditorialSignature()+closing, path);
+  }
+  const reviewer = renderEditorialReviewer(path);
+  if (reviewer && !next.includes('data-editorial-reviewer="v1"')) {
+    const signature = renderEditorialSignature();
+    next = mustReplace(next, signature, signature + reviewer, path);
   }
   if (path === '/' && !next.includes('data-editorial-home-links="v1"')) {
     next = mustReplace(next, '</main>', HOME_POLICY_LINKS+'</main>', path);
