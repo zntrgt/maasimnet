@@ -7,7 +7,7 @@ const PATH = DATA.path;
 const URL = `${SITE}${PATH}`;
 const TITLE = 'Kademeli Emeklilik 2026: Son Durum, Tablo ve Hesaplama';
 const DESCRIPTION = 'Kademeli emeklilik çıktı mı? 1999-2008 girişliler için TBMM teklifleri, EMADDER yaş ve prim tablosu, SGK şartları ve senaryo hesaplama.';
-const AUTHOR_ID = `${SITE}/#editorial-team`;
+import { editorialTeamSchema } from '../content/editorial-authority.js';
 
 const esc = (value = '') => String(value)
   .replace(/&/g, '&amp;')
@@ -72,7 +72,7 @@ const faqs = [
   },
   {
     q: 'YENİ Parti’nin kademeli emeklilik teklifi geri çekildi mi?',
-    a: 'Evet. Haberlere göre YENİ Parti Burdur Milletvekili İzzet Akbulut’un 16 Kasım 2026’da sunduğu ve TBMM’de 2/4068 esas numarasıyla 18 Kasım’da Plan ve Bütçe Komisyonuna havale edilen teklif, TBMM komisyon listesinde “Geri Alındı – Geri Alındığı İçin İade” durumunda görünüyor; haberler geri alma tarihini 24 Kasım 2026 olarak veriyor. Teklif, 9 Eylül 1999-30 Nisan 2008 arasında ilk kez sigortalı olanlar için giriş yılına göre yıllık yaş kademeleri öneriyordu. Geri alınan teklif görüşülmez; komisyonda bekleyen kademeli emeklilik teklifi 2/3988 sayılı DEM Parti teklifidir.'
+    a: 'Evet. Haberlere göre YENİ Parti Burdur Milletvekili İzzet Akbulut’un 16 Kasım 2026’da sunduğu ve TBMM’de 2/4068 esas numarasıyla 18 Kasım’da Plan ve Bütçe Komisyonuna havale edilen teklif, TBMM komisyon listesinde “Geri Alındı – Geri Alındığı İçin İade” durumunda görünüyor; haberler geri alma tarihini 24 Kasım 2026 olarak veriyor. Teklif, 9 Eylül 1999-30 Nisan 2008 arasında ilk kez sigortalı olanlar için giriş yılına göre yıllık yaş kademeleri öneriyordu. Geri alınan teklif görüşülmez; 2/3988 sayılı DEM Parti teklifi ve daha önceki 2/2755 ile 2/2959 sayılı teklifler komisyondadır.'
   },
   {
     q: 'Kademeli emeklilik dosyası Erdoğan’ın önünde mi?',
@@ -123,7 +123,7 @@ const schema = {
       description: DESCRIPTION,
       url: URL,
       mainEntityOfPage: { '@id': `${URL}#page` },
-      author: { '@type': 'Organization', '@id': AUTHOR_ID, name: 'Maaşım.net Editoryal Ekibi' },
+      author: editorialTeamSchema(),
       publisher: { '@id': `${SITE}/#organization` },
       datePublished: DATA.publishedAt,
       dateModified: DATA.modifiedAt,
@@ -251,6 +251,20 @@ const page = `<!doctype html>
           <p>“Kademeli emeklilik gelecek mi?” ve “kademeli emeklilik ne zaman?” aramaları doğal olarak bir tarih arıyor. Fakat mevcut resmî verilerden belirli bir ay veya yıl çıkarmak mümkün değil. TBMM’ye sunulmuş teklifler olması yasama sürecinin başladığını gösterir; tekliflerin komisyonda bulunması ise kanunlaştıkları anlamına gelmez.</p>
           <p>Örneğin 5 Aralık 2024’te sunulan <strong>2/2755</strong> esas numaralı teklif, 8 Eylül 1999 ile 30 Nisan 2008 arasında sigorta başlangıcı bulunan kişiler için emeklilik prim ve yaş şartlarının kademeli uygulanmasını amaçlıyor. TBMM’nin güncel kaydında teklifin son durumu <strong>“Komisyonda”</strong>. <a href="${S.proposal2755}" target="_blank" rel="noopener noreferrer">2/2755 sayılı teklifin TBMM kaydı</a>.</p>
           <p>3 Mart 2025’te sunulan <strong>2/2959</strong> esas numaralı başka bir teklif ise prim ödeme gün sayılarının düşürülmesi ve işçi, memur ve sözleşmeli personele ilişkin kademeli düzenlemeler öngörüyor. Bu teklif de TBMM kayıtlarında komisyonda. <a href="${S.proposal2959}" target="_blank" rel="noopener noreferrer">2/2959 sayılı teklifin TBMM kaydı</a>.</p>
+          <h3 id="tbmm-teklifleri">TBMM kademeli emeklilik teklifleri: karşılaştırmalı durum</h3>
+          <div class="ke-table-wrap" role="region" aria-label="TBMM kademeli emeklilik teklifleri" tabindex="0">
+            <table class="ke-table">
+              <caption>Son kayıtlı kaynak kontrolü: ${esc(fmt(DATA.reviewedAt))}</caption>
+              <thead><tr><th scope="col">Esas numarası</th><th scope="col">Öneri</th><th scope="col">Durum</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><a href="${S.proposal2755}">2/2755</a></th><td>1999–2008 dönemi için kademeli yaş ve prim şartları</td><td>Komisyonda</td></tr>
+                <tr><th scope="row"><a href="${S.proposal2959}">2/2959</a></th><td>Prim günü ve kademeli emeklilik düzenlemeleri</td><td>Komisyonda</td></tr>
+                <tr><th scope="row"><a href="${S.proposal3988}">2/3988</a></th><td>Prim ve süre şartlarını sağlayıp yaş şartına takılanlar için aylık bağlanması önerisi</td><td>Komisyonda</td></tr>
+                <tr><th scope="row"><a href="${esc(S.proposal4068Withdrawn)}">2/4068</a></th><td>Haberlerde bildirilen giriş yılına göre yaş kademeleri</td><td>Geri alındı</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Bu dört kayıt yürürlükte bir emeklilik hakkı oluşturmaz. EMADDER tablosu ise ayrı bir dernek önerisidir.</p>
           <div class="ke-warning"><strong>Neden “gelecek” demiyoruz?</strong> Çünkü Meclis’e teklif sunulması, teklifin kabul edileceği veya aynı içerikle yasalaşacağı anlamına gelmez. Bu sayfada tahmin yerine mevcut hukuki aşamayı gösteriyoruz.</div>
         </section>
 
@@ -412,6 +426,7 @@ const page = `<!doctype html>
         <nav aria-label="İçindekiler">
           <a href="#cikti-mi">Kademeli emeklilik çıktı mı?</a>
           <a href="#gelecek-mi">Gelecek mi, ne zaman?</a>
+          <a href="#tbmm-teklifleri">TBMM tekliflerinin durumu</a>
           <a href="#2026">2026’da çıkacak mı?</a>
           <a href="#1999-2008">1999-2008 arası</a>
           <a href="#tablo">2026 tablosu var mı?</a>
