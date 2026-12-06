@@ -5,8 +5,8 @@ import { KADEMELI_EMEKLILIK as DATA } from '../content/kademeli-emeklilik.js';
 const SITE = 'https://maasim.net';
 const PATH = DATA.path;
 const URL = `${SITE}${PATH}`;
-const TITLE = 'Kademeli Emeklilik 2026 Son Durum';
-const DESCRIPTION = 'Kademeli emeklilik çıktı mı? EMADDER’ın 1999-2008 yaş ve prim günü öneri tablosu, kaynak PDF, TBMM teklifleri ve yürürlükteki SGK şartları.';
+const TITLE = 'Kademeli Emeklilik 2026: Son Durum, Tablo ve Hesaplama';
+const DESCRIPTION = 'Kademeli emeklilik çıktı mı? 1999-2008 girişliler için TBMM teklifleri, EMADDER yaş ve prim tablosu, SGK şartları ve senaryo hesaplama.';
 const AUTHOR_ID = `${SITE}/#editorial-team`;
 
 const esc = (value = '') => String(value)
@@ -137,6 +137,8 @@ const schema = {
       citation: [
         S.sgk4a,
         S.officialGazetteEyt,
+        S.proposal3988,
+        S.proposal4068Withdrawn,
         S.proposal2755,
         S.proposal2959,
         S.question37366,
@@ -220,7 +222,7 @@ const page = `<!doctype html>
     <header class="ke-hero">
       <span class="ke-eyebrow">Sürekli Güncellenen Dosya</span>
       <h1>${esc(TITLE)}</h1>
-      <p class="ke-lead">Kademeli emeklilik henüz yasalaşmadı. 2/3988 sayılı kanun teklifi TBMM’de komisyon aşamasında; 2/4068 sayılı teklif geri alındı.</p>
+      <p class="ke-lead"><time datetime="${DATA.reviewedAt}">${esc(fmt(DATA.reviewedAt))}</time> itibarıyla kademeli emeklilik henüz yasalaşmadı. 2/3988 sayılı kanun teklifi TBMM’de komisyon aşamasında; 2/4068 sayılı teklif geri alındı. 1999–2008 girişliler için yürürlükteki SGK şartlarını, EMADDER öneri tablosunu ve koşullu emeklilik senaryosunu karşılaştırabilirsiniz.</p>
 
       <div class="ke-status" aria-label="Kademeli emeklilik güncel durum">
         <div class="ke-status__main"><span>2026 güncel durum</span><strong>${esc(DATA.status)}</strong></div>
@@ -311,7 +313,7 @@ const page = `<!doctype html>
         </section>
 
         <section id="emadder-hesaplama">
-          <h2>EMADDER önerisine göre emeklilik hesaplama</h2>
+          <h2>Kademeli emeklilik hesaplama: EMADDER önerisi senaryosu</h2>
           <p id="emadder-scenario-note" class="ke-warning"><strong>EMADDER önerisi yasalaşmadı.</strong> Sonuç, önerideki şartlar aynen yürürlüğe girer ve size uygulanırsa yaş ve prim koşullarını ne zaman tamamlayabileceğinizi gösteren varsayımsal bir tarihtir. Kapsam, geçiş hükümleri ve yürürlük tarihi nihai yasaya bağlıdır.</p>
           <form id="emadder-scenario-form" aria-describedby="emadder-scenario-note">
             <p>Bu hesap 9 Eylül 1999–30 Nisan 2008 arasında ilk kez sigortalı olan 4/A (SSK) çalışanlarını kapsar. Girilen bilgiler tarayıcınızda işlenir.</p>
@@ -416,7 +418,8 @@ const page = `<!doctype html>
           <a href="#emadder-tablosu">EMADDER öneri tablosu</a>
           <a href="#kimleri-kapsar">Kimleri kapsar?</a>
           <a href="#emadder">EMADDER ne diyor?</a>
-          <a href="#gelismeler">Gelişmeler</a>
+          <a href="#gelismeler">TBMM son durum ve gelişmeler</a>
+          <a href="#emadder-hesaplama">Kademeli emeklilik hesaplama</a>
           <a href="#kaynaklar">Kaynaklar</a>
           <a href="#sss">SSS</a>
         </nav>
