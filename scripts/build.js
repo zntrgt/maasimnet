@@ -82,6 +82,7 @@ import { applyCalculationLinks } from './apply-calculation-links.js';
 import { applyAssetRevision } from './apply-asset-revision.js';
 import { applyAuditCopy } from './apply-audit-copy.js';
 import { applyStructuredData } from './apply-structured-data.js';
+import { applyPrompt14 } from './apply-prompt14.js';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const staticDir = join(root, 'static');
@@ -198,6 +199,7 @@ await applyEssentialCalculatorConsent(distDir);
 const sitemapResult = await normalizeSitemap(distDir);
 await applyPrompt9Semantics(distDir);
 await applyCalculationLinks(distDir);
+await applyPrompt14(distDir);
 const assetRevision = await applyAssetRevision(distDir);
 const proprietaryDataBlogs = originalDataResult.enhanced + secondaryOriginalDataResult.enhanced;
 

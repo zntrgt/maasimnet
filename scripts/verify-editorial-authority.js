@@ -8,6 +8,8 @@ import { indexableBlogPosts, blogOutputPath } from '../content/blog-manifest.js'
 
 const dist = join(process.cwd(), 'dist');
 const failures = [];
+const { auditPrompt14 } = await import('./verify-prompt14.js');
+await auditPrompt14(dist);
 
 function jsonLdNodes(html, label) {
   const nodes = [];
@@ -66,8 +68,8 @@ for (const post of indexableBlogPosts) {
 
   if (article.author?.['@type'] !== 'Organization') failures.push(`${post.slug}: author Organization değil`);
   if (article.author?.name !== EDITORIAL_AUTHORITY.editorialTeam.name) failures.push(`${post.slug}: author adı merkezi entity ile eşleşmiyor`);
-  if (article.author?.url !== EDITORIAL_AUTHORITY.editorialTeam.url) failures.push(`${post.slug}: author.url editoryal politika entity'sine gitmiyor`);
-  if (article.reviewedBy?.url !== EDITORIAL_AUTHORITY.editorialTeam.url) failures.push(`${post.slug}: reviewedBy merkezi editoryal entity ile eşleşmiyor`);
+  if (article.author?.url !== EDITORIAL_AUTHORITY.editorialTeam.url) failures.push(`${post.slug}: author.url kurumsal ekip sayfasına gitmiyor`);
+  if (article.reviewedBy !== undefined) failures.push(`${post.slug}: doğrulanmamış reviewedBy alanı`);
   if (article.publisher?.['@id'] !== EDITORIAL_AUTHORITY.site.organizationId) failures.push(`${post.slug}: publisher merkezi Organization @id kullanmıyor`);
   if (article.lastReviewed !== getPageMetadata(`/blog/${post.slug}/`).reviewedAt) failures.push(`${post.slug}: lastReviewed merkezi tarihle eşleşmiyor`);
 }

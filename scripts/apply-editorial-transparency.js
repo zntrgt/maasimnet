@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { indexableBlogPosts,blogRoute } from '../content/blog-manifest.js';
 import { GEO_CONTENT_ROUTES,getPageMetadata,formatSiteDateTr } from '../content/site-metadata.js';
-import { EDITORIAL_AUTHORITY } from '../content/editorial-authority.js';
+import { renderEditorialSignature } from '../content/editorial-authority.js';
 import { DATA_2026 } from '../src/data-2026.js';
 import { readPublishedPayrollAudit } from '../content/payroll-audit-report.js';
 import { DATA_2027 } from '../src/data-2027.js';
@@ -66,12 +66,10 @@ export function addTransparencyBlock(html,path,audit=readPublishedPayrollAudit()
  const basis=basisText(matches,path);
  const control=link('/test-raporu/',audit.passed+'/'+audit.total+' standart 2026 bordro sınır testi')+(audit.executedAt?' · Son kayıtlı başarılı test: '+time(audit.executedAt):'');
  const fields=[
- ['Hazırlayan',link('/editoryal-politika/',EDITORIAL_AUTHORITY.editorialTeam.name)],
  ['Dayanak',basis],
- ['Kontrol',control],
- ['Yöntem',link('/hesaplama-metodolojisi/','Hesaplama metodolojisi')]
+ ['Kontrol',control]
  ];
- const block='<section class="editorial-transparency" id="sayfa-kaynaklari" data-editorial-transparency="v1" aria-label="Yayın ve kaynak şeffaflığı"><h2>Yayın, kaynak ve kontrol bilgileri</h2><dl>'+fields.map(([l,v])=>row(l,v)).join('')+'</dl><details><summary>Kaynak belgeleri</summary>'+sourceRecords(matches.length ? matches : GENERAL_PAYROLL_SOURCES)+'</details><p>Bu araç resmî bordro veya vergi danışmanlığı yerine geçmez.</p><p>'+link('/kaynak-politikasi/','Kaynak politikası')+' · '+link('/iletisim/','Hata veya kaynak düzeltmesi bildir')+'</p></section>';
+ const block='<section class="editorial-transparency" id="sayfa-kaynaklari" data-editorial-transparency="v1" aria-label="Yayın ve kaynak şeffaflığı"><h2>Yayın, kaynak ve kontrol bilgileri</h2>'+renderEditorialSignature()+'<dl>'+fields.map(([l,v])=>row(l,v)).join('')+'</dl><details><summary>Kaynak belgeleri</summary>'+sourceRecords(matches.length ? matches : GENERAL_PAYROLL_SOURCES)+'</details><p>Bu araç resmî bordro veya vergi danışmanlığı yerine geçmez.</p><p>'+link('/editoryal-politika/','Editoryal politika')+' · '+link('/iletisim/','Hata veya kaynak düzeltmesi bildir')+'</p></section>';
  const at=html.lastIndexOf('</main>');
  const fallback=html.lastIndexOf('</article>');
  const i=at>=0?at:fallback;
