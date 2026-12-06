@@ -1,11 +1,15 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { readPublishedPayrollAudit } from '../content/payroll-audit-report.js';
+import { TRANSPARENCY_ROUTES, GENERAL_PAYROLL_SOURCES, exactSourceLinks } from './apply-editorial-transparency.js';
 import { EDITORIAL_AUTHORITY } from '../content/editorial-authority.js';
 import { SITE_METADATA, getPageMetadata } from '../content/site-metadata.js';
 import { indexableBlogPosts, blogOutputPath } from '../content/blog-manifest.js';
 
 const dist = join(process.cwd(), 'dist');
 const failures = [];
+const { auditPrompt14 } = await import('./verify-prompt14.js');
+await auditPrompt14(dist);
 
 function jsonLdNodes(html, label) {
   const nodes = [];
@@ -64,11 +68,58 @@ for (const post of indexableBlogPosts) {
 
   if (article.author?.['@type'] !== 'Organization') failures.push(`${post.slug}: author Organization değil`);
   if (article.author?.name !== EDITORIAL_AUTHORITY.editorialTeam.name) failures.push(`${post.slug}: author adı merkezi entity ile eşleşmiyor`);
-  if (article.author?.url !== EDITORIAL_AUTHORITY.editorialTeam.url) failures.push(`${post.slug}: author.url editoryal politika entity'sine gitmiyor`);
-  if (article.reviewedBy?.url !== EDITORIAL_AUTHORITY.editorialTeam.url) failures.push(`${post.slug}: reviewedBy merkezi editoryal entity ile eşleşmiyor`);
+  if (article.author?.url !== EDITORIAL_AUTHORITY.editorialTeam.url) failures.push(`${post.slug}: author.url kurumsal ekip sayfasına gitmiyor`);
+  if (article.reviewedBy !== undefined) failures.push(`${post.slug}: doğrulanmamış reviewedBy alanı`);
   if (article.publisher?.['@id'] !== EDITORIAL_AUTHORITY.site.organizationId) failures.push(`${post.slug}: publisher merkezi Organization @id kullanmıyor`);
   if (article.lastReviewed !== getPageMetadata(`/blog/${post.slug}/`).reviewedAt) failures.push(`${post.slug}: lastReviewed merkezi tarihle eşleşmiyor`);
 }
+
+const correctionPage = await readFile(join(dist, 'editoryal-politika', 'index.html'), 'utf8');
+const correctionSection = correctionPage.match(/<section\b[^>]*id="duzeltme-politikasi"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+for (const token of ['Düzeltme politikası', '5 iş günü içinde inceleriz', 'Bu süre inceleme içindir', 'href="/iletisim/"', 'mailto:iletisim@maasim.net', 'hassas kişisel veriler göndermeyin']) {
+  if (!correctionSection.includes(token)) failures.push('Düzeltme politikası: eksik ifade veya bağlantı: ' + token);
+}
+const contactPage = await readFile(join(dist, 'iletisim', 'index.html'), 'utf8');
+if (!contactPage.includes('5 iş günü içinde inceleriz') || !contactPage.includes('href="/editoryal-politika/#duzeltme-politikasi"')) failures.push('İletişim sayfası: düzeltme süresi veya politika bağlantısı eksik');
+
+const sitemap=await readFile(join(dist,'sitemap.xml'),'utf8');
+const llms=await readFile(join(dist,'llms.txt'),'utf8');
+for(const route of ['/editoryal-politika/','/kaynak-politikasi/']){
+ const html=await readFile(join(dist,route.slice(1),'index.html'),'utf8');
+ const meta=getPageMetadata(route);
+ const page=jsonLdNodes(html,route).find(n=>n.url===EDITORIAL_AUTHORITY.site.origin+route&&hasType(n,'WebPage'));
+ if(page?.datePublished!==meta.publishedAt||page?.dateModified!==meta.modifiedAt)failures.push(route+': politika tarihleri merkezi kayıtla uyuşmuyor');
+ if(!sitemap.includes('<loc>https://maasim.net'+route+'</loc>')||!llms.includes('(https://maasim.net'+route+')'))failures.push(route+': sitemap/llms kaydı eksik');
+}
+const report=await readFile(join(dist,'test-raporu','index.html'),'utf8');
+const auditDate=report.match(/<time data-payroll-audit-run datetime="([^"]+)">/)?.[1];
+const audit=readPublishedPayrollAudit();
+if(auditDate!==audit.executedAt) failures.push('Test raporundaki tarih kayıtlı başarılı test tarihiyle uyuşmuyor');
+for(const route of TRANSPARENCY_ROUTES){
+ const html=await readFile(join(dist,route.replace(/^\/+|\/+$/g,''),'index.html'),'utf8');
+ const block=html.match(/<section\b[^>]*data-editorial-transparency="v1"[^>]*>[\s\S]*?<\/section>/i)?.[0]||'';
+ const meta=getPageMetadata(route);
+ for(const token of ['Hazırlayan',EDITORIAL_AUTHORITY.editorialTeam.name,'Dayanak','Kontrol','Yöntem','Kaynak belgeleri','href="/iletisim/"','href="/hesaplama-metodolojisi/"','href="/test-raporu/"',audit.passed+'/'+audit.total+' standart 2026 bordro sınır testi','Son kayıtlı başarılı test: <time datetime="'+audit.executedAt+'"','Bu araç resmî bordro veya vergi danışmanlığı yerine geçmez.'])if(!block.includes(token))failures.push(route+': A14 şeffaflık alanı eksik: '+token);
+ if(/Ayrı kayıt bulunmuyor|yayımlanmamıştır|yayımlanmıyor|bağımsız teknik inceleme onayı değildir|tam değişiklik geçmişi yayımlanmıyor/i.test(block)) failures.push(route+': olumsuz eski metin kaldı');
+ // Prompt 7: test the final HTML, not only the source template.
+ if(/central-kurus-engine|Sayfaya özgü kaynaklar|Sayfadaki konuya özgü kaynak bağlantılarını inceleyebilirsin\./i.test(block)) failures.push(route+': eski kaynak veya motor kodu metni kaldı');
+ const basis=block.match(/<dt>Dayanak<\/dt><dd>([\s\S]*?)<\/dd>/)?.[1]||'';
+ const plainBasis=basis.replace(/<[^>]+>/g,'').trim();
+ if(!/tarafından yayımlanan .*belgeler/.test(plainBasis)||!/<a\b[^>]*href="/.test(basis)) failures.push(route+': Dayanak doğal, bağlantılı kaynak cümlesi olmalı');
+ const policyLinks=[...block.matchAll(/<a\b[^>]*href=["']\/kaynak-politikasi\/["'][^>]*>/gi)];
+ if(policyLinks.length!==1) failures.push(route+': kaynak politikası bağlantısı blokta tam bir kez bulunmalı');
+ const matches=exactSourceLinks(html.replace(block,''));
+ const expectedSources=matches.length?matches:GENERAL_PAYROLL_SOURCES;
+ const linksOf=value=>new Set([...value.matchAll(/<a\b[^>]*href=["']([^"']+)["']/gi)].map(m=>m[1].replace(/&amp;/g,'&')));
+ const blockLinks=linksOf(block),basisLinks=linksOf(basis);
+ for(const source of expectedSources)if(!blockLinks.has(source.url)) failures.push(route+': kaynak belge bağlantısı eksik: '+source.url);
+ if(!matches.length){
+   if(plainBasis!=='ÇSGB, GİB ve SGK tarafından yayımlanan 2026 bordro belgeleri (genel başvuru kaynakları).') failures.push(route+': genel kaynak dayanağı yanlış');
+   for(const source of GENERAL_PAYROLL_SOURCES)if(!basisLinks.has(source.url)) failures.push(route+': genel Dayanak bağlantısı eksik: '+source.url);
+ }
+
+}
+console.log('A14 şeffaflık kontrolü: '+TRANSPARENCY_ROUTES.length+' sayfa.');
 
 if (failures.length) {
   console.error('Editoryal otorite doğrulaması başarısız:\n- ' + failures.join('\n- '));

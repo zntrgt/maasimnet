@@ -23,7 +23,7 @@ const EMPLOYER_OPTIONS = `<details class="employer-options">
 <p class="mt-2 text-[10px] leading-relaxed text-white/45">Bu seçim net maaşı etkilemez; yalnızca işveren maliyetini değiştirir. Emekli çalışan seçildiğinde SGDP otomatik uygulanır.</p>
 <div class="employer-cost-result">
 <span>Aylık ortalama işveren maliyeti</span>
-<strong id="stat-avg-cost">0,00 ₺</strong>
+<strong id="stat-avg-cost">—</strong>
 <small id="detail-avg-cost">Yıllık toplam işveren maliyeti ÷ 12</small>
 </div>
 </div>
@@ -32,8 +32,8 @@ const EMPLOYER_OPTIONS = `<details class="employer-options">
 const REPRESENTATIVE_GROSS = `<!-- Netten brüte modunda tek temsili brüt -->
 <section class="representative-gross" id="representative-gross" hidden aria-live="polite">
   <p>Ortalama Brüt</p>
-  <strong id="representative-gross-value">0,00 ₺</strong>
-  <span id="representative-gross-note">Bu neti tutmak için ortalama brüt yaklaşık 0,00 ₺; aylara göre değişir.</span>
+  <strong id="representative-gross-value">—</strong>
+  <span id="representative-gross-note">Hedef net maaşını girerek gerekli brüt tutarı hesapla.</span>
   <button type="button" id="toggle-net-gross-table" class="secondary-toggle" onclick="toggleNetGrossTable()" aria-expanded="false">Aylık brüt dağılımını göster</button>
 </section>`;
 
@@ -70,10 +70,11 @@ function buildMetricHierarchy(metricsBlock) {
         </div>
       </details>
     </div>
-    <h3 id="stat-avg-net">0,00 ₺</h3>
-    <p id="stat-avg-net-context">Bu maaşla yıl ortalaması net 0,00 ₺, ilk ay 0,00 ₺.</p>
+    <p id="stat-avg-net" class="metric-value">—</p>
+    <p id="stat-hero-gross" hidden aria-live="polite">—</p>
+    <p id="stat-avg-net-context">Maaşını gir, 12 aylık tablo burada görünsün.</p>
   </article>
-  <details class="secondary-metrics" open>
+  <details class="secondary-metrics">
     <summary>
       <span class="secondary-metrics__heading">
         <strong>Detaylı maaş özeti</strong>
@@ -153,6 +154,7 @@ function togglePayrollDetail(monthIndex) {`
 
   csvButton.disabled = !hasValidResult;
   csvButton.setAttribute('aria-disabled', String(!hasValidResult));
+  document.getElementById('stat-avg-net-context').dataset.januaryNet = formatCurrency(januaryNet);
   document.getElementById('stat-avg-net-context').textContent = \`Bu maaşla yıl ortalaması net \${formatCurrency(averageNet)}, ilk ay \${formatCurrency(januaryNet)}.\`;
   document.getElementById('representative-gross-value').textContent = formatCurrency(averageGross);
   document.getElementById('representative-gross-note').textContent = \`Bu neti tutmak için ortalama brüt yaklaşık \${formatCurrency(averageGross)}; aylara göre değişir.\`;`

@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   test-build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
@@ -44,6 +44,9 @@ jobs:
 
       - name: Verify centralized content dates
         run: npm run verify:content-dates
+
+      - name: Verify structured data and technical SEO
+        run: npm run verify:structured-data && npm run verify:technical-seo && npm run verify:query-ownership
 
       - name: Verify Search, AI visibility and GA4 dashboard contract
         run: npm run verify:growth-dashboard
@@ -106,7 +109,7 @@ jobs:
         run: npm run verify:home-seo-2026
 
       - name: Verify calculator discovery and SEO internal linking
-        run: npm run verify:calculator-discovery
+        run: npm run verify:calculator-discovery && npm run verify:contextual-links
 
       - name: Verify sitewide layout safety
         run: npm run verify:layout
@@ -116,6 +119,19 @@ jobs:
 
       - name: Verify mobile calculator UX contract
         run: npm run verify:mobile-ux
+
+      - name: Verify 2027 salary estimate and YDO scenarios
+        run: npm run verify:2027-estimate
+
+      - name: Verify isolated 2027 announcement builds
+        run: npm run verify:2027-announcement-build
+
+      - name: Verify shareable calculation links in Chromium
+        run: |
+          workdir="$(mktemp -d)"
+          npm install --prefix "$workdir" --no-audit --no-fund playwright@1.55.0
+          "$workdir/node_modules/.bin/playwright" install chromium
+          NODE_PATH="$workdir/node_modules" node scripts/verify-calculation-links-browser.js
 
       - name: Smoke test generated output
         run: npm run smoke

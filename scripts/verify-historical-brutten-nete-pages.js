@@ -25,7 +25,7 @@ for (const year of years) {
   }
 
   const targetHtml = await readFile(join(dist, `${year}-maas-hesaplama`, 'index.html'), 'utf8');
-  if (!targetHtml.includes(`<title>${year} Maaş Hesaplama | Brütten Nete`)) {
+  if (!targetHtml.includes(`<title>${year} Maaş Hesaplama: Brütten Nete ve Netten Brüte`)) {
     throw new Error(`${year} hedef sayfa başlığı hatalı`);
   }
 }

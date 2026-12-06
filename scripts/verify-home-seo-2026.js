@@ -31,7 +31,7 @@ function assertMeta({ attr, key, content, message }) {
 }
 
 assert.match(html, new RegExp(`<title>${titleHtml.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<\\/title>`), 'Ana sayfa title 2026 maaş hesaplama query ownership ile başlamalı.');
-assert.match(html, /<h1>Maaşını hesapla<\/h1>/, 'Ana sayfa H1 kullanıcıya doğrudan ve humanize konuşmalı.');
+assert.match(html, /<h1>Maaş Hesaplama 2026: Brütten Nete ve Netten Brüte<\/h1>/, 'Ana sayfa H1 kullanıcıya doğrudan ve humanize konuşmalı.');
 assertMeta({ attr: 'name', key: 'description', content: description, message: 'Ana sayfa meta description 2026 brüt/net niyetini açıklamalı.' });
 assertMeta({ attr: 'property', key: 'og:title', content: titleText, message: 'OG title ana SEO title ile aynı olmalı.' });
 assertMeta({ attr: 'property', key: 'og:description', content: description, message: 'OG description ana meta description ile aynı olmalı.' });

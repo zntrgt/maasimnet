@@ -59,7 +59,6 @@ const policyHtml = `<!doctype html>
   <main class="policy-shell"><article class="policy-card">
     <p><a href="/">← Maaşım.net ana sayfa</a></p>
     <h1>Çerez Politikası</h1>
-    <p><strong>Son güncelleme: 30 Temmuz 2026</strong></p>
     <p>Bu politika, Maaşım.net üzerinde kullanılan çerezler ve benzeri araçların hangi amaçlarla kullanıldığını, hangi sağlayıcılar tarafından yerleştirildiğini ve tercihlerinizi nasıl yönetebileceğinizi açıklar.</p>
 
     <h2>1. Çerez kategorileri</h2>
@@ -70,8 +69,8 @@ const policyHtml = `<!doctype html>
     <div class="declaration-shell">${cookieDeclarationScript}</div>
 
     <h2>3. Tercihlerinizi değiştirme</h2>
-    <p>Sayfanın sol altındaki gizlilik düğmesini veya aşağıdaki bağlantıyı kullanarak izin tercihlerinizi istediğiniz zaman değiştirebilir ya da geri çekebilirsiniz.</p>
-    <div class="policy-actions"><a class="policy-button" href="#cookie-declaration" data-cookiebot-renew>Çerez tercihlerini aç</a></div>
+    <p>Aşağıdaki bağlantıyı kullanarak izin tercihlerinizi istediğiniz zaman değiştirebilir ya da geri çekebilirsiniz.</p>
+    <div class="policy-actions" id="cookie-preferences"><a class="policy-button" href="#cookie-preferences" data-cookiebot-renew>Çerez tercihlerini aç</a><p id="cookie-preferences-status" role="status" aria-live="polite">Tercih penceresi açılmazsa sayfayı yenileyip tekrar deneyin. İstatistik ve reklam izinleri siz onaylamadan etkinleştirilmez.</p></div>
 
     <h2>4. Google ve IAB izin sinyalleri</h2>
     <p>Google Consent Mode v2 izinleri başlangıçta reddedilmiş olarak ayarlanır. Analitik ve reklam etiketleri, Cookiebot üzerinden yaptığınız tercihlere göre çalışır. Güvenlik amaçlı depolama her zaman etkin kalır.</p>
@@ -80,7 +79,7 @@ const policyHtml = `<!doctype html>
     <h2>5. Politika güncellemeleri</h2>
     <p>Kullanılan araçlar, sağlayıcılar veya hukuki gereklilikler değiştiğinde bu politika güncellenebilir. Güncel tarih sayfanın üst kısmında gösterilir.</p>
   </article></main>
-  <script src="/assets/site-shell.js" defer></script>
+  <script src="/assets/site-shell.js" defer data-cookieconsent="ignore"></script>
 </body>
 </html>`;
 
@@ -106,6 +105,27 @@ function injectFooterControls(html) {
     html = html.replace(/(<a href="\/cerez-politikasi\/">Çerez Politikası<\/a>)/i, '$1<a href="/cerez-politikasi/#cookie-declaration" data-cookiebot-renew>Çerez Tercihleri</a>');
   }
   return html;
+}
+
+// Only first-party calculator/UI code that must run with optional consent denied.
+const essentialCalculatorScripts = new Set([
+  'app.js', 'estimate-2027.js', 'fintech-ui.js', 'tax-chart-tooltips.js',
+  'mobile-calculator-ux.js', 'humanized-ux.js'
+]);
+
+export function markConsentIndependentCalculatorScripts(html) {
+  return html.replace(/<script\b[^>]*>/gi, tag => {
+    const asset = tag.match(/\ssrc=["']\/assets\/([^?"']+)(?:\?[^"']*)?["']/i)?.[1];
+    if (!essentialCalculatorScripts.has(asset) || /\sdata-cookieconsent=/i.test(tag)) return tag;
+    return tag.replace(/>$/, ' data-cookieconsent="ignore">');
+  });
+}
+
+export async function applyEssentialCalculatorConsent(dist) {
+  for (const path of [join(dist, 'index.html'), join(dist, '2027-maas-hesaplama', 'index.html')]) {
+    const html = await readFile(path, 'utf8');
+    await writeFile(path, markConsentIndependentCalculatorScripts(html));
+  }
 }
 
 export async function applyConsentManagement(dist) {

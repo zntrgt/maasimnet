@@ -1,7 +1,8 @@
-import { calculateMinimumWage2026 } from './minimum-wage-engine.js';
+import { DATA_2027 } from './data-2027.js';
+import { calculateMinimumWage2026, calculateMinimumWage2027 } from './minimum-wage-engine.js';
 
 const moneyFormatter = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 2, maximumFractionDigits: 2 });
-function formatMoney(kurus) { return moneyFormatter.format(kurus / 100); }
+function formatMoney(kurus) { return Number.isSafeInteger(kurus)?moneyFormatter.format(kurus / 100):'—'; }
 function setText(root, selector, value) { const node = root.querySelector(selector); if (node) node.textContent = value; }
 
 function render(root, result) {
@@ -31,19 +32,20 @@ export function sendMinimumWageCalculatorEvent() {
 
 if (typeof document !== 'undefined') {
   for (const root of document.querySelectorAll('[data-minimum-wage-calculator]')) {
+    const calculate = root.dataset.wageYear==='2027' ? options=>calculateMinimumWage2027(DATA_2027.minimumWage,options) : calculateMinimumWage2026;
     const form = root.querySelector('form');
     if (!form) continue;
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const months = Number(form.elements.namedItem('months')?.value || 1);
       try {
-        render(root, calculateMinimumWage2026({ months }));
+        render(root, calculate({ months }));
         sendMinimumWageCalculatorEvent();
       } catch (error) {
         const node = root.querySelector('[data-calculator-error]');
         if (node) { node.hidden = false; node.textContent = error instanceof Error ? error.message : 'Hesaplama sırasında bir hata oluştu.'; }
       }
     });
-    render(root, calculateMinimumWage2026({ months: 1 }));
+    render(root, calculate({ months: 1 }));
   }
 }

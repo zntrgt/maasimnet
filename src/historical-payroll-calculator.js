@@ -5,13 +5,13 @@ import {
   historicalPayrollSummary,
   solveHistoricalGrossForNet
 } from './historical-payroll-engine.js';
-import { getHistoricalPayrollData, getHistoricalPeriod } from './historical-payroll-data.js';
+import { getHistoricalPayrollData } from './historical-payroll-data.js';
 
-const money = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const integer = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
 const monthNames = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 
-function formatKurus(value) { return money.format(value / 100); }
+function formatKurus(value) { return money.format(value / 100)+' TL'; }
 function toKurus(input) { return Math.round(parseTurkishMoney(input.value) * 100); }
 function rateLabel(rates = []) { return rates.length ? rates.map((rate) => `%${integer.format(rate / 10_000)}`).join(' → ') : '—'; }
 
@@ -25,7 +25,8 @@ function init(root) {
   const agiSelect = root.querySelector('[name="agi_option"]');
   const results = root.querySelector('[data-historical-results]');
   const error = root.querySelector('[data-historical-error]');
-  const tbody = root.querySelector('[data-historical-table]');
+  const tbody = root.closest('main').querySelector('[data-historical-table]');
+  const exampleNote=root.closest('main').querySelector('[data-historical-example-note]');
   const copyButton = root.querySelector('[data-copy-historical]');
   const amountLabel = root.querySelector('[data-amount-label]');
   const secondHelper = root.querySelector('[data-second-helper]');
@@ -60,6 +61,9 @@ function init(root) {
     error.textContent = message;
     error.hidden = false;
     results.hidden = true;
+    tbody.innerHTML='';
+    lastResult=null;
+    if(exampleNote)exampleNote.textContent='Geçerli ücret girip yeniden hesaplayın.';
   }
 
   form.addEventListener('submit', (event) => {
@@ -94,6 +98,7 @@ function init(root) {
       ? `Dikkat: ${belowMinimumMonths.join(', ')} aylarında hesaplanan brüt tutar o dönemin tam zamanlı asgari ücretinin altında.`
       : `${year} tam zamanlı asgari ücret tabanı açısından ay bazında uyarı yok.`;
     renderRows(rows);
+    if(exampleNote)exampleNote.textContent='Girilen ücret ve seçilen hesap yönüyle hesaplanan 12 aylık bordro.';
     results.hidden = false;
     lastResult = { year, rows, summary, direction: direction(), belowMinimumMonths, grossValues };
   });
@@ -112,16 +117,11 @@ function init(root) {
     }
   });
 
-  const january = getHistoricalPeriod(year, 0);
-  root.querySelector('[data-official-minimum]').textContent = `${formatKurus(january.minimumGrossKurus)} brüt · ${formatKurus(january.referenceMinimumNetKurus)} net`;
-  const july = getHistoricalPeriod(year, 6);
-  const julyBox = root.querySelector('[data-official-minimum-july]');
-  if (julyBox) {
-    if (july.minimumGrossKurus !== january.minimumGrossKurus) {
-      julyBox.hidden = false;
-      const julyValue = julyBox.querySelector('strong');
-      if (julyValue) julyValue.textContent = `${formatKurus(july.minimumGrossKurus)} brüt · ${formatKurus(july.referenceMinimumNetKurus)} net`;
-    } else julyBox.hidden = true;
+  // Initial form and table are already rendered by the same engine on build.
+  // Submit the initial example once to synchronize result copying and form state.
+  if(firstInput.value.trim()){
+    form.requestSubmit();
+    if(exampleNote)exampleNote.textContent='Başlangıçta örnek brüt ücret ile hesaplanan 12 aylık bordro gösterilir. Kendi ücretinizi girip hesaplayabilirsiniz.';
   }
 }
 

@@ -124,3 +124,18 @@ test('net-to-gross historical solver reproduces a fixed target net within one ku
     for (const row of result.rows) assert.ok(Math.abs(row.netKurus - targetNetKurus) <= 1, `${year}/${row.month + 1}`);
   }
 });
+
+import { historicalExamples, historicalDefaultRows } from '../scripts/add-historical-payroll-calculators.js';
+import { HISTORICAL_WAGE_RATES,getHistoricalParameterSources } from '../src/historical-payroll-data.js';
+test('Prompt 13 all six years derive examples, period values and sources from historical records',()=>{
+ assert.equal(HISTORICAL_WAGE_RATES.stampTaxPpm,7590);
+ for(const year of [2024,2020,2021,2022,2023,2025]){
+   const data=HISTORICAL_PAYROLL_DATA[year],examples=historicalExamples(year),source=getHistoricalParameterSources(year);
+   assert.equal(examples.length,3);assert.equal(source.pek.length,data.periods.length);
+   assert.ok(examples[2].first>examples[1].first&&examples[1].first>examples[0].first);
+   for(const p of data.periods)assert.equal(p.sgkFloorKurus,p.minimumGrossKurus);
+   for(const row of examples[0].rows)assert.equal(row.netKurus,row.referenceMinimumNetKurus);
+   for(const e of examples){assert.equal(e.rows.length,12);assert.deepEqual(e.rows,calculateHistoricalPayrollYear({year,grossKurusByMonth:buildHistoricalHalfYearValues(e.first,e.second)}));}
+   assert.equal([...historicalDefaultRows(year).matchAll(/<tr>/g)].length,12);
+ }
+});

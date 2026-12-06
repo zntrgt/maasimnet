@@ -3,20 +3,28 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_METADATA } from '../content/site-metadata.js';
 import { renderBonusScenario } from './render-bonus-scenario.js';
+import { applyScenarioComparisons } from './apply-scenario-comparisons.js';
 import { renderScenarioPages } from './render-scenarios.js';
 import { applyResultHierarchy } from './apply-result-hierarchy.js';
 import { applyDashboardLayout } from './apply-dashboard-layout.js';
 import { applyMetricCardStandard } from './apply-metric-card-standard.js';
 import { applyTaxBracketColumn } from './apply-tax-bracket-column.js';
 import { renderBlog } from './render-blog.js';
+import { applyPrompt8Consolidation } from './apply-prompt8-consolidation.js';
 import { applyEditorialEntityAndClusters } from './apply-editorial-entity-and-clusters.js';
 import { applyBlogImages } from './apply-blog-images.js';
 import { normalizeBlogIndexImages } from './normalize-blog-index-images.js';
 import { applyBlogOriginalData } from './apply-blog-original-data.js';
 import { applyBlogOriginalDataSecondary } from './apply-blog-original-data-secondary.js';
 import { add2027EstimateCalculator } from './add-2027-estimate-calculator.js';
-import { apply2027QueryOwnership } from './apply-2027-query-ownership.js';
+import { addTaxBracketCalculator } from './add-tax-bracket-calculator.js';
+import { addEmployerCostCalculator } from './add-employer-cost-calculator.js';
+import { addAnnualDataHub } from './add-annual-data-hub.js';
+import { apply2027QueryOwnership, promote2027HomeLink } from './apply-2027-query-ownership.js';
 import { addOfferComparison } from './add-offer-comparison.js';
+import { addDailyWage } from './add-daily-wage.js';
+import { addTemporaryBenefit } from './add-temporary-benefit.js';
+import { addNetSalarySeverance } from './add-net-salary-severance.js';
 import { addTerminationCalculators } from './add-termination-calculators.js';
 import { addUnemploymentCalculator } from './add-unemployment-calculator.js';
 import { addRetirementCalculator } from './add-retirement-calculator.js';
@@ -35,6 +43,7 @@ import { applyWorktimeFreshness } from './apply-worktime-freshness.js';
 import { addHistoricalPayrollCalculators } from './add-historical-payroll-calculators.js';
 import { applyHistoricalPayrollFreshness } from './apply-historical-payroll-freshness.js';
 import { addContactPage } from './add-contact-page.js';
+import { applyEditorialTransparency } from './apply-editorial-transparency.js';
 import { addEditorialAuthority } from './add-editorial-authority.js';
 import { addKademeliEmeklilik } from './add-kademeli-emeklilik.js';
 import { applyP0Architecture } from './apply-p0-architecture.js';
@@ -46,13 +55,14 @@ import { applyTierCDiscovery } from './apply-tier-c-discovery.js';
 import { applyHistoricalPayrollDiscovery } from './apply-historical-payroll-discovery.js';
 import { applyCalculatorHubFreshness } from './apply-calculator-hub-freshness.js';
 import { applyCalculatorNavLink } from './apply-calculator-nav-link.js';
-import { applyConsentManagement } from './apply-consent-management.js';
+import { applyConsentManagement, applyEssentialCalculatorConsent } from './apply-consent-management.js';
 import { applyGoogleTags } from './apply-google-tags.js';
 import { applyAdSlots } from './apply-ad-slots.js';
 import { applyOfficialFacts } from './apply-official-facts.js';
 import { applyGuideConsolidation } from './apply-guide-consolidation.js';
 import { removeInternalCopy } from './remove-internal-copy.js';
 import { normalizeSitemap } from './normalize-sitemap.js';
+import { addGeoAnswers } from './add-geo-answers.js';
 import { applyContentDates } from './apply-content-dates.js';
 import { applyLighthouseFixes } from './apply-lighthouse-fixes.js';
 import { applyAccessibilityPolish } from './apply-accessibility-polish.js';
@@ -67,9 +77,12 @@ import { fixCalculatorAnalyticsInputReset } from './fix-calculator-analytics-inp
 import { applyCalculatorFlowFixes } from './apply-calculator-flow-fixes.js';
 import { applyEmptyInitialCalculatorState } from './apply-empty-initial-calculator-state.js';
 import { applyMetaDescriptionQuality } from './apply-meta-description-quality.js';
+import { applyPrompt9Semantics } from './apply-prompt9-semantics.js';
+import { applyCalculationLinks } from './apply-calculation-links.js';
 import { applyAssetRevision } from './apply-asset-revision.js';
 import { applyAuditCopy } from './apply-audit-copy.js';
 import { applyStructuredData } from './apply-structured-data.js';
+import { applyPrompt14 } from './apply-prompt14.js';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const staticDir = join(root, 'static');
@@ -87,10 +100,10 @@ await mkdir(assetsDir, { recursive: true });
 
 for (const file of [
   'app.js','data-2026.js','parameters-2026.js','payroll-engine.js','mobile-payroll-view.js',
-  'calculator-actions.js','calculator-analytics.js','money-input.js','payroll-change-reasons.js','contact-form.js',
-  'estimate-2027.js','offer-comparison.js','termination-engine.js','termination-calculators.js','termination-calculators.css',
+  'calculator-actions.js','calculation-link.js','calculator-analytics.js','money-input.js','payroll-change-reasons.js','contact-form.js',
+  'tax-bracket-engine.js','tax-bracket-calculator.js','employer-cost-engine.js','employer-cost-calculator.js','estimate-2027.js','data-2027.js','offer-comparison.js','daily-wage-engine.js','daily-wage-calculator.js','temporary-benefit-engine.js','temporary-benefit-calculator.js','net-salary-severance-engine.js','net-salary-severance-calculator.js','termination-engine.js','termination-calculators.js','termination-calculators.css',
   'unemployment-engine.js','unemployment-calculator.js','unemployment-calculator.css',
-  'retirement-engine.js','retirement-calculator.js','retirement-calculator.css',
+  'retirement-engine.js','emadder-scenario.js','retirement-calculator.js','retirement-calculator.css',
   'retired-worker-engine.js','rw-calculator.js','rw-calculator.css',
   'rent-engine.js','rent-calculator.js','rent-calculator.css',
   'borrowing-engine.js','borrowing-calculator.js','borrowing-calculator.css',
@@ -114,13 +127,15 @@ await applyTaxBracketColumn(distDir);
 const scenarioResult = await renderScenarioPages(distDir);
 await renderBonusScenario(distDir);
 await renderBlog(distDir);
-const topicClusterResult = await applyEditorialEntityAndClusters(distDir);
 const blogImageResult = await applyBlogImages(distDir);
 const originalDataResult = await applyBlogOriginalData(distDir);
 const secondaryOriginalDataResult = await applyBlogOriginalDataSecondary(distDir);
 await add2027EstimateCalculator(distDir);
 await addOfferComparison(distDir);
 const terminationResult = await addTerminationCalculators(distDir);
+await addNetSalarySeverance(distDir);
+await addTemporaryBenefit(distDir);
+await addDailyWage(distDir);
 const unemploymentResult = await addUnemploymentCalculator(distDir);
 await addRetirementCalculator(distDir);
 await addRetiredWorkerCalculator(distDir);
@@ -139,6 +154,9 @@ const historicalPayrollResult = await addHistoricalPayrollCalculators(distDir);
 await applyHistoricalPayrollFreshness(distDir);
 await addContactPage(distDir);
 await applyP0Architecture(distDir);
+await addAnnualDataHub(distDir);
+await addEmployerCostCalculator(distDir);
+await addTaxBracketCalculator(distDir);
 const editorialAuthorityResult = await addEditorialAuthority(distDir);
 await addKademeliEmeklilik(distDir);
 await addHomeFreshness(distDir);
@@ -165,13 +183,23 @@ await mergeCriticalCss(distDir);
 await inlineHomeCss(distDir);
 await applyContrastGuard(distDir);
 await applyAuditCopy(distDir);
-await applyContentDates(distDir);
+await addGeoAnswers(distDir);
+await applyScenarioComparisons(distDir);
+await applyPrompt8Consolidation(distDir);
+const topicClusterResult = await applyEditorialEntityAndClusters(distDir);
 const metaDescriptionResult = await applyMetaDescriptionQuality(distDir);
 await applyOfficialFacts(distDir);
 await applyGuideConsolidation(distDir);
 await applyStructuredData(distDir);
+await applyEditorialTransparency(distDir, payrollAudit);
+await applyContentDates(distDir);
+await promote2027HomeLink(distDir);
 await applyAdSlots(distDir);
+await applyEssentialCalculatorConsent(distDir);
 const sitemapResult = await normalizeSitemap(distDir);
+await applyPrompt9Semantics(distDir);
+await applyCalculationLinks(distDir);
+await applyPrompt14(distDir);
 const assetRevision = await applyAssetRevision(distDir);
 const proprietaryDataBlogs = originalDataResult.enhanced + secondaryOriginalDataResult.enhanced;
 

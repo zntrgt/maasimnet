@@ -1,5 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { DATA_2026 } from '../src/data-2026.js';
+import { runPayrollAudit } from '../src/payroll-audit.js';
 
 const root = process.cwd();
 const dist = join(root, 'dist');
@@ -25,8 +27,8 @@ const requiredHtml = [
   'data-enterprise-hero="v2"',
   'data-enterprise-trust="v2"',
   'data-fintech-first-paint="v2"',
-  '<h1>Maaşını hesapla</h1>',
-  '2026 mevzuatı kontrol edildi',
+  '<h1>Maaş Hesaplama 2026: Brütten Nete ve Netten Brüte</h1>',
+  'Bu hesap neye dayanıyor?',
   'class="calculator-layout',
   'class="calculator-results-column"',
   'class="calculator-table-full"',
@@ -180,3 +182,24 @@ if (!css.includes('@media (max-width: 700px)')) throw new Error('Enterprise UI m
 if (!css.includes('@media (prefers-reduced-motion: reduce)')) throw new Error('Reduced-motion erişilebilirlik kuralı eksik.');
 
 console.log('Enterprise fintech UI v2 doğrulandı: revisioned app graph, first-paint beyaz shell, desktop/mobile, humanized hero, hızlı tutar etkileşimi, aylık net hover/focus/tap tooltipleri, result-state sync, live output, paylaşım, trust ve sitewide token sistemi.');
+
+for (const token of ['id="stat-hero-gross"', 'id="stat-avg-net"', 'id="toggle-net-gross-table"']) {
+  if (!html.includes(token)) throw new Error('A4 sonuç işareti eksik: '+token);
+}
+if (/<details class="secondary-metrics"[^>]*\bopen\b/.test(html)) throw new Error('A4 detaylar ilk açılışta kapalı olmalı.');
+for (const token of ["hero.dataset.resultMode = grossMode ? 'gross' : 'net'", "netValue.hidden = !grossMode", "grossValue.hidden = grossMode || !valid", "toggle.hidden = grossMode || !valid", "context.dataset.januaryNet", "Gerekli aylık ortalama brüt maaş", "secondary.removeAttribute('open')"]) {
+  if (!humanizedJs.includes(token)) throw new Error('A4 sonuç modu eksik: '+token);
+}
+if (!app.includes(".dataset.januaryNet = formatCurrency(januaryNet)")) throw new Error('A4 Ocak neti merkezi sonuçtan alınmalı.');
+console.log('A4 brüt/net sonuç hiyerarşisi, detay ve aylık dağılım kontrolü doğrulandı.');
+
+const trustStrip=html.match(/<section\b[^>]*data-trust-disclosure="a16"[^>]*>[\s\S]*?<\/section>/i)?.[0]||'';
+const audit=runPayrollAudit();
+if(!trustStrip||/<article class="enterprise-trust-item">/.test(trustStrip)||html.indexOf(trustStrip)<html.indexOf('id="stat-avg-net-context"'))throw new Error('Prompt 7: tek güven şeridi sonuç altında olmalı');
+for(const token of ['Bu hesap neye dayanıyor?','ÇSGB · GİB · SGK',audit.passed+'/'+audit.total+' bordro sınır testi geçti','href="/veriler/2026/"','href="/test-raporu/"','href="/hesaplama-metodolojisi/"','href="/gizlilik/"','data-cookiebot-renew','İstatistik izniyle ücret aralığı ve özet kullanım bilgileri ölçülebilir'])if(!trustStrip.includes(token))throw new Error('A16 trust strip missing: '+token);
+if(/\bhidden\b/i.test(trustStrip)||humanizedJs.includes("trustItems.slice(1)"))throw new Error('Prompt 7 trust strip must remain visible');
+const resultTrust=html.match(/<aside\b[^>]*data-result-trust="a16"[^>]*>[\s\S]*?<\/aside>/i)?.[0]||'';
+for(const token of ['gerçek bordron farklı olabilir','href="/hesaplama-metodolojisi/"','href="/iletisim/"'])if(!resultTrust.includes(token))throw new Error('A16 result note missing: '+token);
+const trustCss=await readFile(join(root,'src','humanized-ux.css'),'utf8');
+for(const token of ['.enterprise-trust-strip{display:block!important','body[data-calculation-committed="true"] .metric-hero.has-human-result .calculation-result-trust{display:block}'])if(!trustCss.includes(token))throw new Error('A16 responsive/state rule missing: '+token);
+console.log('Prompt 7: sonuç altındaki güven şeridi, gerçek test sayısı, istatistik izni ve sonuç kapsamı doğrulandı.');

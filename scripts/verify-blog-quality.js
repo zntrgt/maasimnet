@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { discoverableBlogPosts, blogOutputPath } from '../content/blog-manifest.js';
+import { discoverableBlogPosts, blogOutputPath, consolidatedBlogSlugs } from '../content/blog-manifest.js';
 import { indexCardImageAssignments } from './apply-blog-images.js';
 
 const dist = join(process.cwd(), 'dist');
@@ -10,11 +10,9 @@ const seenDescriptions = new Map();
 const originalDataSlugs = new Set([
   '2026-maas-vergi-dilimleri',
   'netten-brute-maas-neden-aylik-degisir',
-  '100000-tl-brut-maas-neti-2026',
-  'prim-ikramiye-net-maasi-neden-dusurur',
   'is-teklifinin-yillik-degeri'
 ]);
-const editorialImages = new Map(indexCardImageAssignments.map(({ slug, asset }) => [slug, asset]));
+const editorialImages = new Map(indexCardImageAssignments.filter(p=>!consolidatedBlogSlugs.has(p.slug)||p.slug==='2026-yemek-karti-istisnasi').map(({slug,asset})=>[slug==='2026-yemek-karti-istisnasi'?'yan-haklar-ve-vergi':slug,asset]));
 
 const strip = (html) => html
   .replace(/<script[\s\S]*?<\/script>/gi, ' ')

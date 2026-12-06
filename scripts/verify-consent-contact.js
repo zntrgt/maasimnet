@@ -47,6 +47,7 @@ for (const file of files) {
   assert(html.includes('CookiebotOnDecline'), `İzin geri çekme kontrolü eksik: ${file}`);
   assert(html.includes('window.location.reload()'), `İzin geri çekilince etiket temizleme yenilemesi eksik: ${file}`);
   assert(html.includes('/cerez-politikasi/'), `Çerez politikası bağlantısı eksik: ${file}`);
+  assert(/<script\b(?=[^>]*\bsrc=["']\/assets\/site-shell\.js(?:\?[^"']*)?["'])(?=[^>]*\bdata-cookieconsent="ignore")[^>]*>/i.test(html), `Çerez tercihi kontrolü auto-blocking dışında değil: ${file}`);
   assert(html.includes('data-cookiebot-renew'), `Çerez tercihi yenileme kontrolü eksik: ${file}`);
   assert(header >= 0 && main >= 0 && footer >= 0, `Ortak sayfa kabuğu eksik: ${file}`);
   assert(header < main && main < footer, `Header/main/footer sırası hatalı: ${file}`);
@@ -54,6 +55,11 @@ for (const file of files) {
 }
 
 const home = await readFile(join(dist, 'index.html'), 'utf8');
+const estimate = await readFile(join(dist, '2027-maas-hesaplama', 'index.html'), 'utf8');
+for (const [html, asset] of [[home,'app.js'], [estimate,'estimate-2027.js']]) {
+  const script = [...html.matchAll(/<script\b[^>]*>/gi)].find(([tag]) => tag.includes(`src="/assets/${asset}`))?.[0];
+  assert(script?.includes('data-cookieconsent="ignore"'), `Temel maaş hesabı çerez iznine bağlı: ${asset}`);
+}
 assert(!/<h3[^>]*id=["']stat-(?:high-net|low-net)["']/i.test(home), 'Kalan metrik değerleri başlık etiketi kullanıyor.');
 assert(home.includes('Bu Sayfadaki Maaş Terimleri'), 'Aynı adlı sözlük bağlantıları ayrıştırılmadı.');
 assert(home.includes('data-maasim-calculator-analytics'), 'Hesaplayıcı analitik yükleyicisi eksik.');
@@ -76,6 +82,8 @@ assert(contactClient.includes("fetch('/api/contact'"), 'İletişim API bağlant�
 assert(contactClient.includes('generate_lead'), 'İletişim formu GA4 başarı olayı eksik.');
 assert(contactClient.includes('Cookiebot?.consent?.statistics'), 'İletişim event izin kontrolü eksik.');
 
+const cookiePolicy = await readFile(join(dist, 'cerez-politikasi', 'index.html'), 'utf8');
+assert(cookiePolicy.includes('id="cookie-preferences-status" role="status"'), 'Çerez tercihi erişilebilir hata mesajı eksik.');
 const siteShell = await readFile(join(dist, 'assets', 'site-shell.js'), 'utf8');
 assert(siteShell.includes('blog_cta_clicked'), 'Blog CTA ölçümü eksik.');
 assert(siteShell.includes('CookiebotOnAccept'), 'İzin sonrası ölçüm yenilemesi eksik.');

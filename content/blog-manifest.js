@@ -20,13 +20,13 @@ export const blogClusters = Object.freeze({
   })
 });
 
-export const blogPosts = [
+export const sourceBlogPosts = [
   ...publishedEmployeeGuides,
   { slug: '2027-maas-zammi-beklentileri', title: '2027 Asgari Ücret ve Maaş Zammı Beklentileri', cluster: 'career-compensation', generator: 'legacy', indexable: true },
   { slug: 'is-yerinde-finansal-saglik', title: 'İş Yerinde Finansal Sağlık', cluster: 'benefits-wellbeing', generator: 'legacy', indexable: true },
   { slug: 'maas-zam-gorusmesi-nasil-yapilir', title: 'Maaş ve Zam Görüşmesi Nasıl Yapılır?', cluster: 'career-compensation', generator: 'career', indexable: true },
   { slug: '2026-yemek-karti-istisnasi', title: '2026 Yemek Kartı İstisnası', cluster: 'salary-2026', generator: 'core', indexable: true },
-  { slug: '2026-maas-vergi-dilimleri', title: '2026 Maaş Vergi Dilimleri', cluster: 'salary-2026', generator: 'core', indexable: true },
+  { slug: '2026-maas-vergi-dilimleri', title: '2026 Maaş Vergi Dilimleri: Ücret Tarifesi ve Matrah Rehberi', cluster: 'salary-2026', generator: 'core', indexable: true },
   { slug: 'is-degisikliginde-vergi-matrahi', title: 'İş Değişikliğinde Vergi Matrahı', cluster: 'salary-2026', generator: 'core', indexable: true },
   { slug: 'netten-brute-maas-neden-aylik-degisir', title: 'Netten Brüte Maaş Neden Aylık Değişir?', cluster: 'salary-2026', generator: 'core', indexable: true },
   { slug: 'maas-hesaplama-siteleri-neden-farkli', title: 'Maaş Hesaplama Siteleri Neden Farklı Sonuç Verir?', cluster: 'salary-2026', generator: 'core', indexable: true },
@@ -43,6 +43,12 @@ export const blogPosts = [
   { slug: 'yasam-evresine-gore-yan-haklar', title: 'Yaşam Evresine Göre Yan Haklar', cluster: 'benefits-wellbeing', generator: 'benefits', indexable: true }
 ];
 
+// Source articles are generated only as build inputs until consolidation.
+export const consolidatedBlogSlugs = new Set(['is-degisikliginde-vergi-matrahi','100000-tl-brut-maas-neti-2026','prim-ikramiye-net-maasi-neden-dusurur','2026-yemek-karti-istisnasi','isveren-katkili-bes','ev-ofis-destegi-vergi','esnek-yan-hak-butcesi','sirket-destekli-spor-wellness','is-yerinde-finansal-saglik','mental-saglik-yan-haklari-burnout','yasam-evresine-gore-yan-haklar']);
+export const benefitsHub = Object.freeze({slug:'yan-haklar-ve-vergi',title:'2026 Yan Haklar ve Vergi Rehberi',cluster:'benefits-wellbeing',generator:'benefits',indexable:true,publishedAt:'2026-12-05',modifiedAt:'2026-12-05'});
+export const blogPosts = [...sourceBlogPosts.filter(p=>!consolidatedBlogSlugs.has(p.slug)),benefitsHub];
+export const sourceIndexableBlogPosts = sourceBlogPosts.filter(p=>p.indexable);
+export const sourceDiscoverableBlogPosts = sourceIndexableBlogPosts.filter(p=>p.discoverable!==false);
 export const indexableBlogPosts = blogPosts.filter((post) => post.indexable);
 export const discoverableBlogPosts = indexableBlogPosts.filter((post) => post.discoverable !== false);
 export const hiddenBlogPosts = indexableBlogPosts.filter((post) => post.discoverable === false);

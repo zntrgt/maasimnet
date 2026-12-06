@@ -142,8 +142,14 @@ async function handleContact(request, env) {
   if (contentLength > 20_000) return json({ message: 'İstek çok büyük.' }, 413);
 
   const origin = request.headers.get('origin');
-  if (origin && new URL(origin).hostname !== new URL(request.url).hostname) {
-    return json({ message: 'Geçersiz kaynak.' }, 403);
+  if (origin) {
+    try {
+      if (new URL(origin).origin !== new URL(request.url).origin) {
+        return json({ message: 'Geçersiz kaynak.' }, 403);
+      }
+    } catch {
+      return json({ message: 'Geçersiz kaynak.' }, 403);
+    }
   }
 
   let body;

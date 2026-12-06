@@ -35,6 +35,18 @@ export const DATA_2026 = Object.freeze({
       legalBasis: '193 sayılı Gelir Vergisi Kanunu m.103',
       url: 'https://www.gib.gov.tr/vergi-konulari/1_bireysel/11_ucret_geliri/11'
     }),
+    besIncomeTax: Object.freeze({
+      institution: 'Gelir İdaresi Başkanlığı',
+      documentTitle: 'Gelir Vergisi Kanunu m.40/9 – İşverenin BES katkı payları',
+      legalBasis: '193 sayılı Gelir Vergisi Kanunu m.40/9 ve m.63/1-3',
+      url: 'https://gib.gov.tr/mevzuat/kanun/433/madde/6946'
+    }),
+    besStateContribution: Object.freeze({
+      institution: 'Emeklilik Gözetim Merkezi',
+      documentTitle: 'BES devlet katkısı bilgileri',
+      legalBasis: '4632 sayılı Bireysel Emeklilik Tasarruf ve Yatırım Sistemi Kanunu kapsamında devlet katkısı',
+      url: 'https://www.egm.org.tr/bireysel-emeklilik/devlet-katkisi/'
+    }),
     stampTax: Object.freeze({
       institution: 'Gelir İdaresi Başkanlığı',
       documentTitle: '71 Seri No.lu Damga Vergisi Kanunu Genel Tebliği – 2026 maktu tutar ve nispi oranlar',
@@ -67,6 +79,13 @@ export const DATA_2026 = Object.freeze({
       legalBasis: '1475 sayılı İş Kanunu m.14 ve en yüksek Devlet memuruna ödenecek azami emeklilik ikramiyesi ölçütü',
       url: 'https://www.csgb.gov.tr/yayinlar/calisma-hayati-istatistikleri-e-bulteni/temmuz-2026/ucret-ve-sendikal-istatistikler.html',
       publishedAt: '2026-07-01'
+    }),
+    severanceVerification: Object.freeze({
+      institution: 'Çalışma ve Sosyal Güvenlik Bakanlığı',
+      documentTitle: 'Çalışma Hayatı İstatistikleri E-Bülteni – Eylül 2026',
+      legalBasis: '1475 sayılı İş Kanunu m.14; 2026 I. ve II. yarıyıl tavanları',
+      url: 'https://www.csgb.gov.tr/yayinlar/calisma-hayati-istatistikleri-e-bulteni/eylul-2026/ucret-ve-sendikal-istatistikler.html',
+      reviewedAt: '2026-11-25'
     }),
     mealSgk: Object.freeze({
       institution: 'Sosyal Güvenlik Kurumu',
@@ -101,7 +120,7 @@ export const DATA_2026 = Object.freeze({
   publishedData: Object.freeze({
     minimumWage: Object.freeze({ grossKurus: 3_303_000, netKurus: 2_807_550, period: '2026-01-01/2026-12-31', sourceKey: 'minimumWage' }),
     sgkCeiling: Object.freeze({ dailyKurus: 990_900, monthlyKurus: 29_727_000, multiplier: 9, period: '2026-01-01/2026-12-31', sourceKey: 'sgk' }),
-    severanceCeiling: Object.freeze({ firstHalfKurus: 6_494_877, secondHalfKurus: 7_372_987, currentKurus: 7_372_987, currentPeriod: '2026-07-01/2026-12-31', sourceKey: 'severance' }),
+    severanceCeiling: Object.freeze({ firstHalfKurus: 6_494_877, secondHalfKurus: 7_372_987, currentKurus: 7_372_987, currentPeriod: '2026-07-01/2026-12-31', sourceKey: 'severance', reviewedAt: '2026-11-25' }),
     unemployment: Object.freeze({
       benefitRatePpm: 400_000,
       monthlyGrossCapRatePpm: 800_000,
@@ -121,6 +140,15 @@ export const DATA_2026 = Object.freeze({
       extraTimeTimeOffRatePpm: 1_250_000,
       period: '2026-01-01/2026-12-31',
       sourceKey: 'overtime'
+    }),
+    // GVK m.40/9 and SGK's combined employer BES/private health limit are distinct.
+    bes: Object.freeze({
+      incomeTaxMonthlyRatePpm: 150_000,
+      sgkCombinedMonthlyRatePpm: 300_000,
+      stateContributionRatePpm: 200_000,
+      incomeTaxSourceKey: 'besIncomeTax',
+      sgkSourceKey: 'sgk',
+      stateContributionSourceKey: 'besStateContribution'
     }),
     // SGK istisnası 17.04.2026'da 7577 sayılı Kanunla 158 TL'den 300 TL'ye çıktı; işyerinde yemek verilmiyorsa, fiilen çalışılan gün başına.
     mealAllowance: Object.freeze({ incomeTaxDailyKurus: 30_000, sgkDailyKurus: 30_000, sgkPreviousDailyKurus: 15_800, sgkChangedAt: '2026-04-17', period: '2026-01-01/2026-12-31', incomeTaxSourceKey: 'mealIncomeTax', sgkSourceKey: 'mealSgk' })

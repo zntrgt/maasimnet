@@ -1,12 +1,12 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { indexableBlogPosts, discoverableBlogPosts, blogOutputPath, blogRoute } from '../content/blog-manifest.js';
+import { sourceIndexableBlogPosts, sourceDiscoverableBlogPosts, blogOutputPath, blogRoute } from '../content/blog-manifest.js';
 import { blogQualityContent } from '../content/blog-quality-content.js';
 import { negotiationBlogQualityContent } from '../content/blog-quality-content-negotiation.js';
 
 const esc = (v='') => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const dist = join(process.cwd(), 'dist');
-const relatedPool = discoverableBlogPosts.map(blogRoute);
+const relatedPool = sourceDiscoverableBlogPosts.map(blogRoute);
 const qualityContent = Object.freeze({ ...blogQualityContent, ...negotiationBlogQualityContent });
 
 function relatedLinks(slug) {
@@ -122,7 +122,7 @@ function updateSchema(html, cfg) {
 }
 
 export async function enhanceBlogQuality(distDir = dist) {
-  for (const post of indexableBlogPosts) {
+  for (const post of sourceIndexableBlogPosts) {
     // Employee guides render their own evidence, FAQ and editorial sections; the common quality gate still verifies every page.
     if (post.generator === 'employee') continue;
     const cfg = qualityContent[post.slug];
@@ -143,5 +143,5 @@ export async function enhanceBlogQuality(distDir = dist) {
     css += `\n/* quality-depth */\n.quality-depth{margin-top:44px}.quality-depth>p{font-size:17px;color:#334155}.table-scroll{max-width:100%;overflow-x:auto}.decision-table{min-width:680px}.action-checklist{display:grid;gap:10px;padding-left:22px}.action-checklist li{padding-left:5px}.content-cta{margin:28px 0;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px;border-radius:20px;background:#0f172a;color:#fff}.content-cta p{margin:4px 0 0;color:#cbd5e1!important;font-size:14px!important}.content-cta a{flex:none;background:#10b981;color:#052e2b;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:900}.context-links{font-size:14px!important}.context-links a{margin-right:6px}.editorial-review{margin:30px 0 18px;padding:18px 20px;border:1px solid #99f6e4;border-radius:16px;background:#f0fdfa}.editorial-review strong,.editorial-review span{display:block}.editorial-review span{font-size:13px;color:#475569;margin-top:3px}.editorial-review p{font-size:14px!important;margin:10px 0 0!important}@media(max-width:700px){.content-cta{align-items:flex-start;flex-direction:column}.decision-table{min-width:620px}}\n`;
     await writeFile(cssFile, css);
   }
-  console.log(`Blog editoryal zenginleştirme uygulandı: ${indexableBlogPosts.length} içerik; tablo ve SSS bileşenleri isteğe bağlı.`);
+  console.log(`Blog editoryal zenginleştirme uygulandı: ${sourceIndexableBlogPosts.length} içerik; tablo ve SSS bileşenleri isteğe bağlı.`);
 }
