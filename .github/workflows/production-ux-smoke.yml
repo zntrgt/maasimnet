@@ -215,3 +215,92 @@ jobs:
             process.exit(1);
           });
           NODE
+
+      - name: Verify live Cookiebot and consent-gated GA4 in Chromium
+        env:
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          workdir="$(mktemp -d)"
+          cd "$workdir"
+          npm init -y >/dev/null 2>&1
+          npm install --no-audit --no-fund playwright@1.55.0 >/dev/null
+          npx playwright install chromium
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          const assert = require('node:assert/strict');
+
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+            const requests = [];
+            // Exercise the real CMP and site runtime, but do not send synthetic
+            // analytics traffic or ad impressions to production Google properties.
+            await context.route(/^https:\/\/(?:[^/]+\.)?(?:googletagmanager\.com|google-analytics\.com|googlesyndication\.com|doubleclick\.net|googleadservices\.com)\//i, async route => {
+              requests.push(route.request().url());
+              await route.fulfill({ status: 200, contentType: 'application/javascript', body: '' });
+            });
+            const page = await context.newPage();
+            const timeout = 20000;
+            const decline = page.locator('#CybotCookiebotDialogBodyButtonDecline');
+            const accept = page.locator('#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll');
+            const footer = page.locator('footer [data-cookiebot-renew]').first();
+            const ga = () => page.locator('#maasim-ga4-script').count();
+            const ads = () => page.locator('#maasim-adsense-script').count();
+            const events = () => page.evaluate(() => (window.dataLayer || []).map(v => Array.from(v)).filter(v => v[0] === 'event'));
+            async function calculate() {
+              await page.locator('#input-salary').fill('25000');
+              await page.locator('button[onclick="calculateAndShowPayroll()"]').click();
+              await page.waitForFunction(() => {
+                const text = document.querySelector('#stat-avg-net')?.textContent || '';
+                return Number(text.replace(/[^0-9,.-]/g, '').replace(/\./g, '').replace(',', '.')) > 0;
+              }, null, { timeout });
+            }
+            try {
+              await page.goto('https://maasim.net/?consent_smoke=' + encodeURIComponent(process.env.DEPLOY_SHA || 'manual'), { waitUntil: 'domcontentloaded', timeout: 45000 });
+              await decline.waitFor({ state: 'visible', timeout });
+              assert.equal(await ga(), 0, 'GA4 must not load before consent');
+              assert.equal(await ads(), 0, 'Ads must not load before consent');
+              assert.equal(requests.length, 0, 'No Google tag requests before consent');
+              assert.ok(await page.evaluate(() => (window.dataLayer || []).some(v => v[0] === 'consent' && v[1] === 'default' && v[2]?.analytics_storage === 'denied' && v[2]?.ad_storage === 'denied' && v[2]?.ad_user_data === 'denied' && v[2]?.ad_personalization === 'denied')), 'Consent Mode v2 default denied');
+              await decline.click();
+              await page.waitForFunction(() => window.Cookiebot?.hasResponse && window.Cookiebot.consent.statistics === false && window.Cookiebot.consent.marketing === false, null, { timeout });
+              await calculate();
+              assert.equal(await ga(), 0);
+              assert.equal(await ads(), 0);
+              assert.equal((await events()).filter(e => e[1] === 'salary_calculation_completed').length, 0);
+              assert.equal(requests.length, 0, 'No Google requests after decline');
+              console.log('PASS: mandatory banner, default denied, rejection, calculator without tracking');
+
+              await footer.click();
+              await accept.waitFor({ state: 'visible', timeout });
+              await accept.click();
+              await page.waitForFunction(() => window.Cookiebot?.consent?.statistics === true && window.Cookiebot?.consent?.marketing === true, null, { timeout });
+              await page.waitForFunction(() => Boolean(document.getElementById('maasim-ga4-script') && document.getElementById('maasim-adsense-script')), null, { timeout });
+              await page.waitForFunction(() => document.documentElement.dataset.maasimCalculatorAnalytics === 'ready', null, { timeout });
+              await page.waitForFunction(() => (window.dataLayer || []).some(v => v[0] === 'config' && v[1] === 'G-988BB5B64E'), null, { timeout });
+              assert.ok(await page.evaluate(() => (window.dataLayer || []).some(v => v[0] === 'consent' && v[1] === 'update' && v[2]?.analytics_storage === 'granted')), 'Analytics grant signal missing');
+              await calculate();
+              await page.waitForFunction(() => (window.dataLayer || []).some(v => v[0] === 'event' && v[1] === 'salary_calculation_completed' && v[2]?.salary_range === 'under_30k'), null, { timeout });
+              console.log('PASS: footer reopen, acceptance, tag loading, consent update, salary-range event');
+
+              await footer.click();
+              await decline.waitFor({ state: 'visible', timeout });
+              const reload = page.waitForEvent('framenavigated', { predicate: f => f === page.mainFrame(), timeout });
+              await decline.click();
+              await reload;
+              await page.waitForLoadState('domcontentloaded');
+              await page.waitForFunction(() => window.Cookiebot?.hasResponse && window.Cookiebot.consent.statistics === false && window.Cookiebot.consent.marketing === false, null, { timeout });
+              const requestCount = requests.length;
+              await calculate();
+              assert.equal(await ga(), 0);
+              assert.equal(await ads(), 0);
+              assert.equal(requests.length, requestCount);
+              assert.equal((await events()).filter(e => e[1] === 'salary_calculation_completed').length, 0);
+              console.log('PASS: consent withdrawal, reload, no subsequent analytics or ads');
+            } finally {
+              await context.close();
+              await browser.close();
+            }
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          NODE
