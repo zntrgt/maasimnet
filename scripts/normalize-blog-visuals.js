@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { indexableBlogPosts, blogOutputPath } from '../content/blog-manifest.js';
+import { sourceIndexableBlogPosts, blogOutputPath } from '../content/blog-manifest.js';
 
 const CSS_MARKER = '/* Blog visual overflow guard */';
 
@@ -62,7 +62,7 @@ export async function normalizeBlogVisuals(dist) {
   css += '\n.layout article .guide-cover img, .layout article .guide-chart img { display:block; width:100%; height:auto; max-height:none; aspect-ratio:16/9; object-fit:contain; }\n';
   await writeFile(cssPath, css);
   let updated = 0;
-  for (const post of indexableBlogPosts) {
+  for (const post of sourceIndexableBlogPosts) {
     const articleHtml = await readFile(join(dist, blogOutputPath(post)), 'utf8');
     const title = stripTags(articleHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || post.slug);
     const svgPath = join(dist, 'assets', `blog-${post.slug}.svg`);

@@ -42,7 +42,7 @@ function stripExisting(html) {
 
 export function insertionPoint(html) {
   const body = html.indexOf('<div class="body">');
-  if (body === -1) return null;
+  if (body === -1) { const at=html.lastIndexOf('</article>'); return at>=0?at:null; }
   const candidates = [html.indexOf('<section class="faq"', body), html.search(/<h2\b[^>]*\bid="kaynak(?:ca|lar)"/)]
     .filter((at) => at > body);
   return candidates.length ? Math.min(...candidates) : null;

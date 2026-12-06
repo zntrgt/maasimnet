@@ -1,3 +1,4 @@
+import { PAYROLL_DESCRIPTION_2027 } from '../src/data-2027.js';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 
@@ -66,7 +67,7 @@ function trimAtWord(value, max = TARGET_MAX) {
 function routeSpecificDescription(route, h1, current) {
   const fixed = new Map([
     ['/', '2026 brütten nete ve netten brüte maaşınızı; vergi dilimleri, SGK, asgari ücret istisnası ve yıllık bordro etkileriyle Maaşım.net’te hesaplayın.'],
-    ['/2027-maas-hesaplama/', '2027 maaşınızı resmi olmayan tahmin senaryolarıyla brütten nete ve netten brüte hesaplayın; vergi, SGK ve asgari ücret varsayımlarını kendiniz değiştirin.'],
+    ['/2027-maas-hesaplama/', PAYROLL_DESCRIPTION_2027],
     ['/maas-teklifi-karsilastirma/', 'Mevcut maaşınızla yeni iş teklifini yıllık net gelir, prim, yan haklar, işveren maliyeti ve vergi dilimi etkileriyle Maaşım.net’te karşılaştırın.'],
     ['/blog/', 'Maaş, vergi, SGK, yan haklar, iş teklifleri ve çalışma hayatı hakkında güncel, kaynaklı rehberleri ve Maaşım.net hesaplamalarını keşfedin.'],
     ['/sss/', 'Brüt-net maaş, gelir vergisi dilimleri, SGK, işveren maliyeti ve bordro hesaplamalarıyla ilgili sık sorulan soruların güncel yanıtlarını inceleyin.'],

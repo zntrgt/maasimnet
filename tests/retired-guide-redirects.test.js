@@ -39,7 +39,7 @@ test('blog manifesti birleştirilen rehberleri içermez', () => {
 
 test('hedef bölüm her durumu çapa ile listeler, SSS öncesine yerleşir ve bağlantıları yeniden yazar', () => {
   const groups = targetGroups();
-  assert.equal(groups.size, 7);
+  assert.equal(groups.size, 6);
   const [target, guides] = [...groups][0];
   const section = casesSection(guides);
   for (const guide of guides) assert.ok(section.includes(`id="${guide.slug}"`));

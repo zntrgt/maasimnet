@@ -4,15 +4,16 @@ import {
   multiplyRateRoundedKurus
 } from './payroll-engine.js';
 import {
+  HISTORICAL_WAGE_RATES,
   getHistoricalAgiOption,
   getHistoricalPayrollData,
   getHistoricalPeriod
 } from './historical-payroll-data.js';
 
 const MONTHS = 12;
-const EMPLOYEE_SGK_PPM = 140_000;
-const EMPLOYEE_UNEMPLOYMENT_PPM = 10_000;
-const STAMP_TAX_PPM = 7_590;
+const EMPLOYEE_SGK_PPM = HISTORICAL_WAGE_RATES.employeeSgkPpm;
+const EMPLOYEE_UNEMPLOYMENT_PPM = HISTORICAL_WAGE_RATES.employeeUnemploymentPpm;
+const STAMP_TAX_PPM = HISTORICAL_WAGE_RATES.stampTaxPpm;
 const FIRST_BRACKET_PPM = 150_000;
 
 function assertKurus(value, name) {

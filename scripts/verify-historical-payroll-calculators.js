@@ -29,10 +29,7 @@ requireText(historicalCss, 'font-variant-numeric:tabular-nums lining-nums', 'his
 for (const year of years) {
   const html = await readFile(file(year), 'utf8');
   const canonical = `https://maasim.net${route(year)}`;
-  requireEither(html, [
-    `<title>${year} Maaş Hesaplama | Brütten Nete & Netten Brüte | Maaşım.net</title>`,
-    `<title>${year} Maaş Hesaplama | Brütten Nete &amp; Netten Brüte | Maaşım.net</title>`
-  ], `${year} title`);
+  requireText(html, `<title>${year} Maaş Hesaplama: Brütten Nete ve Netten Brüte (Resmî Parametreler) | Maaşım.net</title>`, `${year} title`);
   requireEither(html, [
     `<h1>${year} Maaş Hesaplama: Brütten Nete & Netten Brüte</h1>`,
     `<h1>${year} Maaş Hesaplama: Brütten Nete &amp; Netten Brüte</h1>`
@@ -75,13 +72,15 @@ const sitemap = await readFile(join(dist, 'sitemap.xml'), 'utf8');
 for (const year of years) {
   const path = route(year);
   requireText(hub, `href="${path}"`, `${year} hub internal link`);
-  requireText(home, `href="${path}"`, `${year} homepage internal link`);
+  requireText(home.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/i)?.[0]||'', `href="${path}"`, `${year} footer internal link`);
+  requireText(hub.match(/<section id="historical-payroll-calculators"[^>]*>[\s\S]*?<\/section>/)?.[0]||'', `href="${path}"`, `${year} anchored hub internal link`);
   requireText(hub, `https://maasim.net${path}`, `${year} hub ItemList`);
   requireText(sitemap, `<loc>https://maasim.net${path}</loc>`, `${year} sitemap`);
 }
 requireText(hub, 'data-historical-discovery="v1"', 'historical hub discovery marker');
 requireText(hub, 'id="historical-payroll-calculators"', 'historical hub jump target');
-requireText(home, 'data-historical-discovery="v1"', 'historical homepage discovery marker');
+requireText(home, 'href="/hesaplama-araclari/#historical-payroll-calculators">Geçmiş yıllar için maaş hesaplama (2020–2025)</a>', 'historical homepage hub jump');
+if(home.includes('data-historical-discovery="v1"'))throw new Error('Historical cards remain on home');
 requireText(hub, '2020–2025 tarihsel maaş hesaplama', 'historical hub heading');
 
 const client = await readFile(join(dist, 'assets', 'historical-payroll-calculator.js'), 'utf8');

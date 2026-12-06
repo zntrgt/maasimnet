@@ -1,8 +1,8 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { getPageMetadata, SITE_METADATA } from '../content/site-metadata.js';
+import { getPageMetadata, SITE_METADATA, formatSiteDateTr } from '../content/site-metadata.js';
 import { DATA_2026 } from '../src/data-2026.js';
-import { runPayrollAudit } from '../src/payroll-audit.js';
+import { readPublishedPayrollAudit } from '../content/payroll-audit-report.js';
 
 const REPORT_PATH = '/test-raporu/';
 const REPORT_MARKER = 'data-payroll-test-report-link';
@@ -95,7 +95,7 @@ function renderReport(audit) {
 
     <section class="summary" aria-label="Test özeti">
       <div class="passed"><span>Durum</span><strong>${audit.status === 'passed' ? 'Tümü geçti' : 'Başarısız'}</strong></div>
-      <div><span>Geçen test</span><strong>${audit.passed}/${audit.total}</strong></div>
+      <div><span>Geçen test</span><strong>${audit.passed}/${audit.total}</strong><p>Son kayıtlı başarılı test: <time data-payroll-audit-run datetime="${audit.executedAt}">${formatSiteDateTr(audit.executedAt)}</time></p></div>
       <div><span>Hesaplama yılı</span><strong>${audit.calculationYear}</strong></div>
       <div><span>Hesaplama hassasiyeti</span><strong>Kuruş düzeyi</strong></div>
     </section>
@@ -114,7 +114,7 @@ function renderReport(audit) {
 
     <section class="method">
       <h2>Rapor nasıl üretiliyor?</h2>
-      <p><code>src/payroll-audit.js</code> içindeki senaryolar doğrudan merkezi kuruş motorunu çalıştırır. <code>tests/payroll-audit.test.js</code> bütün senaryoların geçtiğini ve zorunlu kapsamın bulunduğunu doğrular. Bu sayfa aynı sonucu build sırasında HTML olarak üretir.</p>
+      <p><code>src/payroll-audit.js</code> içindeki senaryolar doğrudan merkezi kuruş motorunu çalıştırır. <code>tests/payroll-audit.test.js</code> bütün senaryoların geçtiğini ve zorunlu kapsamın bulunduğunu doğrular. Bu sayfa kaydedilmiş son başarılı testin tarihini gösterir. Build sırasında test sonuçları yeniden doğrulanır; kayıtlı tarih yalnızca test raporu ayrıca güncellendiğinde değişir.</p>
       <p><a href="/hesaplama-metodolojisi/">Hesaplama metodolojisini incele →</a></p>
     </section>
 
@@ -147,7 +147,7 @@ async function addMethodologyLink(distDir, audit) {
 }
 
 export async function addPayrollTestReport(distDir) {
-  const audit = runPayrollAudit();
+  const audit = readPublishedPayrollAudit();
   if (audit.failed > 0) {
     const failures = audit.cases.filter((item) => item.status === 'failed').map((item) => `${item.id}: ${item.details.join(' ')}`);
     throw new Error(`Bordro test raporu başarısız:\n${failures.join('\n')}`);

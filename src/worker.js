@@ -143,13 +143,13 @@ async function handleContact(request, env) {
 
   const origin = request.headers.get('origin');
   if (origin) {
-    let originHost = '';
     try {
-      originHost = new URL(origin).hostname;
+      if (new URL(origin).origin !== new URL(request.url).origin) {
+        return json({ message: 'Geçersiz kaynak.' }, 403);
+      }
     } catch {
       return json({ message: 'Geçersiz kaynak.' }, 403);
     }
-    if (originHost !== new URL(request.url).hostname) return json({ message: 'Geçersiz kaynak.' }, 403);
   }
 
   let body;

@@ -1,6 +1,7 @@
 import { access, readFile, readdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildScenarioComparisons, scenarioHubBlock, raiseBlock } from './apply-scenario-comparisons.js';
 import { createGross100kScenarioData } from './render-scenarios.js';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -30,7 +31,7 @@ const required = [
   'assets/data-2026.js','assets/parameters-2026.js','assets/mobile-payroll-view.js','assets/calculator-actions.js',
   'assets/blog.css','assets/p0-content.css','assets/site-shell.js',
   'assets/2027-maas-zammi-veri-ozeti.svg','assets/2027-maas-takvimi.svg','assets/is-yerinde-finansal-saglik.svg',
-  'blog/index.html','blog/2027-maas-zammi-beklentileri/index.html','blog/is-yerinde-finansal-saglik/index.html',
+  'blog/index.html','blog/2027-maas-zammi-beklentileri/index.html','blog/yan-haklar-ve-vergi/index.html',
   ...coreBlogPaths,
   ...benefitsBlogPaths,
   'sss/index.html','sozluk/index.html',
@@ -70,7 +71,7 @@ for (const token of [
   'data-cookiebot-renew>Çerez Tercihleri'
 ]) if (!indexHtml.includes(token)) throw new Error(`Cookiebot veya Consent Mode production çıktısı eksik: ${token}`);
 if (indexHtml.includes('consent-manager.js') || indexHtml.includes('consent-manager.css') || indexHtml.includes('data-maasim-consent-bootstrap')) throw new Error('Eski özel izin yöneticisi production çıktısında kaldı.');
-if (!siteShellJs.includes('Cookiebot?.renew') || !siteShellJs.includes("localStorage.removeItem('maasim_consent_v1')")) throw new Error('Cookiebot tercih bağlantısı veya eski izin kaydı temizliği eksik.');
+if (!siteShellJs.includes('cmp.renew()') || !siteShellJs.includes("localStorage.removeItem('maasim_consent_v1')")) throw new Error('Cookiebot tercih bağlantısı veya eski izin kaydı temizliği eksik.');
 if (!cookiePolicy.includes('Çerez Politikası') || !cookiePolicy.includes('id="CookieDeclaration"') || !cookiePolicy.includes('/cd.js') || !cookiePolicy.includes('data-culture="TR"') || !cookiePolicy.includes('Google Advertising Products') || !cookiePolicy.includes('Reklamlar') || !cookiePolicy.includes('İzin verilene kadar kapalı')) throw new Error('Çerez politikası Cookiebot bildirimi, Türkçe kültür veya sağlayıcı kapsamını içermiyor.');
 
 const calculatorStart = indexHtml.indexOf('<section class="calculator-layout');
@@ -94,14 +95,14 @@ if (!indexHtml.includes('href="/sss/"') || !indexHtml.includes('href="/sozluk/"'
 if (indexHtml.includes('id="glossary-container"')) throw new Error('Tam sözlük ana sayfada kalmış.');
 
 const article = await readFile(join(dist,'blog','2027-maas-zammi-beklentileri','index.html'),'utf8');
-const financialHealthArticle = await readFile(join(dist,'blog','is-yerinde-finansal-saglik','index.html'),'utf8');
+const financialHealthArticle = await readFile(join(dist,'blog','yan-haklar-ve-vergi','index.html'),'utf8');
 const blogIndex = await readFile(join(dist,'blog','index.html'),'utf8');
 const sitemap = await readFile(join(dist,'sitemap.xml'),'utf8');
-for (const token of ['2027 Asgari Ücret ve Maaş Zammı Ne Kadar Olabilir?','%29,73','%24,32','%15','%21','%22,69','%29,61','%23,70','%18,32','33.030,00 TL','28.075,50 TL','Asgari Ücret Tespit Komisyonu','yeniden değerleme oranı','TÜİK','Piyasa Katılımcıları Anketi']) if (!article.includes(token)) throw new Error(`Blog yazısında beklenen içerik yok: ${token}`);
+for (const token of ['2027 Asgari Ücret ve Maaş Zammı Ne Kadar Olabilir?','%30,08','%28,94','%29,5','%21','%23,57','%30,04','%24,04','%18,02','%27,83','9 Aralık','33.030,00 TL','28.075,50 TL','Asgari Ücret Tespit Komisyonu','yeniden değerleme oranı','TÜİK','Piyasa Katılımcıları Anketi']) if (!article.includes(token)) throw new Error(`Blog yazısında beklenen içerik yok: ${token}`);
 for (const schema of ['"@type":"Article"','"@type":"FAQPage"','"@type":"BreadcrumbList"']) if (!article.includes(schema)) throw new Error(`Blog şeması eksik: ${schema}`);
-for (const token of ['İş Yerinde Finansal Sağlık','%32,11','%20','79.272 TL','396.360 TL','9.909 TL','gizli borç danışmanlığı']) if (!financialHealthArticle.includes(token)) throw new Error(`Finansal sağlık yazısında beklenen içerik yok: ${token}`);
+for (const token of ['2026 Yan Haklar ve Vergi Rehberi','Finansal sağlık','Mental sağlık','Yaşam evresi','İşveren katkılı BES','GVK 40/9','GVK 63/1-3','%15','%30','396.360 TL','9.909 TL','%20','79.272 TL','5.000 TL','15.000 TL','60.000 TL','devlet katkısı verilmez','data-bes-example="v1"','data-benefit-parameter-table="v1"','vergi-disi-yan-haklar']) if (!financialHealthArticle.includes(token)) throw new Error(`Finansal sağlık yazısında beklenen içerik yok: ${token}`);
 for (const schema of ['"@type":"Article"','"@type":"FAQPage"','"@type":"BreadcrumbList"']) if (!financialHealthArticle.includes(schema)) throw new Error(`Finansal sağlık şeması eksik: ${schema}`);
-if (!blogIndex.includes('href="/blog/is-yerinde-finansal-saglik/"')) throw new Error('Finansal sağlık yazısı blog merkezinde listelenmiyor.');
+if (!blogIndex.includes('href="/blog/yan-haklar-ve-vergi/"')) throw new Error('Finansal sağlık yazısı blog merkezinde listelenmiyor.');
 if (!blogIndex.includes('"@type":"CollectionPage"')) throw new Error('Blog CollectionPage şeması eksik.');
 for (const path of [...coreBlogPaths, ...benefitsBlogPaths]) {
   const route = `/${path.replace(/index\.html$/, '')}`;
@@ -119,12 +120,12 @@ if (sss.includes('"@type":"FAQPage"')) throw new Error('/sss/ sayfasında 25 sor
 const glossary = await readFile(join(dist,'sozluk','index.html'),'utf8');
 if (!glossary.includes('Maaş ve Bordro Terimleri Sözlüğü') || !glossary.includes('<dl class="glossary">')) throw new Error('Sözlük ayrı URL’de doğru üretilmedi.');
 
-for (const path of ['/blog/is-yerinde-finansal-saglik/','/veriler/2026/','/asgari-ucret-hesaplama/','/blog/2026-maas-vergi-dilimleri/','/blog/2026-sgk-tavani/','/kidem-tazminati-hesaplama/','/blog/2026-yemek-karti-istisnasi/','/sss/','/sozluk/']) {
+for (const path of ['/blog/yan-haklar-ve-vergi/','/veriler/2026/','/asgari-ucret-hesaplama/','/blog/2026-maas-vergi-dilimleri/','/blog/2026-sgk-tavani/','/kidem-tazminati-hesaplama/','/blog/yan-haklar-ve-vergi/','/sss/','/sozluk/']) {
   if (!sitemap.includes(`<loc>https://maasim.net${path}</loc>`)) throw new Error(`Yeni URL sitemap içinde yok: ${path}`);
 }
 const sgkPage = await readFile(join(dist,'blog','2026-sgk-tavani','index.html'),'utf8');
 if (!sgkPage.includes('297.270,00 TL') || !sgkPage.includes('5510 sayılı') || !sgkPage.includes('"@type":"Dataset"')) throw new Error('SGK kanonik sayfasında değer, dayanak veya Dataset schema eksik.');
-const mealPage = await readFile(join(dist,'blog','2026-yemek-karti-istisnasi','index.html'),'utf8');
+const mealPage = await readFile(join(dist,'blog','yan-haklar-ve-vergi','index.html'),'utf8');
 if (!mealPage.includes('300,00 TL') || !mealPage.includes('158,00 TL')) throw new Error('Yemek yardımı GV/SGK ayrımı eksik.');
 const severancePage = await readFile(join(dist,'kidem-tazminati-hesaplama','index.html'),'utf8');
 if (!severancePage.includes('64.948,77 TL') || !severancePage.includes('73.729,87 TL')) throw new Error('Kıdem tazminatı iki dönem değeri eksik.');
@@ -143,7 +144,7 @@ if (htmlFiles.length < minimumExpectedHtml) throw new Error(`En az ${minimumExpe
 for (const path of htmlFiles) {
   const html = await readFile(path,'utf8');
   if (!html.includes('id="CookiebotConfiguration"') || !html.includes('id="Cookiebot"') || !html.includes('data-maasim-consent-mode')) throw new Error(`Cookiebot kısıtları, CMP veya Consent Mode eksik: ${path}`);
-  if (!html.includes('Güncellik') && !html.includes('site-freshness') && !html.includes('class="freshness"') && !html.includes('Son güncelleme:')) throw new Error(`Güncellik bloğu eksik: ${path}`);
+  if (/<h1\b[^>]*>/i.test(html) && !html.includes('data-page-update="v1">Son güncelleme:')) throw new Error(`Güncellik bloğu eksik: ${path}`);
 }
 
 const scenarioHtml=await readFile(join(dist,'100000-brut-maas-hesaplama','index.html'),'utf8');
@@ -152,3 +153,46 @@ for(const value of Object.values(scenario.replacements)) if(!scenarioHtml.includ
 if (/\{\{SCENARIO_[A-Z0-9_]+\}\}/.test(scenarioHtml)) throw new Error('Senaryo sayfasında çözümlenmemiş token kaldı.');
 
 console.log(`dist doğrulaması başarılı: ${htmlFiles.length} HTML, ${coreBlogPaths.length + benefitsBlogPaths.length + 1} SEO/GEO blog içeriği, sınırlandırılmış Cookiebot TCF sağlayıcıları, Consent Mode v2, sade ana sayfa, tek veri kaynağı, schema graph, güncellik ve indexability hazır.`);
+
+const scenarioData=buildScenarioComparisons();
+for(const [route,kind,expected,count] of [
+ ['senaryolar','hub',scenarioHubBlock(scenarioData),9],
+ ['temmuz-zam-senaryosu','raise',raiseBlock(scenarioData),12]
+]){
+ const html=await readFile(join(dist,route,'index.html'),'utf8');
+ const actual=html.match(new RegExp('<section\\b[^>]*data-scenario-comparison="'+kind+'"[^>]*>[\\s\\S]*?<\\/section>','i'))?.[0]||'';
+ if(!actual|| (actual.match(/<th scope="row">/g)||[]).length!==count)throw new Error('A15 senaryo tablosu eksik: '+route);
+ const expectedCells=[...expected.matchAll(/<td>([^<]+)<\/td>/g)].map(m=>m[1]);
+ const actualCells=[...actual.matchAll(/<td>([^<]+)<\/td>/g)].map(m=>m[1]);
+ if(JSON.stringify(actualCells)!==JSON.stringify(expectedCells))throw new Error('A15 senaryo değerleri motorla eşleşmiyor: '+route);
+ if(!sitemap.includes('<loc>https://maasim.net/'+route+'/</loc>'))throw new Error('A15 sitemap hedefi eksik: '+route);
+}
+const bonusHtml=await readFile(join(dist,'prim-ikramiye-maas-hesaplama','index.html'),'utf8');
+if(!bonusHtml.includes('net artış 30.645,50 TL, toplam Haziran neti 96.398,53 TL'))throw new Error('A15 prim GEO cevabı senaryo ile eşleşmiyor');
+console.log('A15: 9 senaryo ve 12 aylık zam tablosu motor sonuçlarıyla doğrulandı.');
+
+// A18: static policy validation is not proof of verified crawler access through Cloudflare.
+const {verifyAiCrawlerPolicy}=await import('./ai-crawl-policy.js');
+console.log('A18 robots: '+JSON.stringify(verifyAiCrawlerPolicy(await readFile(join(dist,'robots.txt'),'utf8'))));
+
+const {verifyGoogleIntegration}=await import('./verify-google-integration.js');
+const googleDashboard=JSON.parse(await readFile(join(root,'analytics','gsc-ga4-dashboard.json'),'utf8'));
+console.log('Google integration content checks: '+JSON.stringify(verifyGoogleIntegration({html:indexHtml,adsTxt:await readFile(join(dist,'ads.txt'),'utf8'),sitemap,robots:await readFile(join(dist,'robots.txt'),'utf8')},googleDashboard.sources.google_analytics_4.measurement_id)));
+
+const {auditCoverageBuild}=await import('./audit-gsc-coverage.js');
+await auditCoverageBuild(dist);
+
+const {auditPrompt8}=await import('./verify-prompt8.js');
+await auditPrompt8(dist);
+
+const { auditPrompt9 } = await import('./verify-prompt9.js');
+await auditPrompt9(dist);
+
+const { auditPrompt10 } = await import('./verify-prompt10.js');
+await auditPrompt10(dist);
+
+const { auditPrompt12 } = await import('./verify-prompt12.js');
+await auditPrompt12(dist);
+
+const {auditPrompt13}=await import('./verify-prompt13.js');
+await auditPrompt13(dist);

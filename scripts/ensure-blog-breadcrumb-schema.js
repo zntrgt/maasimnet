@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-  indexableBlogPosts,
+  sourceIndexableBlogPosts,
   blogOutputPath,
   blogRoute,
   validateBlogManifest
@@ -59,7 +59,7 @@ export async function ensureBlogBreadcrumbSchema(dist) {
   validateBlogManifest();
   let changed = 0;
 
-  for (const post of indexableBlogPosts) {
+  for (const post of sourceIndexableBlogPosts) {
     const path = join(dist, blogOutputPath(post));
     const html = await readFile(path, 'utf8');
     const result = ensureSchema(html, post);

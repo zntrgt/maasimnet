@@ -64,11 +64,12 @@ export const OFFICIAL_FACT_TOPICS = Object.freeze([
       { label: '1 Ocak–30 Haziran', value: money(d.severanceCeiling.firstHalfKurus) },
       { label: '1 Temmuz–31 Aralık', value: money(d.severanceCeiling.secondHalfKurus), note: 'Güncel dönem' }
     ],
-    sources: [s.severance]
+    reviewedAt: d.severanceCeiling.reviewedAt,
+    sources: [s.severance, s.severanceVerification]
   }),
   Object.freeze({
     key: 'meal-allowance',
-    path: '/blog/2026-yemek-karti-istisnasi/',
+    path: '/blog/yan-haklar-ve-vergi/',
     placement: { type: 'article' },
     name: '2026 Yemek Yardımı İstisnası: Gelir Vergisi ve SGK',
     answer: `2026'da işyerinde yemek verilmeyen çalışanlar için fiilen çalışılan gün başına yemek bedelinin gelir vergisi istisnası ${money(d.mealAllowance.incomeTaxDailyKurus)}'dir. SGK prime esas kazanç istisnası 17 Nisan 2026'dan itibaren 7577 sayılı Kanunla ${money(d.mealAllowance.sgkPreviousDailyKurus)}'den ${money(d.mealAllowance.sgkDailyKurus)}'ye çıktı; yemek kartı ve nakit ödeme SGK açısından aynı sınıra tabidir.`,

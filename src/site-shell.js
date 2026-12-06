@@ -24,12 +24,72 @@
     }
   }, { once: true });
 
+  let stopWaitingForConsentDialog = () => {};
+
+  function openCookiePreferences(renewTrigger) {
+    const status = document.getElementById('cookie-preferences-status');
+    const unavailable = 'Çerez tercih penceresi şu anda yüklenemedi. Sayfayı yenileyip tekrar deneyin; gerekirse çerez engelleyicinizi kontrol edin. İzinleriniz değiştirilmedi.';
+    const cmp = window.Cookiebot;
+    stopWaitingForConsentDialog();
+    if (typeof cmp?.renew !== 'function' && typeof cmp?.show !== 'function') {
+      if (status) status.textContent = unavailable;
+      return false;
+    }
+
+    let timer;
+    let shown = false;
+    const cleanup = () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('CookiebotOnDialogDisplay', onDisplay);
+      stopWaitingForConsentDialog = () => {};
+    };
+    const onDisplay = () => {
+      shown = true;
+      cleanup();
+      if (status) status.textContent = '';
+    };
+    const isVisible = () => Boolean(document.getElementById('CybotCookiebotDialog')?.getClientRects().length);
+    const fallback = () => {
+      cleanup();
+      if (isVisible()) return;
+      if (status) status.textContent = unavailable;
+      else if (renewTrigger.href) window.location.assign(renewTrigger.href);
+    };
+
+    try {
+      if (status) status.textContent = '';
+      stopWaitingForConsentDialog = cleanup;
+      window.addEventListener('CookiebotOnDialogDisplay', onDisplay, { once: true });
+      const renew = typeof cmp.renew === 'function';
+      if (renew) cmp.renew();
+      else cmp.show();
+      if (!shown && !isVisible()) {
+        timer = window.setTimeout(() => {
+          if (isVisible()) return cleanup();
+          if (!renew || typeof cmp.show !== 'function') return fallback();
+          try {
+            cmp.show();
+          } catch (_) {
+            return fallback();
+          }
+          if (!shown && !isVisible()) timer = window.setTimeout(fallback, 600);
+        }, 1800);
+      } else {
+        cleanup();
+      }
+      return true;
+    } catch (_) {
+      cleanup();
+      if (status) status.textContent = unavailable;
+      // CMP unavailable: keep the real link usable, including its fragment.
+      return false;
+    }
+  }
+
   document.addEventListener('click', event => {
-    const renewTrigger = event.target.closest('[data-cookiebot-renew]');
+    const renewTrigger = event.target?.closest?.('[data-cookiebot-renew]');
     if (renewTrigger) {
-      event.preventDefault();
-      if (window.Cookiebot?.renew) window.Cookiebot.renew();
-      else window.location.assign('/cerez-politikasi/');
+      if (openCookiePreferences(renewTrigger)) event.preventDefault();
       return;
     }
 

@@ -5,8 +5,8 @@ import { KADEMELI_EMEKLILIK as DATA } from '../content/kademeli-emeklilik.js';
 const SITE = 'https://maasim.net';
 const PATH = DATA.path;
 const URL = `${SITE}${PATH}`;
-const TITLE = 'Kademeli Emeklilik 2026: Son Durum ve EMADDER Öneri Tablosu';
-const DESCRIPTION = 'Kademeli emeklilik çıktı mı? EMADDER’ın 1999-2008 yaş ve prim günü öneri tablosu, kaynak PDF, TBMM teklifleri ve yürürlükteki SGK şartları.';
+const TITLE = 'Kademeli Emeklilik 2026: Son Durum, Tablo ve Hesaplama';
+const DESCRIPTION = 'Kademeli emeklilik çıktı mı? 1999-2008 girişliler için TBMM teklifleri, EMADDER yaş ve prim tablosu, SGK şartları ve senaryo hesaplama.';
 const AUTHOR_ID = `${SITE}/#editorial-team`;
 
 const esc = (value = '') => String(value)
@@ -64,11 +64,15 @@ const faqs = [
   },
   {
     q: 'Kademeli emeklilik için ortak kanun teklifi verildi mi?',
-    a: `${fmt(DATA.reviewedAt)} kontrolünde hayır. BBP Genel Başkanı Mustafa Destici, Meclis açıldıktan sonra partilerle ortak bir teklif için girişimde bulunacaklarını söyledi; bu ortak teklifin TBMM’ye sunulduğuna dair kayıt bulunamadı. TBMM’de 2/2755 ve 2/2959 sayılı teklifler bekliyor; DEM Parti de 26 Ekim 2026’da ayrı bir teklif sundu.`
+    a: `${fmt(DATA.reviewedAt)} kontrolünde hayır. BBP Genel Başkanı Mustafa Destici, Meclis açıldıktan sonra partilerle ortak bir teklif için girişimde bulunacaklarını söyledi; bu ortak teklifin TBMM’ye sunulduğuna dair kayıt bulunamadı. TBMM’de 2/2755 ve 2/2959 sayılı teklifler bekliyor; DEM Parti 26 Ekim 2026’da, haberlere göre YENİ Parti Burdur Milletvekili İzzet Akbulut da 16 Kasım 2026’da ayrı birer teklif sundu.`
   },
   {
     q: 'DEM Parti’nin kademeli emeklilik teklifi ne öngörüyor?',
     a: '26 Ekim 2026’da TBMM Başkanlığına sunulan teklif, 5510 sayılı Kanun’a Geçici Madde 113 eklenmesini öneriyor. Metne göre 8 Eylül 1999 sonrası sigortalı olup sigortalılık süresi ve prim günü şartını sağlayan ancak yaş şartına takılanlar yazılı başvuruyla yaşlılık aylığı alabilecek. Bu bir tekliftir; komisyon ve Genel Kurul’dan geçip yayımlanmadıkça yürürlüğe girmez.'
+  },
+  {
+    q: 'YENİ Parti’nin kademeli emeklilik teklifi geri çekildi mi?',
+    a: 'Evet. Haberlere göre YENİ Parti Burdur Milletvekili İzzet Akbulut’un 16 Kasım 2026’da sunduğu ve TBMM’de 2/4068 esas numarasıyla 18 Kasım’da Plan ve Bütçe Komisyonuna havale edilen teklif, TBMM komisyon listesinde “Geri Alındı – Geri Alındığı İçin İade” durumunda görünüyor; haberler geri alma tarihini 24 Kasım 2026 olarak veriyor. Teklif, 9 Eylül 1999-30 Nisan 2008 arasında ilk kez sigortalı olanlar için giriş yılına göre yıllık yaş kademeleri öneriyordu. Geri alınan teklif görüşülmez; komisyonda bekleyen kademeli emeklilik teklifi 2/3988 sayılı DEM Parti teklifidir.'
   },
   {
     q: 'Kademeli emeklilik dosyası Erdoğan’ın önünde mi?',
@@ -83,7 +87,7 @@ const faqs = [
 const timelineHtml = DATA.timeline.map((item) => `
   <li class="ke-timeline__item">
     <time datetime="${esc(item.date)}">${esc(fmt(item.date))}</time>
-    <div><strong>${esc(item.label)}</strong><p>${esc(item.text)}</p>${item.sourceUrl ? `<p class="ke-timeline__sources"><a href="${esc(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(item.sourceLabel)}</a>${item.reportUrl ? ` · <a href="${esc(item.reportUrl)}" target="_blank" rel="noopener noreferrer">22 Eylül tarihli haber</a>` : ''}</p>` : ''}</div>
+    <div><strong>${esc(item.label)}</strong><p>${esc(item.text)}</p>${item.sourceUrl ? `<p class="ke-timeline__sources"><a href="${esc(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(item.sourceLabel)}</a>${item.reportUrl ? ` · <a href="${esc(item.reportUrl)}" target="_blank" rel="noopener noreferrer">${esc(item.reportLabel || '22 Eylül tarihli haber')}</a>` : ''}</p>` : ''}</div>
   </li>`).join('');
 
 const emadderRowsHtml = DATA.emadderProposal.map((row) => `
@@ -133,6 +137,8 @@ const schema = {
       citation: [
         S.sgk4a,
         S.officialGazetteEyt,
+        S.proposal3988,
+        S.proposal4068Withdrawn,
         S.proposal2755,
         S.proposal2959,
         S.question37366,
@@ -193,7 +199,20 @@ const page = `<!doctype html>
   <meta property="og:image" content="${SITE}/assets/logo.svg">
   <meta property="article:published_time" content="${DATA.publishedAt}">
   <meta property="article:modified_time" content="${DATA.modifiedAt}">
-  <style>${css}</style>
+  <style>${css}  .ke-scenario-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:1rem; margin:1rem 0; }
+  .ke-scenario-fields label { display:grid; align-content:end; gap:.35rem; }
+  .ke-scenario-fields input, .ke-scenario-fields select, #emadder-scenario-form button { font:inherit; padding:.6rem; border:1px solid #64748b; border-radius:.4rem; }
+  #emadder-scenario-form button { color:#fff; background:#1e3a5f; cursor:pointer; }
+  #emadder-scenario-result { margin-top:1.25rem; }
+  .ke-result-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
+  .ke-result-card { padding:1rem; border:1px solid #ccd5e1; border-radius:.75rem; background:#fff; color:#172033; }
+  .ke-result-card--proposal { border-color:#86bbb3; background:#eef8f6; }
+  .ke-result-card .ke-result-label { margin:0; font-size:.95rem; }
+  .ke-result-card .ke-result-date { margin:.4rem 0; font-size:1.4rem; font-weight:750; line-height:1.2; }
+  .ke-result-card .ke-result-detail, .ke-result-card .ke-result-note { margin:.35rem 0 0; font-size:.9rem; line-height:1.4; }
+  .ke-result-card .ke-result-note { font-weight:650; }
+  @media (max-width:580px) { .ke-result-grid { grid-template-columns:1fr; } }
+</style>
   <script type="application/ld+json">${JSON.stringify(schema)}</script>
 </head>
 <body>
@@ -203,7 +222,7 @@ const page = `<!doctype html>
     <header class="ke-hero">
       <span class="ke-eyebrow">Sürekli Güncellenen Dosya</span>
       <h1>${esc(TITLE)}</h1>
-      <p class="ke-lead">Kademeli emeklilikle ilgili yürürlükteki mevzuatı, TBMM’deki teklifleri, Bakanlık yanıtlarını ve EMADDER gibi sivil toplum kuruluşlarının girişimlerini birbirine karıştırmadan takip ediyoruz. Bu sayfa yalnız doğrulanabilir bir gelişme olduğunda güncellenir.</p>
+      <p class="ke-lead"><time datetime="${DATA.reviewedAt}">${esc(fmt(DATA.reviewedAt))}</time> itibarıyla kademeli emeklilik henüz yasalaşmadı. 2/3988 sayılı kanun teklifi TBMM’de komisyon aşamasında; 2/4068 sayılı teklif geri alındı. 1999–2008 girişliler için yürürlükteki SGK şartlarını, EMADDER öneri tablosunu ve koşullu emeklilik senaryosunu karşılaştırabilirsiniz.</p>
 
       <div class="ke-status" aria-label="Kademeli emeklilik güncel durum">
         <div class="ke-status__main"><span>2026 güncel durum</span><strong>${esc(DATA.status)}</strong></div>
@@ -211,8 +230,9 @@ const page = `<!doctype html>
         <div class="ke-stat"><span>Resmî 2026 tablosu var mı?</span><strong>Hayır</strong></div>
         <div class="ke-stat"><span>Son kaynak kontrolü</span><strong>${esc(fmt(DATA.reviewedAt))}</strong></div>
       </div>
-      <div class="ke-update-note"><strong>Son resmî gelişme:</strong> ${esc(DATA.latestOfficialUpdate)}</div>
-      <p class="ke-calc-cta"><a href="/emeklilik-hesaplama/"><strong>Ne zaman emekli olursunuz?</strong> Bugünkü kurala ve EMADDER önerisine göre tarihinizi hesaplayın →</a></p>
+      <div class="ke-update-note"><strong>Son resmî gelişme:</strong> ${esc(DATA.latestOfficialUpdate)} <a href="${S.proposal4068Withdrawn}">TBMM Plan ve Bütçe Komisyonu esas havale listesi (2/4068: Geri Alındı)</a> · <a href="${S.proposal3988}">2/3988 sayılı teklifin TBMM kaydı</a>.</div>
+      <p class="ke-calc-cta"><a href="#emadder-hesaplama"><strong>EMADDER önerisi uygulanırsa ne zaman emekli olurdunuz?</strong> Senaryonuzu hesaplayın →</a></p>
+      <p><a href="#1999-2008">Yürürlükteki 4/A şartları</a> · <a href="#emadder-tablosu">EMADDER öneri tablosu</a> · <a href="#ornek-emeklilik-hesabi">Örnek emeklilik hesabı</a></p>
     </header>
 
     <div class="ke-layout">
@@ -238,7 +258,7 @@ const page = `<!doctype html>
           <h2>2026’da kademeli emeklilik çıkacak mı?</h2>
           <p><strong>${esc(fmt(DATA.reviewedAt))} itibarıyla 2026 içinde yasalaşacağına dair kesinleşmiş resmî bir takvim bulunmuyor.</strong> Buna karşılık konu 2026 boyunca TBMM’de yazılı soru önergeleriyle gündeme gelmeye devam etti.</p>
           <p>3 Haziran 2026 tarihli 7/45214 esas numaralı önerge doğrudan kademeli emeklilik düzenlemesi yapılması yönündeki talepleri konu aldı ve 17 Ağustos 2026’da cevaplandı. <a href="${S.question45214}" target="_blank" rel="noopener noreferrer">TBMM’deki önerge kaydını görüntüleyin</a>.</p>
-          <p>Daha güncel olarak 4 Eylül 2026 tarihinde <strong>7/48458</strong> esas numaralı bir yazılı soru önergesi verildi. ${esc(fmt(DATA.reviewedAt))} kaynak kontrolünde TBMM kaydında yanıt görünmüyor. Sayfadaki “15 günlük cevaplanma süresi devam ediyor” ibaresi güncel bir yasa takvimi olarak yorumlanmamalı. <a href="${S.question48458}" target="_blank" rel="noopener noreferrer">TBMM kaydı</a>.</p>
+          <p>Daha güncel olarak 4 Eylül 2026 tarihinde <strong>7/48458</strong> esas numaralı bir yazılı soru önergesi verildi. 3 Kasım 2026 kaynak kontrolünde TBMM kaydında yanıt görünmüyordu; durum “Cevaplanmadığı Gelen Kağıtlarda İlan Edildi” idi. Sayfadaki “15 günlük cevaplanma süresi devam ediyor” ibaresi güncel bir yasa takvimi olarak yorumlanmamalı. <a href="${S.question48458}" target="_blank" rel="noopener noreferrer">TBMM kaydı</a>.</p>
         </section>
 
         <section id="1999-2008">
@@ -290,6 +310,43 @@ const page = `<!doctype html>
             <p class="ke-proposal-note"><strong>Kaynak:</strong> <a href="${S.emadderPresentation}" target="_blank" rel="noopener noreferrer">EMADDER, “Emadder Sunum” PDF, s. 7</a> · <a href="${S.emadderDocuments}" target="_blank" rel="noopener noreferrer">Derneğin dokümanlar sayfası</a>. Belgedeki emekli sayısı ve oranı tahminleri bu özete alınmadı.</p>
           </div>
           <div class="ke-warning"><strong>Bu tablo mevcut emeklilik şartı değildir.</strong> EMADDER’ın savunduğu model, TBMM’de kabul edilmiş bir kanun veya SGK’nın uyguladığı resmî tablo değildir. Sunumdaki “2008” satırı ay ve gün ayrımı yapmıyor; hangi tarihlerin kapsanacağı ancak yürürlüğe giren bir kanunla belirlenebilir.</div>
+        </section>
+
+        <section id="emadder-hesaplama">
+          <h2>Kademeli emeklilik hesaplama: EMADDER önerisi senaryosu</h2>
+          <p id="emadder-scenario-note" class="ke-warning"><strong>EMADDER önerisi yasalaşmadı.</strong> Sonuç, önerideki şartlar aynen yürürlüğe girer ve size uygulanırsa yaş ve prim koşullarını ne zaman tamamlayabileceğinizi gösteren varsayımsal bir tarihtir. Kapsam, geçiş hükümleri ve yürürlük tarihi nihai yasaya bağlıdır.</p>
+          <form id="emadder-scenario-form" aria-describedby="emadder-scenario-note">
+            <p>Bu hesap 9 Eylül 1999–30 Nisan 2008 arasında ilk kez sigortalı olan 4/A (SSK) çalışanlarını kapsar. Girilen bilgiler tarayıcınızda işlenir.</p>
+            <div class="ke-scenario-fields">
+              <label>Cinsiyet <select id="scenario-gender" required><option value="">Seçin</option><option value="K">Kadın</option><option value="E">Erkek</option></select></label>
+              <label>Doğum tarihi <input id="scenario-birth" type="date" required></label>
+              <label>İlk sigorta giriş tarihi <input id="scenario-start" type="date" min="1999-09-09" max="2008-04-30" required></label>
+              <label>Bugünkü toplam prim günü <input id="scenario-days" type="number" min="0" max="20000" step="1" required></label>
+              <label>Bundan sonra yılda ödenecek prim günü <input id="scenario-rate" type="number" min="0" max="360" step="1" value="360" required></label>
+            </div>
+            <button type="submit" disabled>Emeklilik tarihlerini karşılaştır</button>
+            <noscript>Hesaplama için JavaScript’i etkinleştirin.</noscript>
+          </form>
+          <div id="emadder-scenario-result" class="ke-scenario-results" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+          <p><a href="${S.emadderPresentation}">Hesabın dayanağı: EMADDER önerisi (PDF, s. 7)</a> · <a href="/emeklilik-hesaplama/">Yürürlükteki şartlara göre hesapla</a></p>
+        </section>
+
+        <section id="ornek-emeklilik-hesabi">
+          <h2>Kademeli emeklilik çıkarsa ne zaman emekli olurum?</h2>
+          <p>Emeklilik tarihi, yürürlüğe girecek düzenlemenin kapsamına ve şartlarına bağlı. Aşağıdaki örnek, bugünkü 4/A kurallarıyla EMADDER’ın önerisini aynı kişi için karşılaştırıyor.</p>
+          <p><strong>Kurgusal örnek</strong> · Erkek, 4/A (SSK), doğum tarihi 15 Mayıs 1985, ilk sigorta başlangıcı 1 Haziran 2006. 7.000 prim gününün tamamlandığını ve statünün değişmediğini varsayıyoruz.</p>
+          <div class="ke-table-wrap" role="region" aria-label="Örnek emeklilik karşılaştırması" tabindex="0">
+            <table class="ke-table">
+              <caption>2006 girişli bir 4/A çalışanı için emeklilik karşılaştırması</caption>
+              <thead><tr><th scope="col">Senaryo</th><th scope="col">Yaş ve prim şartı</th><th scope="col">Örnekte şartların tamamlandığı tarih</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Yürürlükteki 4/A kuralı</th><td>60 yaş ve 7.000 gün</td><td><time datetime="2045-05-15">15 Mayıs 2045</time></td></tr>
+                <tr><th scope="row">EMADDER önerisi (yasalaşmadı)</th><td>51 yaş ve 6.850 gün</td><td><time datetime="2036-05-15">15 Mayıs 2036</time> (varsayımsal)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Bu örnekte iki senaryoda da belirleyici şart yaş. Mevcut 25 yıl sigortalılık ve 4.500 gün seçeneği de 60 yaşta sonuç veriyor. Öneri satırı, EMADDER’ın 2006 girişliler için yayımladığı şartların bu kişiye aynen uygulanması varsayımıyla hesaplandı.</p>
+          <p><a href="${S.sgk4a}">SGK 4/A şartları</a> · <a href="${S.emadderPresentation}">EMADDER önerisi (PDF, s. 7)</a> · <a href="/emeklilik-hesaplama/">Kendi bilgilerinle emeklilik hesabı yap</a></p>
         </section>
 
         <section id="kimleri-kapsar">
@@ -361,18 +418,18 @@ const page = `<!doctype html>
           <a href="#emadder-tablosu">EMADDER öneri tablosu</a>
           <a href="#kimleri-kapsar">Kimleri kapsar?</a>
           <a href="#emadder">EMADDER ne diyor?</a>
-          <a href="#gelismeler">Gelişmeler</a>
+          <a href="#gelismeler">TBMM son durum ve gelişmeler</a>
+          <a href="#emadder-hesaplama">Kademeli emeklilik hesaplama</a>
           <a href="#kaynaklar">Kaynaklar</a>
           <a href="#sss">SSS</a>
         </nav>
         <div class="ke-aside__meta">
-          <strong>İlk yayın:</strong> ${esc(fmt(DATA.publishedAt))}<br>
-          <strong>Son güncelleme:</strong> ${esc(fmt(DATA.modifiedAt))}<br>
           <strong>Son kaynak kontrolü:</strong> ${esc(fmt(DATA.reviewedAt))}
         </div>
       </aside>
     </div>
   </main>
+<script type="module" src="/assets/emadder-scenario.js"></script>
 </body>
 </html>`;
 

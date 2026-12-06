@@ -24,3 +24,9 @@ test('contact endpoint lets same-origin requests reach validation', async () => 
   const response = await worker.fetch(contactRequest('https://maasim.net'), {});
   assert.equal(response.status, 400);
 });
+
+test('contact endpoint rejects same-host cross-scheme and malformed origins', async () => {
+  for (const origin of ['http://maasim.net', 'not-a-url', 'https://maasim.net:444']) {
+    assert.equal((await worker.fetch(contactRequest(origin), {})).status, 403);
+  }
+});

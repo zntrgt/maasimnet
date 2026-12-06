@@ -13,7 +13,10 @@ const SITE = 'https://maasim.net';
 const sitemap = await readFile(join(dist, 'sitemap.xml'), 'utf8');
 
 for (const [legacy, canonical] of Object.entries(CONSOLIDATED_REDIRECTS)) {
-  assert.ok(OFFICIAL_FACT_PATHS.includes(canonical), `${legacy} hedefi kanonik konu sayfası değil: ${canonical}`);
+  const [path,anchor] = canonical.split('#');
+  assert.ok(sitemap.includes(`<loc>${SITE}${path}</loc>`), `${legacy} hedefi sitemap'teki kanonik sayfa değil: ${canonical}`);
+  assert.equal(permanentRedirectFor(path),null,`${legacy} 301 zinciri`);
+  if(anchor){const target=await readFile(join(dist,path,'index.html'),'utf8');assert.ok(target.includes('id="'+anchor+'"'),`${legacy} hedef çapa eksik`);}
   assert.equal(permanentRedirectFor(legacy), canonical, `${legacy} 301 hedefi`);
   assert.equal(permanentRedirectFor(legacy.slice(0, -1)), canonical, `${legacy} sondaki eğik çizgi olmadan`);
   await assert.rejects(access(join(dist, legacy, 'index.html')), `${legacy} artık üretilmemeli`);

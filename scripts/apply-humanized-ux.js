@@ -1,6 +1,10 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { DATA_2026 } from '../src/data-2026.js';
+import { formatSiteDateTr } from '../content/site-metadata.js';
+import { runPayrollAudit } from '../src/payroll-audit.js';
+
 const VERSION = 'v1';
 const ASSET_VERSION = '4';
 const SCRIPT_SRC = `/assets/humanized-ux.js?v=${ASSET_VERSION}`;
@@ -185,6 +189,11 @@ function initializeHomeUx`);
   return output;
 }
 
+export function renderTrustStrip() {
+  const audit = runPayrollAudit();
+  return `<section class="enterprise-trust-strip" aria-label="Hesaplama güven bilgileri" data-enterprise-trust="v2" data-trust-disclosure="a16"><p><strong>Bu hesap neye dayanıyor?</strong> <a href="/veriler/2026/">ÇSGB · GİB · SGK</a> · <a href="/test-raporu/">${audit.passed}/${audit.total} bordro sınır testi geçti</a> · <a href="/hesaplama-metodolojisi/">Yöntem</a> · <a href="/gizlilik/">Gizlilik</a> · <a href="/cerez-politikasi/#cookie-declaration" data-cookiebot-renew>Çerez tercihleri</a></p><small>Hesaplama tarayıcında yapılır. İstatistik izniyle ücret aralığı ve özet kullanım bilgileri ölçülebilir.</small></section>`;
+}
+
 function staticHomeMarkup(html) {
   let output = html;
 
@@ -195,9 +204,7 @@ function staticHomeMarkup(html) {
 
   output = output.replace(
     /<section\b[^>]*class=["'][^"']*enterprise-trust-strip[^"']*["'][^>]*>[\s\S]*?<\/section>/i,
-    `<section class="enterprise-trust-strip" aria-label="Hesaplama güven bilgileri" data-enterprise-trust="v2">
-      <article class="enterprise-trust-item"><span class="enterprise-trust-item__icon" aria-hidden="true">✓</span><div><strong>2026 mevzuatı kontrol edildi</strong><span>SGK, GİB ve ÇSGB kaynaklarıyla güncel parametreler.</span></div></article>
-    </section>`
+    ''
   );
 
   output = output.replace(
@@ -221,15 +228,22 @@ function staticHomeMarkup(html) {
       '<article class="metric-hero">',
       `<article class="metric-hero is-human-empty">
         <div class="human-empty-state">
-          <span class="human-empty-state__eyebrow">12 aylık maaş görünümün</span>
-          <h2>Henüz hesap yapmadın</h2>
-          <p>Maaşını gir, 12 aylık netini birlikte görelim.</p>
+          <h2 class="human-empty-state__eyebrow">12 aylık maaş görünümün</h2>
+          <p class="human-empty-state__title">Henüz hesap yapmadın</p>
+          <p>Maaşını gir, 12 aylık tablo burada görünsün.</p>
           <div class="human-empty-state__preview">Ocak → Aralık · Vergi dilimleri · Kesintiler · İşveren maliyeti</div>
         </div>`
     );
   }
 
   output = output.replace('>Aylık Ort. Net</p>', '>Aylık ortalama net maaşın</p>');
+  const resultAnchor = /(<p id="stat-avg-net-context"[^>]*>[\s\S]*?<\/p>)/;
+  if (!resultAnchor.test(output)) throw new Error('A16 sonuç açıklaması bulunamadı.');
+  output = output.replace(resultAnchor, '$1<aside class="calculation-result-trust" data-result-trust="a16" aria-label="Sonuç kapsamı">Girdiğin bilgiler ve 2026 kurallarına göre hesaplanır; gerçek bordron farklı olabilir. <a href="/hesaplama-metodolojisi/">Yöntem ve sınırlar</a> · <a href="/iletisim/">Hata bildir</a></aside>');
+  const resultEnd=output.indexOf('</article>',output.indexOf('data-result-trust="a16"'));
+  if(resultEnd<0)throw new Error('Sonuç kartı kapanışı bulunamadı.');
+  const at=resultEnd+'</article>'.length;
+  output=output.slice(0,at)+renderTrustStrip()+output.slice(at);
   return output;
 }
 

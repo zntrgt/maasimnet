@@ -27,21 +27,11 @@ function relatedPosts(post) {
   return related;
 }
 
-function editorialByline() {
-  return `<p class="editorial-byline" aria-label="Yazarlık ve editoryal politika"><strong>Yazar:</strong> <a href="${EDITORIAL_AUTHORITY.paths.editorialPolicy}">${esc(EDITORIAL_AUTHORITY.editorialTeam.name)}</a><span aria-hidden="true"> · </span><a href="${EDITORIAL_AUTHORITY.paths.sourcePolicy}">Kaynak politikası</a><span aria-hidden="true"> · </span><a href="${EDITORIAL_AUTHORITY.paths.methodology}">Metodoloji</a></p>`;
-}
-
 function clusterSection(post) {
   const cluster = blogClusters[post.cluster];
   const related = relatedPosts(post);
   const links = related.map((item) => `<a class="topic-cluster__link" href="${blogRoute(item)}"><span>${esc(item.title)}</span><small>İlgili rehber →</small></a>`).join('');
   return `<section class="topic-cluster" data-topic-cluster="${esc(post.cluster)}" aria-labelledby="topic-cluster-${esc(post.slug)}"><div class="topic-cluster__head"><div><p class="topic-cluster__eyebrow">Konu kümesi</p><h2 id="topic-cluster-${esc(post.slug)}">${esc(cluster.title)}</h2><p>${esc(cluster.description)}</p></div><a class="topic-cluster__tool" href="${esc(cluster.toolHref)}">${esc(cluster.toolLabel)} →</a></div><nav class="topic-cluster__links" aria-label="${esc(cluster.title)} bağlantılı içerikler">${links}</nav></section>`;
-}
-
-function insertByline(html) {
-  if (html.includes('class="editorial-byline"')) return html;
-  if (!/<h1\b[^>]*>[\s\S]*?<\/h1>/i.test(html)) throw new Error('Blog H1 bulunamadı; editoryal byline eklenemedi.');
-  return html.replace(/(<h1\b[^>]*>[\s\S]*?<\/h1>)/i, `$1${editorialByline()}`);
 }
 
 function insertCluster(html, post) {
@@ -77,7 +67,7 @@ function patchSchema(html, post) {
     if (!article) return full;
 
     article.author = editorialTeamSchema();
-    article.reviewedBy = editorialTeamSchema();
+    delete article.reviewedBy;
     article.publisher = { '@id': EDITORIAL_AUTHORITY.site.organizationId };
     article.lastReviewed = SITE_METADATA.blogReviewedAt;
     article.about = [
@@ -119,7 +109,6 @@ export async function applyEditorialEntityAndClusters(dist) {
   for (const post of indexableBlogPosts) {
     const path = join(dist, blogOutputPath(post));
     let html = await readFile(path, 'utf8');
-    html = insertByline(html);
     html = insertCluster(html, post);
     html = patchSchema(html, post);
     await writeFile(path, html);

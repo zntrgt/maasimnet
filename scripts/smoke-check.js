@@ -1,3 +1,4 @@
+import { OFFICIAL_PAYROLL_2027, PAYROLL_TITLE_2027, minimumWageRecord2027 } from '../src/data-2027.js';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -92,7 +93,7 @@ try {
   assert.match(home.text, /data-fintech-first-paint="v2"/);
   assert.doesNotMatch(home.text, /<link\b[^>]*href=["']\/assets\/styles\.css["']/i);
   assert.match(home.text, /\.calculator-layout/);
-  assert.match(home.text, /<script type="module" src="\/assets\/app\.js\?[^\"]*rev=[^\"]+"><\/script>/);
+  assert.match(home.text, /<script type="module" src="\/assets\/app\.js\?[^\"]*rev=[^\"]+" data-cookieconsent="ignore"><\/script>/);
   assert.match(home.text, /class="mobile-payroll-table"/);
   assert.match(home.text, /calculateAndShowPayroll\(\)/);
   assert.match(home.text, />Vergi Dilimi<\/th>/);
@@ -121,11 +122,19 @@ try {
   }
 
   const estimate = await fetchText('/2027-maas-hesaplama/');
-  assert.match(estimate.text, /2027 Brütten Nete Maaş Hesaplama ve Netten Brüte Tahmin/i);
-  assert.match(estimate.text, /<title>2027 Brütten Nete Maaş Hesaplama \| Netten Brüte Tahmin \| Maaşım\.net<\/title>/i);
+  assert.ok(estimate.text.includes(OFFICIAL_PAYROLL_2027?'2027 Brütten Nete ve Netten Brüte Maaş Hesaplama':'2027 Brütten Nete Maaş Hesaplama ve Netten Brüte Tahmin'));
+  assert.ok(estimate.text.includes('<title>'+PAYROLL_TITLE_2027+'</title>'));
   assert.match(estimate.text, /id="estimate-mode-gross"[^>]*aria-pressed="true"/);
   assert.match(estimate.text, /id="estimate-mode-net"[^>]*aria-pressed="false"/);
-  assert.match(estimate.text, /Bu bir tahmin aracıdır/i);
+  assert.match(estimate.text, OFFICIAL_PAYROLL_2027?/Resmî parametrelerle standart bordro hesaplanır/i:/Bu bir tahmin aracıdır/i);
+  const wage=await fetchText('/asgari-ucret-hesaplama/');
+  assert.equal(wage.response.status,200);
+  const wageYear=minimumWageRecord2027().status==='pending'?2026:2027;
+  assert.ok(wage.text.includes('<h1>Asgari Ücret Hesaplama '+wageYear+'</h1>'));
+  assert.ok(wage.text.includes('data-wage-year="'+wageYear+'"'));
+  assert.match(estimate.text, /class="estimate-compact-warning"/);
+  assert.match(estimate.text, /<\/h1><p class="page-update-meta"[\s\S]*?<\/p><p class="geo-direct-answer"/);
+  assert.match(estimate.text, /id="estimate-january-scenario-body"><tr>/);
   assert.match(estimate.text, /FAQPage/);
 
   for (const path of ['/tazminat-hesaplama/', '/kidem-tazminati-hesaplama/', '/ihbar-tazminati-hesaplama/']) {

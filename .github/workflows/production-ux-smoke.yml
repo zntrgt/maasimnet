@@ -81,7 +81,7 @@ jobs:
             echo "Canlı UX doğrulandı: $label"
           }
 
-          assert_contains "$home" '<h1>Maaşını hesapla</h1>' 'ana H1'
+          assert_contains "$home" '<h1>Maaş Hesaplama 2026: Brütten Nete ve Netten Brüte</h1>' 'ana H1'
           assert_contains "$home" 'Henüz hesap yapmadın' 'ana empty state'
           assert_contains "$home" 'Net maaşımı gör' 'ana sonuç CTA'
           assert_contains "$home" 'onclick="calculateAndShowPayroll()"' 'orijinal hesapla ve sonucu göster aksiyonu'
@@ -145,6 +145,12 @@ jobs:
                 waitUntil: 'domcontentloaded',
                 timeout: 45000
               });
+
+              // Test the same fresh-session rejection path as a visitor.
+              const decline = page.locator('#CybotCookiebotDialogBodyButtonDecline');
+              if (await decline.waitFor({ state: 'visible', timeout: 3500 }).then(() => true, () => false)) {
+                await decline.click();
+              }
 
               const input = page.locator('#input-salary');
               await input.waitFor({ state: 'visible', timeout: 15000 });
