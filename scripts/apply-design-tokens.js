@@ -44,7 +44,8 @@ export const COLOR_MAP = Object.freeze({
   // Blog yan kutusundaki parlak yeşil buton ve üstündeki koyu yazı.
   '#10b981': '#0f766e',
   '#052e2b': '#ffffff',
-  '#052e26': '#ffffff'
+  '#052e26': '#ffffff',
+  '#19385e': '#222222'
 });
 const RGBA_MAP = Object.freeze([
   [/rgba\(\s*18\s*,\s*183\s*,\s*106\s*,/g, 'rgba(15,118,110,'],

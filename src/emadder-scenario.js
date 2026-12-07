@@ -24,10 +24,21 @@ function resultCard(title, option, currentDays, hypothetical = false) {
   ];
   if (option.serviceYears) requirements.push(`${option.serviceYears} yıl sigortalılık`);
 
+  const label = element('h4', 'ke-result-label', title);
+  if (hypothetical) label.prepend(element('span', 'ke-badge', 'Varsayım'), ' ');
+  const completed = Math.min(currentDays, option.requiredDays);
+  const percent = option.requiredDays > 0 ? Math.round((completed / option.requiredDays) * 100) : 0;
+  const progress = document.createElement('progress');
+  progress.className = 'ke-progress';
+  progress.max = option.requiredDays;
+  progress.value = completed;
+  progress.setAttribute('aria-label', `${title}: prim günü ilerlemesi`);
   card.append(
-    element('h4', 'ke-result-label', title),
+    label,
     element('p', 'ke-result-date', date),
     element('p', 'ke-result-detail', requirements.join(' · ')),
+    element('p', 'ke-progress-label', `Prim günü: ${numberFormat.format(currentDays)} / ${numberFormat.format(option.requiredDays)} (%${percent})`),
+    progress,
     element('p', 'ke-result-detail', `Eksik prim: ${numberFormat.format(Math.max(0, option.requiredDays - currentDays))} gün`)
   );
   if (hypothetical) card.append(element('p', 'ke-result-note', 'Varsayımsal · EMADDER önerisi yasalaşmadı.'));
