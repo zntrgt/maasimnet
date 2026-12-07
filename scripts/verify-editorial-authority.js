@@ -92,7 +92,8 @@ for(const route of ['/editoryal-politika/','/kaynak-politikasi/']){
  if(page?.datePublished!==meta.publishedAt||page?.dateModified!==meta.modifiedAt)failures.push(route+': politika tarihleri merkezi kayıtla uyuşmuyor');
  if(!sitemap.includes('<loc>https://maasim.net'+route+'</loc>')||!llms.includes('(https://maasim.net'+route+')'))failures.push(route+': sitemap/llms kaydı eksik');
 }
-const report=await readFile(join(dist,'test-raporu','index.html'),'utf8');
+const {anchorForRoute}=await import('./apply-auditable-methodology.js');
+const report=await readFile(join(dist,'hesaplama-metodolojisi','index.html'),'utf8');
 const auditDate=report.match(/<time data-payroll-audit-run datetime="([^"]+)">/)?.[1];
 const audit=readPublishedPayrollAudit();
 if(auditDate!==audit.executedAt) failures.push('Test raporundaki tarih kayıtlı başarılı test tarihiyle uyuşmuyor');
@@ -101,8 +102,8 @@ for(const route of TRANSPARENCY_ROUTES){
  const block=html.match(/<section\b[^>]*data-editorial-transparency="v1"[^>]*>[\s\S]*?<\/section>/i)?.[0]||'';
  const meta=getPageMetadata(route);
  const retirement=route===RETIREMENT.path;
- const controlTokens=retirement?['Son kayıtlı içerik / kaynak kontrolü: <time datetime="'+RETIREMENT.reviewedAt+'"','href="#tbmm-teklifleri"','Bu sayfa ve koşullu senaryo resmî SGK emeklilik kararı veya kişisel hak tespiti yerine geçmez.']:['href="/test-raporu/"',audit.passed+'/'+audit.total+' standart 2026 bordro sınır testi','Son kayıtlı başarılı test: <time datetime="'+audit.executedAt+'"','Bu araç resmî bordro veya vergi danışmanlığı yerine geçmez.'];
- for(const token of ['Hazırlayan',EDITORIAL_AUTHORITY.editorialTeam.name,'Dayanak','Kontrol','Yöntem','Kaynak belgeleri','href="/iletisim/"','href="/hesaplama-metodolojisi/"',...controlTokens])if(!block.includes(token))failures.push(route+': A14 şeffaflık alanı eksik: '+token);
+ const controlTokens=retirement?['Son kayıtlı içerik / kaynak kontrolü: <time datetime="'+RETIREMENT.reviewedAt+'"','href="#tbmm-teklifleri"','Bu sayfa ve koşullu senaryo resmî SGK emeklilik kararı veya kişisel hak tespiti yerine geçmez.']:['href="/hesaplama-metodolojisi/#test-raporu"',audit.passed+'/'+audit.total+' standart 2026 bordro sınır testi','Son kayıtlı başarılı test: <time datetime="'+audit.executedAt+'"','Bu araç resmî bordro veya vergi danışmanlığı yerine geçmez.'];
+ for(const token of ['Hazırlayan',EDITORIAL_AUTHORITY.editorialTeam.name,'Dayanak','Kontrol','Yöntem','Kaynak belgeleri','href="/iletisim/"','href="/hesaplama-metodolojisi/'+(anchorForRoute(route)?'#'+anchorForRoute(route):'')+'"',...controlTokens])if(!block.includes(token))failures.push(route+': A14 şeffaflık alanı eksik: '+token);
  if(/Ayrı kayıt bulunmuyor|yayımlanmamıştır|yayımlanmıyor|bağımsız teknik inceleme onayı değildir|tam değişiklik geçmişi yayımlanmıyor/i.test(block)) failures.push(route+': olumsuz eski metin kaldı');
  // Prompt 7: test the final HTML, not only the source template.
  if(/central-kurus-engine|Sayfaya özgü kaynaklar|Sayfadaki konuya özgü kaynak bağlantılarını inceleyebilirsin\./i.test(block)) failures.push(route+': eski kaynak veya motor kodu metni kaldı');
@@ -117,7 +118,7 @@ for(const route of TRANSPARENCY_ROUTES){
  const blockLinks=linksOf(block),basisLinks=linksOf(basis);
  for(const source of expectedSources)if(!blockLinks.has(source.url)) failures.push(route+': kaynak belge bağlantısı eksik: '+source.url);
  if(retirement){
-   if(/bordro|vergi danışmanlığı|\/test-raporu\//i.test(block)) failures.push(route+': ilgisiz bordro dayanağı');
+   if(/bordro|vergi danışmanlığı|\/#test-raporu/i.test(block)) failures.push(route+': ilgisiz bordro dayanağı');
    if(!blockLinks.has(RETIREMENT.sources.emadderPresentation)) failures.push(route+': EMADDER öneri kaynağı eksik');
    const table=html.match(/<h3 id="tbmm-teklifleri">[\s\S]*?<\/table>/)?.[0]||'';
    for(const token of ['2/2755','2/2959','2/3988','2/4068','Komisyonda','Geri alındı']) if(!table.includes(token)) failures.push(route+': teklif tablosu eksik: '+token);
