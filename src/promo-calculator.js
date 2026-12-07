@@ -1,4 +1,4 @@
-import { comparePromos, refundEstimate } from './promo-engine.js';
+import { applyPromoExpiry, comparePromos, refundEstimate } from './promo-engine.js';
 import { parseTurkishMoney } from './money-input.js';
 import { PROMO_SOURCES } from './promo-data.js';
 
@@ -21,6 +21,7 @@ function setText(root, key, value) {
 }
 
 if (typeof document !== 'undefined') {
+  applyPromoExpiry(document);
   for (const root of document.querySelectorAll('[data-promo-calculator]')) {
     const form = root.querySelector('form');
     if (!form) continue;

@@ -50,3 +50,35 @@ test('erken taşıma iadesi kalan aylara orantılı', () => {
 test('published campaign end dates cannot precede the data review date', () => {
   for (const p of PROMOS) if (p.until) assert.ok(p.until >= PROMO_CHECKED_AT, p.bank);
 });
+
+test('kampanya bitişi Türkiye saatine göre son gün dahil değerlendirilir', async () => {
+  const { istanbulToday, isCampaignExpired } = await import('../src/promo-engine.js');
+  assert.equal(istanbulToday(new Date('2026-12-31T20:59:00Z')), '2026-12-31');
+  assert.equal(istanbulToday(new Date('2026-12-31T21:00:00Z')), '2027-01-01');
+  assert.equal(isCampaignExpired({ until: '2026-12-31' }, '2026-12-31'), false);
+  assert.equal(isCampaignExpired({ until: '2026-12-31' }, '2027-01-01'), true);
+  assert.equal(isCampaignExpired({}, '2099-01-01'), false);
+});
+
+test('süresi geçen kampanya sayfada "son günü" olarak gösterilmez, süresi doldu notu görünür', async () => {
+  const { html } = await import('../scripts/add-promo-page.js');
+  const live = html('2026-12-07');
+  assert.match(live, /data-promo-until="2026-12-31"> Albaraka Türk, Akbank, Garanti BBVA ve Yapı Kredi kampanyalarının son günü 31 Aralık 2026\./);
+  assert.equal((live.match(/data-promo-expired-after="2026-12-31" hidden>/g) || []).length, 4);
+  assert.doesNotMatch(live, /Kasım kampanyası 30 Kasım/);
+  const after = html('2027-01-01');
+  assert.doesNotMatch(after, /data-promo-until=|son günü 31 Aralık/);
+  assert.equal((after.match(/data-promo-expired-after="2026-12-31"><strong>Kampanya süresi doldu/g) || []).length, 4);
+});
+
+test('tarayıcı tarafı: tarih geçince yaklaşan kampanya ifadesi kalkar, not görünür', async () => {
+  const { applyPromoExpiry } = await import('../src/promo-engine.js');
+  const node = (attrs) => ({ dataset: attrs, hidden: true, removed: false, remove() { this.removed = true; } });
+  const until = node({ promoUntil: '2026-12-31' });
+  const note = node({ promoExpiredAfter: '2026-12-31' });
+  const root = { querySelectorAll: (sel) => (sel === '[data-promo-until]' ? [until] : [note]) };
+  applyPromoExpiry(root, '2026-12-31');
+  assert.equal(until.removed, false); assert.equal(note.hidden, true);
+  applyPromoExpiry(root, '2027-01-01');
+  assert.equal(until.removed, true); assert.equal(note.hidden, false);
+});
