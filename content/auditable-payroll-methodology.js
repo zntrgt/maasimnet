@@ -83,5 +83,19 @@ export function renderMethodology(audit) {
     section('parametre-tablosu','Parametre tablosu',table(['Parametre','Değer','Yürürlük','Kaynak'],parameterRows()))+
     section('isveren-maliyeti','İşveren maliyeti',formula('İşveren primleri','Maliyet = B + round(S × işveren SGK/SGDP oranı) + işveren işsizlik primi','Normal çalışan için işveren işsizlik primi round(S × işveren işsizlik oranı); emeklilerde sıfır. Oranlar parametre tablosundadır.'))+
     section('diger-hesaplayicilar','Diğer hesaplayıcıların kapsamı','<p>Yukarıdaki formüller yalnızca standart 2026 bordro motoru içindir. Diğer hesaplayıcıların kapsamı ve formülleri kendi sayfalarında ve ayrı hesap motorlarında açıklanır; bu standart bordro testleri onların doğruluğunun kanıtı değildir.</p>')+
-    section('degisiklik-gecmisi','Değişiklik geçmişi','<p>Geçmiş değişiklik kayıtları Git geçmişinden doğrulanıp editoryal onay alındıktan sonra bu bölümde yayımlanacaktır.</p>')+'</div>';
+    section('degisiklik-gecmisi','Değişiklik geçmişi',renderChangeHistory())+'</div>';
+}
+
+export function renderChangeHistory() {
+  const commit = sha => source('https://github.com/zntrgt/maasimnet/commit/'+sha,sha.slice(0,7));
+  const rows = [
+    ['05.12.2026','2027 maaş tahminlerinin, resmî bordro parametreleri kesinleştikçe gerçek verilere dayalı hesaplamaya geçebilmesi sağlandı.','2027 maaş hesaplama, 2027 veri merkezi',commit('e315ed86ffc3f30e8b5ceaca5163320c1616634e')],
+    ['05.12.2026','Hesaplama testlerinin son başarılı çalışma tarihi görünür hale getirildi. Siteye yapılan ilgisiz güncellemeler artık bu tarihi değiştirmiyor.','Test raporu, kaynak bilgileri',commit('3b169a2b17c3e447072019b9b07562130fd37d25')],
+    ['04.12.2026','2027 maaş tahminlerinde asgari ücret varsayımı değiştirildiğinde SGK tavanı da otomatik olarak güncellenmeye başladı.','2027 maaş hesaplama',commit('0dec02d8b37eb889e4b3a28d659d0653a658ffa5')],
+    ['04.12.2026','SGK tavanını aşan prim ve ikramiyelerin takip eden iki ayın prim matrahına etkisi düzeltildi. Önceki hesaplamalarda devredilmesi gereken prim matrahı dikkate alınmadığı için bu aylarda kesintiler eksik, net maaş ise olduğundan yüksek görünebiliyordu. Etkilenen kullanıcıların yeniden hesaplanan aylık net maaşı ve yıllık net geliri düşebilir. Tavanı aşmayan ikramiyelerde bu düzeltme sonucu değiştirmez.','Maaş hesaplama, prim ve ikramiye hesaplama',commit('0dec02d8b37eb889e4b3a28d659d0653a658ffa5')],
+    ['10.10.2026','Emekli çalışanlar, kendilerine uygulanan SGDP kesintileriyle brütten nete ve netten brüte maaşlarını hesaplayabilir hale geldi.','Emekli çalışan maaş hesaplama',commit('90040732804bb4d5dc322a404a09030f0d4d00f2')],
+    ['29.07.2026','Maaş hesaplamaları standartlaştırıldı. Aylık ve yıllık net maaş sonuçlarının birbiriyle tutarlılığı otomatik testlerle kontrol edilmeye başlandı.','Maaş hesaplama, maaş senaryoları',commit('be94dedc0980dea54e6aec4112b6a5e22c375621')]
+  ];
+  const note = '<p><strong>Düzeltme notu (4 Aralık 2026):</strong> 2026 yılı aylık SGK tavanı '+esc(money(P.sgkCeilingKurus))+' olarak uygulanır. 4 Aralık 2026 öncesinde, prim veya ikramiye dahil aylık toplam brüt kazancınız bu eşiği aşan bir maaş hesaplaması yaptıysanız hesabınızı yeniden yapmanızı öneririz. Önceki hesaplamalarda takip eden iki ayda kullanılabilir SGK matrahı boşluğuna devredilmesi gereken prim matrahı dikkate alınmıyordu. Bu nedenle etkilenen aylarda net maaşınız olduğundan yüksek görünmüş olabilir; düzeltilmiş net tutarınız daha düşük olabilir. Tavanı aşmayan ikramiyelerin sonuçları bu düzeltmeden etkilenmez.</p>';
+  return '<p>Tarihler ilgili Git değişikliklerinin tarihleridir; canlı yayın tarihi değildir.</p>'+table(['Tarih','Kullanıcı için ne değişti?','Etkilenen sayfalar','Git kanıtı'],rows)+note;
 }
