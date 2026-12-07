@@ -71,6 +71,7 @@ import { applyMobileCalculatorUx } from './apply-mobile-calculator-ux.js';
 import { applyHumanizedUx } from './apply-humanized-ux.js';
 import { applyHomeResultState } from './apply-home-result-state.js';
 import { applyContrastGuard } from './apply-contrast-guard.js';
+import { applyDesignTokens } from './apply-design-tokens.js';
 import { mergeCriticalCss } from './merge-critical-css.js';
 import { inlineHomeCss } from './inline-home-css.js';
 import { fixCalculatorAnalyticsInputReset } from './fix-calculator-analytics-input-reset.js';
@@ -200,6 +201,7 @@ const sitemapResult = await normalizeSitemap(distDir);
 await applyPrompt9Semantics(distDir);
 await applyCalculationLinks(distDir);
 await applyPrompt14(distDir);
+await applyDesignTokens(distDir);
 const assetRevision = await applyAssetRevision(distDir);
 const proprietaryDataBlogs = originalDataResult.enhanced + secondaryOriginalDataResult.enhanced;
 

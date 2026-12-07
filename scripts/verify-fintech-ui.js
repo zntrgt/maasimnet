@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DATA_2026 } from '../src/data-2026.js';
 import { runPayrollAudit } from '../src/payroll-audit.js';
+import { remapColors } from './apply-design-tokens.js';
 
 const root = process.cwd();
 const dist = join(root, 'dist');
@@ -20,7 +21,8 @@ const fintechJs = await readFile(join(dist, 'assets', 'fintech-ui.js'), 'utf8');
 const taxTooltipJs = await readFile(join(dist, 'assets', 'tax-chart-tooltips.js'), 'utf8');
 const humanizedJs = await readFile(join(dist, 'assets', 'humanized-ux.js'), 'utf8');
 const app = await readFile(join(dist, 'assets', 'app.js'), 'utf8');
-const shellCss = (await readFile(join(root, 'src', 'site-shell.css'), 'utf8')).trim();
+// Design token v3 build adımı eski sabit renkleri yeni token değerlerine eşler; karşılaştırma da aynı eşlemeyle yapılır.
+const shellCss = remapColors((await readFile(join(root, 'src', 'site-shell.css'), 'utf8')).trim());
 
 const requiredHtml = [
   'data-fintech-ui="v2"',
@@ -173,7 +175,7 @@ for (const route of [
   'asgari-ucret-hesaplama'
 ]) {
   const page = await readFile(join(dist, route, 'index.html'), 'utf8');
-  if (!page.includes('--mn-emerald-500:#12b76a')) throw new Error(`${route}: ortak enterprise token sistemi eksik`);
+  if (!page.includes('--mn-emerald-500:#0f766e')) throw new Error(`${route}: ortak enterprise token sistemi eksik`);
   if (!page.includes('background:var(--mn-ink-950)!important')) throw new Error(`${route}: koyu sonuç paneli enterprise standardı eksik`);
   if (!page.includes('min-height:50px!important')) throw new Error(`${route}: form kontrol yüksekliği enterprise standardı eksik`);
 }
