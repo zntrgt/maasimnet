@@ -10,6 +10,20 @@ export function promoForPension(promo, pensionTl) {
   return { amount: promo.max, exact: false };
 }
 
+// Kampanya bitiş tarihleri Türkiye saatine göre o günün sonuna kadar geçerlidir.
+export function istanbulToday(date = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+}
+
+// until yoksa kampanyanın bitişi yayımlanmamıştır; varsa son gün dahil aktiftir.
+export const isCampaignExpired = (promo, today = istanbulToday()) => Boolean(promo.until) && promo.until < today;
+
+// Statik sayfa yeniden üretilmeden tarih geçerse: süresi yaklaşan ifadesini kaldır, süresi doldu notunu göster.
+export function applyPromoExpiry(root, today = istanbulToday()) {
+  for (const node of root.querySelectorAll('[data-promo-until]')) if (node.dataset.promoUntil < today) node.remove();
+  for (const node of root.querySelectorAll('[data-promo-expired-after]')) if (node.dataset.promoExpiredAfter < today) node.hidden = false;
+}
+
 const rank = (row) => (row.exact && row.amount != null ? 0 : row.uncertain ? 2 : 1);
 
 export function comparePromos(pensionTl, promos = PROMOS) {
