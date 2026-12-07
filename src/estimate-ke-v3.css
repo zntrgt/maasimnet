@@ -36,3 +36,7 @@ html:root body .ke-result-card :is(.ke-result-detail,.ke-progress-label){color:v
 .ke-result-card--proposal .ke-progress::-moz-progress-bar{background:#6a6a6a}
 html:root body #emadder-scenario-form :is(input,select){border-color:var(--ds-border-input)!important;background:var(--ds-bg)!important}
 html:root body #emadder-scenario-form button{background:var(--ds-accent)!important;color:#fff!important;border-color:var(--ds-accent)!important;font-weight:700;min-height:44px}
+/* 2027 başlığı: diğer hesaplayıcı sayfalarıyla aynı sola hizalı, kalın başlık */
+html:root body .estimate-2027-page .estimate-2027-hero{text-align:left!important}
+html:root body .estimate-2027-page .estimate-2027-hero h1{font-weight:800!important;color:var(--ds-text)!important;margin-inline:0!important}
+html:root body .estimate-2027-page .estimate-2027-hero :is(p,.page-update-meta){margin-inline:0!important;text-align:left!important}
