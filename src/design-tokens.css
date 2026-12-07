@@ -13,3 +13,13 @@ html:root{
 html:root body,html:root body :where(*:not(code,pre,kbd,samp,svg,svg *)){font-family:var(--ds-font-sans)!important}
 html:root body :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){border-color:var(--ds-border-input)}
 html:root body :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--ds-focus)!important;outline-offset:2px!important}
+:where(a:not([class])){color:var(--ds-accent)}
+:where(a:not([class])):hover{color:var(--ds-accent-hover)}
+html:root body :is(.ke-update-note,.bg-slate-900,.bg-slate-950,.site-footer,[data-surface="dark"]) a:not([class]){color:#ffffff!important;text-decoration:underline;text-underline-offset:3px}
+html:root body :is(h1,#ds-h1){font-size:clamp(1.75rem,1.2rem + 1.6vw,2.5rem)!important;line-height:1.2!important;letter-spacing:-.02em!important;max-width:none!important}
+html:root body :is(h1,#ds-h1)~p:not(.geo-direct-answer){max-width:min(100%,72rem)!important}
+html:root body :is(.home-2027-estimate-cta h2,h2.text-3xl){font-size:clamp(1.25rem,1rem + .8vw,1.75rem)!important;line-height:1.25!important;letter-spacing:-.01em!important}
+html:root body [class*="hero"]:has(>h1):not(main,body){max-width:none!important}
+html:root body [class*="hero"] .geo-direct-answer{max-width:none!important}
+html:root body nav[aria-label="İçerik yolu"],html:root body nav[aria-label="İçerik yolu"] :is(span,.text-slate-300,.text-slate-400){color:var(--ds-text-muted)!important}
+html:root body [class*="-field"]:not(.estimate-field) label small{color:var(--ds-text-muted)!important}
