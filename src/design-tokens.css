@@ -23,3 +23,14 @@ html:root body [class*="hero"]:has(>h1):not(main,body){max-width:none!important}
 html:root body [class*="hero"] .geo-direct-answer{max-width:none!important}
 html:root body nav[aria-label="İçerik yolu"],html:root body nav[aria-label="İçerik yolu"] :is(span,.text-slate-300,.text-slate-400){color:var(--ds-text-muted)!important}
 html:root body [class*="-field"]:not(.estimate-field) label small{color:var(--ds-text-muted)!important}
+/* Tema düğmesi (JS ile görünür olur; JS yoksa site açık temada kalır) */
+html:root body .theme-toggle{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:44px;height:44px;padding:0;margin:0;border:1px solid var(--ds-border);border-radius:12px;background:transparent;color:var(--ds-text);cursor:pointer}
+html:root body .theme-toggle[hidden]{display:none}
+html:root body .theme-toggle:hover{background:var(--ds-surface)}
+html:root body .theme-toggle--floating{position:fixed;right:16px;bottom:16px;z-index:70;background:var(--ds-bg);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.theme-toggle__sun,[data-theme=dark] .theme-toggle__moon{display:none}
+[data-theme=dark] .theme-toggle__sun{display:block}
+:root[data-theme=dark]{color-scheme:dark;background-color:#161616}
+/* Koyu zemin rengi glif olarak kullanılan çizgiler (menü ikonu) metin rengine döner */
+[data-theme=dark] .site-menu-button span{background:#e6e6e6!important}
+[data-theme=dark] img:not([src$=".svg"]){filter:brightness(.92)}
