@@ -68,8 +68,8 @@ for (const token of [
 
 for (const token of [
   '/* Enterprise Fintech UI v2',
-  '--primary: #07111f',
-  '--accent: #12b76a',
+  '--primary: #222222',
+  '--accent: #0f766e',
   'font-variant-numeric: tabular-nums',
   '.enterprise-hero',
   '.enterprise-trust-strip',
