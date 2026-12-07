@@ -1,6 +1,7 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { COLOR_MAP, DESIGN_TOKENS_MARKER, FONT_FILES } from './apply-design-tokens.js';
+import { TOOL_RESULT_CONTAINERS, TOOL_RESULTS_MARKER } from './apply-tool-results-v3.js';
 
 const dist = join(process.cwd(), 'dist');
 const legacy = new RegExp(`(${Object.keys(COLOR_MAP).join('|')})(?![0-9a-f])|rgba\\(\\s*18\\s*,\\s*183\\s*,\\s*106`, 'i');
@@ -28,6 +29,7 @@ for (const file of await walk(dist, '.html')) {
   for (const font of FONT_FILES) if (!html.includes(`/assets/fonts/${font}`)) errors.push(`Font preload yok (${font}): ${file}`);
   const match = html.replace(guard, '').match(legacy);
   if (match) errors.push(`Eski renk kaldı (${match[0]}): ${file}`);
+  if (new RegExp(`class="(${TOOL_RESULT_CONTAINERS.join('|')})-results"`).test(html) && !html.includes(TOOL_RESULTS_MARKER)) errors.push(`Araç sonuç kartı v3 eksik: ${file}`);
   const head = html.slice(0, html.search(/<\/head>/i));
   if (head.lastIndexOf(DESIGN_TOKENS_MARKER) < head.lastIndexOf('<link rel="stylesheet"')) errors.push(`Token bloğu stil dosyalarından önce: ${file}`);
 }
