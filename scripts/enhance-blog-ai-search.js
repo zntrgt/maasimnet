@@ -37,7 +37,7 @@ export async function enhanceBlogAiSearch(dist) {
   }
   const cssPath = join(dist, 'assets', 'blog.css');
   let css = await readFile(cssPath, 'utf8');
-  if (!css.includes('ai-quick-facts')) css += '\n.ai-quick-facts,.law-comparison{margin:24px 0;padding:20px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:16px}.ai-quick-facts h2,.law-comparison h2{margin-top:0}.ai-quick-facts li{margin:8px 0}.comparison-scroll{overflow-x:auto}.law-comparison table{width:100%;min-width:680px;border-collapse:collapse}.law-comparison th,.law-comparison td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #cbd5e1}.law-comparison thead{background:#ccfbf1}.law-comparison caption{text-align:left;padding:8px 0;color:#475569}\n';
+  if (!css.includes('ai-quick-facts')) css += '\n.ai-quick-facts,.law-comparison{margin:24px 0;padding:20px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:16px}.ai-quick-facts h2,.law-comparison h2{margin-top:0}.ai-quick-facts li{margin:8px 0}.comparison-scroll{overflow-x:auto}.law-comparison table{width:100%;min-width:680px;border-collapse:collapse}.law-comparison th,.law-comparison td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #dddddd}.law-comparison thead{background:#ccfbf1}.law-comparison caption{text-align:left;padding:8px 0;color:#5c5c5c}\n';
   await writeFile(cssPath, css);
 }
 

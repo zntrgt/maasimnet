@@ -19,9 +19,9 @@ export function hasNoindexRobotsMeta(html) {
 }
 
 const SLOT_STYLE = `<style data-maasim-ad-slots>
-.ad-slot{display:none;box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;padding:16px 0;background:transparent}
+.ad-slot{display:none;box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden;border-top:1px solid #ebebeb;border-bottom:1px solid #ebebeb;padding:16px 0;background:transparent}
 html[data-ads="on"] .ad-slot{display:block;margin:32px 0}
-.ad-slot__label{display:block;margin-bottom:10px;color:#64748b;font:400 12px/1.4 system-ui,sans-serif;text-transform:none}
+.ad-slot__label{display:block;margin-bottom:10px;color:#6a6a6a;font:400 12px/1.4 system-ui,sans-serif;text-transform:none}
 .ad-slot .adsbygoogle{max-width:100%;min-width:0}
 html[data-ads="on"] .ad-slot--toolResult,html[data-ads="on"] .ad-slot--articleInner,html[data-ads="on"] .ad-slot--articleEnd{min-height:250px}
 html[data-ads="on"] .ad-slot--sidebar{display:none}

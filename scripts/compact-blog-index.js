@@ -65,7 +65,7 @@ ${marker}
   display: block;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  background: #e2e8f0;
+  background: #ebebeb;
 }
 
 .blog-index .card-media img {

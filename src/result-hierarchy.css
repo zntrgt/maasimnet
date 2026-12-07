@@ -21,7 +21,7 @@
   min-height: 210px;
   padding: 2rem;
   border-radius: 2rem;
-  background: linear-gradient(135deg, #0f766e, #0d9488);
+  background: linear-gradient(135deg, #0f766e, #0f766e);
   color: #fff;
   box-shadow: 0 24px 50px rgba(13, 148, 136, 0.22);
   display: flex;
@@ -54,7 +54,7 @@
 }
 
 .secondary-metrics {
-  border: 1px solid #cbd5e1;
+  border: 1px solid #dddddd;
   border-radius: 1.5rem;
   background: #fff;
   overflow: hidden;
@@ -64,17 +64,17 @@
 .secondary-metrics > summary {
   cursor: pointer;
   padding: 1.1rem 1.3rem;
-  color: #0f172a;
+  color: #222222;
   list-style: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  background: linear-gradient(180deg, #ffffff, #f8fafc);
+  background: linear-gradient(180deg, #ffffff, #f7f7f7);
 }
 
 .secondary-metrics[open] > summary {
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #ebebeb;
 }
 
 .secondary-metrics__heading {
@@ -93,17 +93,17 @@
   font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 600;
-  color: #64748b;
+  color: #6a6a6a;
 }
 
 .secondary-metrics__action {
   flex: 0 0 auto;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #dddddd;
   border-radius: 999px;
   padding: 0.45rem 0.7rem;
   font-size: 0.68rem;
   font-weight: 800;
-  color: #334155;
+  color: #484848;
   background: #fff;
 }
 
@@ -121,7 +121,7 @@
 
 .metric-card--compact {
   padding: 1rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #ebebeb;
   border-radius: 1rem;
   box-shadow: none;
   background: #fff;
@@ -218,7 +218,7 @@
   grid-area: value;
   font-size: clamp(2rem, 5vw, 3.2rem);
   line-height: 1.05;
-  color: #0f172a;
+  color: #222222;
 }
 
 .representative-gross span {
@@ -226,13 +226,13 @@
   max-width: 44rem;
   font-size: 0.85rem;
   line-height: 1.5;
-  color: #475569;
+  color: #5c5c5c;
 }
 
 .secondary-toggle {
   grid-area: action;
   justify-self: end;
-  border: 1px solid #0d9488;
+  border: 1px solid #0f766e;
   border-radius: 0.75rem;
   background: #fff;
   color: #0f766e;
@@ -245,7 +245,7 @@
 
 .cta-button--download {
   background: transparent !important;
-  color: #cbd5e1 !important;
+  color: #dddddd !important;
   border: 1px solid rgba(255, 255, 255, 0.24) !important;
   box-shadow: none !important;
 }
@@ -272,7 +272,7 @@
   font-size: 0.76rem !important;
   line-height: 1.35;
   font-weight: 900 !important;
-  color: #475569;
+  color: #5c5c5c;
 }
 
 #payroll-results-shell .payroll-table td {
