@@ -1,0 +1,42 @@
+import { readFile, readdir, stat } from 'node:fs/promises';
+import { join } from 'node:path';
+import { COLOR_MAP, DESIGN_TOKENS_MARKER, FONT_FILES } from './apply-design-tokens.js';
+
+const dist = join(process.cwd(), 'dist');
+const legacy = new RegExp(`(${Object.keys(COLOR_MAP).join('|')})(?![0-9a-f])|rgba\\(\\s*18\\s*,\\s*183\\s*,\\s*106`, 'i');
+const guard = /<style data-contrast-guard="v1">[\s\S]*?<\/style>/i;
+
+async function walk(dir, ext, out = []) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) await walk(path, ext, out);
+    else if (entry.name.endsWith(ext)) out.push(path);
+  }
+  return out;
+}
+
+const errors = [];
+for (const file of FONT_FILES) {
+  const info = await stat(join(dist, 'assets', 'fonts', file)).catch(() => null);
+  if (!info || info.size < 10_000) errors.push(`Font dosyası eksik: ${file}`);
+}
+for (const file of await walk(dist, '.html')) {
+  const html = await readFile(file, 'utf8');
+  if (!/<\/head>/i.test(html)) continue;
+  if (!html.includes(DESIGN_TOKENS_MARKER)) errors.push(`Token bloğu yok: ${file}`);
+  if (html.split(DESIGN_TOKENS_MARKER).length > 2) errors.push(`Token bloğu birden fazla: ${file}`);
+  for (const font of FONT_FILES) if (!html.includes(`/assets/fonts/${font}`)) errors.push(`Font preload yok (${font}): ${file}`);
+  const match = html.replace(guard, '').match(legacy);
+  if (match) errors.push(`Eski renk kaldı (${match[0]}): ${file}`);
+  const head = html.slice(0, html.search(/<\/head>/i));
+  if (head.lastIndexOf(DESIGN_TOKENS_MARKER) < head.lastIndexOf('<link rel="stylesheet"')) errors.push(`Token bloğu stil dosyalarından önce: ${file}`);
+}
+for (const file of await walk(join(dist, 'assets'), '.css')) {
+  const match = (await readFile(file, 'utf8')).match(legacy);
+  if (match) errors.push(`Eski renk kaldı (${match[0]}): ${file}`);
+}
+if (errors.length) {
+  console.error(errors.slice(0, 20).join('\n'));
+  throw new Error(`Design token v3 doğrulaması başarısız: ${errors.length} hata`);
+}
+console.log('Design token v3 doğrulandı: tüm sayfalarda token bloğu, kendi sunucumuzdan font ve eski renk kalıntısı yok.');
