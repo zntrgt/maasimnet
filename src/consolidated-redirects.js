@@ -5,6 +5,7 @@
 import { RETIRED_GUIDE_REDIRECTS } from './retired-guide-redirects.js';
 
 export const CONSOLIDATED_REDIRECTS = Object.freeze({
+  '/test-raporu/': '/hesaplama-metodolojisi/#test-raporu',
   '/veriler/2026-asgari-ucret/': '/asgari-ucret-hesaplama/',
   '/veriler/2026-gelir-vergisi-dilimleri/': '/blog/2026-maas-vergi-dilimleri/',
   '/veriler/2026-sgk-tavani/': '/blog/2026-sgk-tavani/',

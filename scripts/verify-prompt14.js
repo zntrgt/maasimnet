@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { EDITORIAL_AUTHORITY, EDITORIAL_REVIEWER, renderEditorialSignature, renderEditorialReviewer } from '../content/editorial-authority.js';
+import { patchMethodLinks } from './apply-auditable-methodology.js';
 import { readPublishedPayrollAudit } from '../content/payroll-audit-report.js';
 import { htmlFiles, LD, types, isArticle, isPage, pageRoute, isSelfCanonical, HOME_POLICY_LINKS } from './apply-prompt14.js';
 
@@ -35,7 +36,7 @@ export async function auditPrompt14(dist) {
     for (const tag of html.match(/<meta\b[^>]*\bname=["']author["'][^>]*>/gi)||[]) assert.match(tag,/content="Maaşım.net Editör Ekibi"/,route+': personal author metadata');
     if (!isSelfCanonical(html,route)) continue;
     signed++; verifiedRoutes.add(route);
-    assert.equal(html.split(signature).length-1,1,route+': identical signature required exactly once');
+    assert.equal(html.split(patchMethodLinks(signature,route)).length-1,1,route+': identical signature required exactly once');
     assert.equal((html.match(/class="editorial-byline"/g)||[]).length,1,route+': duplicate/legacy signature');
     const visible = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,'');
     for (const m of visible.matchAll(/<(?:p|div|span)\b[^>]*class=["'][^"']*(?:byline|author-name|reviewer-name)[^"']*["'][^>]*>[\s\S]*?<\/(?:p|div|span)>/gi)) assert.ok(m[0].includes(EDITORIAL_AUTHORITY.editorialTeam.name),route+': non-corporate byline');

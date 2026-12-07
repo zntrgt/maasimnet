@@ -191,7 +191,7 @@ function initializeHomeUx`);
 
 export function renderTrustStrip() {
   const audit = runPayrollAudit();
-  return `<section class="enterprise-trust-strip" aria-label="Hesaplama güven bilgileri" data-enterprise-trust="v2" data-trust-disclosure="a16"><p><strong>Bu hesap neye dayanıyor?</strong> <a href="/veriler/2026/">ÇSGB · GİB · SGK</a> · <a href="/test-raporu/">${audit.passed}/${audit.total} bordro sınır testi geçti</a> · <a href="/hesaplama-metodolojisi/">Yöntem</a> · <a href="/gizlilik/">Gizlilik</a> · <a href="/cerez-politikasi/#cookie-declaration" data-cookiebot-renew>Çerez tercihleri</a></p><small>Hesaplama tarayıcında yapılır. İstatistik izniyle ücret aralığı ve özet kullanım bilgileri ölçülebilir.</small></section>`;
+  return `<section class="enterprise-trust-strip" aria-label="Hesaplama güven bilgileri" data-enterprise-trust="v2" data-trust-disclosure="a16"><p><strong>Bu hesap neye dayanıyor?</strong> <a href="/veriler/2026/">ÇSGB · GİB · SGK</a> · <a href="/hesaplama-metodolojisi/#test-raporu">${audit.passed}/${audit.total} bordro sınır testi geçti</a> · <a href="/hesaplama-metodolojisi/#net-maas-formulu">Yöntem</a> · <a href="/gizlilik/">Gizlilik</a> · <a href="/cerez-politikasi/#cookie-declaration" data-cookiebot-renew>Çerez tercihleri</a></p><small>Hesaplama tarayıcında yapılır. İstatistik izniyle ücret aralığı ve özet kullanım bilgileri ölçülebilir.</small></section>`;
 }
 
 function staticHomeMarkup(html) {
@@ -239,7 +239,7 @@ function staticHomeMarkup(html) {
   output = output.replace('>Aylık Ort. Net</p>', '>Aylık ortalama net maaşın</p>');
   const resultAnchor = /(<p id="stat-avg-net-context"[^>]*>[\s\S]*?<\/p>)/;
   if (!resultAnchor.test(output)) throw new Error('A16 sonuç açıklaması bulunamadı.');
-  output = output.replace(resultAnchor, '$1<aside class="calculation-result-trust" data-result-trust="a16" aria-label="Sonuç kapsamı">Girdiğin bilgiler ve 2026 kurallarına göre hesaplanır; gerçek bordron farklı olabilir. <a href="/hesaplama-metodolojisi/">Yöntem ve sınırlar</a> · <a href="/iletisim/">Hata bildir</a></aside>');
+  output = output.replace(resultAnchor, '$1<aside class="calculation-result-trust" data-result-trust="a16" aria-label="Sonuç kapsamı">Girdiğin bilgiler ve 2026 kurallarına göre hesaplanır; gerçek bordron farklı olabilir. <a href="/hesaplama-metodolojisi/#net-maas-formulu">Yöntem ve sınırlar</a> · <a href="/iletisim/">Hata bildir</a></aside>');
   const resultEnd=output.indexOf('</article>',output.indexOf('data-result-trust="a16"'));
   if(resultEnd<0)throw new Error('Sonuç kartı kapanışı bulunamadı.');
   const at=resultEnd+'</article>'.length;

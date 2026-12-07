@@ -15,7 +15,7 @@ const urls = [
   'https://maasim.net/veriler/2027/',
   'https://maasim.net/2027-maas-hesaplama/',
   'https://maasim.net/BingSiteAuth.xml',
-  'https://maasim.net/test-raporu/',
+  'https://maasim.net/hesaplama-metodolojisi/',
   'https://maasim.net/blog/',
   'https://maasim.net/iletisim/',
   'https://maasim.net/editoryal-politika/',

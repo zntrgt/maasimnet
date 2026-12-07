@@ -45,8 +45,7 @@ const labels=Object.freeze({
  '/emekli-calisan-maas-hesaplama/':'Emekli çalışan maaş hesaplama',
  '/emekli-zammi-hesaplama/':'Emekli zammı hesaplama',
  '/en-dusuk-emekli-maasi/':'En düşük emekli aylığı ve kök maaş',
- '/hesaplama-metodolojisi/':'Hesaplama metodolojisi',
- '/test-raporu/':'Hesap motoru doğrulama testleri'
+ '/hesaplama-metodolojisi/':'Hesaplama metodolojisi'
 });
 export const CONTEXTUAL_LINKS=Object.freeze({
  '/gunluk-ucret-hesaplama/':['/','/part-time-maas-hesaplama/','/eksik-gun-maas-hesaplama/','/fazla-mesai-hesaplama/'],
@@ -89,7 +88,7 @@ export const CONTEXTUAL_LINKS=Object.freeze({
  '/emekli-calisan-maas-hesaplama/':['/isveren-maliyeti-hesaplama/','/sgk-prim-hesaplama/'],
  '/emekli-zammi-hesaplama/':['/en-dusuk-emekli-maasi/'],
  '/en-dusuk-emekli-maasi/':['/emekli-zammi-hesaplama/','/kademeli-emeklilik/'],
- '/hesaplama-metodolojisi/':['/test-raporu/','/veriler/']
+ '/hesaplama-metodolojisi/':['/veriler/']
 });
 const marker='data-contextual-links="a8"';
 const css='<style data-contextual-links-css="a8">.contextual-links-a8{margin:24px 0;padding:16px;border:1px solid #dbe4ee;border-radius:12px;background:#fff;color:#0f172a}.contextual-links-a8 h2{font-size:18px;margin:0 0 10px}.contextual-links-a8 ul{margin:0;padding-left:20px}.contextual-links-a8 li{margin:8px 0}.contextual-links-a8 a{color:#0f766e;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}</style>';

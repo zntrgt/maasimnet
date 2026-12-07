@@ -8,10 +8,10 @@ test('A16 evidence links and counts derive from actual audit and data',()=>{
  assert.equal((html.match(/<article class="enterprise-trust-item">/g)||[]).length,0);
  assert.ok(html.includes('Bu hesap neye dayanıyor?'));
  assert.ok(html.includes('ÇSGB · GİB · SGK'));
- assert.ok(html.includes('href="/hesaplama-metodolojisi/"'));
+ assert.ok(html.includes('href="/hesaplama-metodolojisi/#net-maas-formulu"'));
  assert.ok(html.includes('data-cookiebot-renew'));
  assert.ok(html.includes(audit.passed+'/'+audit.total+' bordro sınır testi geçti'));
- assert.ok(html.includes('href="/test-raporu/"'));
+ assert.ok(html.includes('href="/hesaplama-metodolojisi/#test-raporu"'));
  assert.ok(html.includes('href="/veriler/2026/"'));
  assert.ok(html.includes('href="/gizlilik/"'));
  assert.match(html,/İstatistik izniyle ücret aralığı/);

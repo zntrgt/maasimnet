@@ -11,7 +11,7 @@ Türkiye için 2026 brütten nete ve netten brüte maaş hesaplama uygulaması.
 - 2026 bordro parametreleri `src/parameters-2026.js` içinde tek kaynaktır.
 - Brütten nete ve netten brüte işlemleri `src/payroll-engine.js` üzerinden çalışır.
 - Vergi dilimi, SGK tavanı, asgari ücret, engellilik ve yuvarlama sınırları `src/payroll-audit.js` ile çalıştırılabilir biçimde denetlenir.
-- Denetim sonuçları build sırasında `/test-raporu/` sayfasına dönüştürülür; başarısız sınır testi yayını durdurur.
+- Denetim sonuçları build sırasında `/hesaplama-metodolojisi/#test-raporu` bölümüne dönüştürülür; başarısız sınır testi yayını durdurur.
 - Sayfa yayın, güncelleme ve mevzuat kontrol tarihleri `content/site-metadata.js` üzerinden yönetilir.
 - Ana arayüz `src/app.js` ile merkezi motora bağlanır.
 - Mobil bordro; Ay, Brüt, Net Maaş ve Detay sütunlarından oluşur.

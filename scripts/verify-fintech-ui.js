@@ -198,10 +198,10 @@ console.log('A4 brüt/net sonuç hiyerarşisi, detay ve aylık dağılım kontro
 const trustStrip=html.match(/<section\b[^>]*data-trust-disclosure="a16"[^>]*>[\s\S]*?<\/section>/i)?.[0]||'';
 const audit=runPayrollAudit();
 if(!trustStrip||/<article class="enterprise-trust-item">/.test(trustStrip)||html.indexOf(trustStrip)<html.indexOf('id="stat-avg-net-context"'))throw new Error('Prompt 7: tek güven şeridi sonuç altında olmalı');
-for(const token of ['Bu hesap neye dayanıyor?','ÇSGB · GİB · SGK',audit.passed+'/'+audit.total+' bordro sınır testi geçti','href="/veriler/2026/"','href="/test-raporu/"','href="/hesaplama-metodolojisi/"','href="/gizlilik/"','data-cookiebot-renew','İstatistik izniyle ücret aralığı ve özet kullanım bilgileri ölçülebilir'])if(!trustStrip.includes(token))throw new Error('A16 trust strip missing: '+token);
+for(const token of ['Bu hesap neye dayanıyor?','ÇSGB · GİB · SGK',audit.passed+'/'+audit.total+' bordro sınır testi geçti','href="/veriler/2026/"','href="/hesaplama-metodolojisi/#test-raporu"','href="/hesaplama-metodolojisi/#net-maas-formulu"','href="/gizlilik/"','data-cookiebot-renew','İstatistik izniyle ücret aralığı ve özet kullanım bilgileri ölçülebilir'])if(!trustStrip.includes(token))throw new Error('A16 trust strip missing: '+token);
 if(/\bhidden\b/i.test(trustStrip)||humanizedJs.includes("trustItems.slice(1)"))throw new Error('Prompt 7 trust strip must remain visible');
 const resultTrust=html.match(/<aside\b[^>]*data-result-trust="a16"[^>]*>[\s\S]*?<\/aside>/i)?.[0]||'';
-for(const token of ['gerçek bordron farklı olabilir','href="/hesaplama-metodolojisi/"','href="/iletisim/"'])if(!resultTrust.includes(token))throw new Error('A16 result note missing: '+token);
+for(const token of ['gerçek bordron farklı olabilir','href="/hesaplama-metodolojisi/#net-maas-formulu"','href="/iletisim/"'])if(!resultTrust.includes(token))throw new Error('A16 result note missing: '+token);
 const trustCss=await readFile(join(root,'src','humanized-ux.css'),'utf8');
 for(const token of ['.enterprise-trust-strip{display:block!important','body[data-calculation-committed="true"] .metric-hero.has-human-result .calculation-result-trust{display:block}'])if(!trustCss.includes(token))throw new Error('A16 responsive/state rule missing: '+token);
 console.log('Prompt 7: sonuç altındaki güven şeridi, gerçek test sayısı, istatistik izni ve sonuç kapsamı doğrulandı.');
