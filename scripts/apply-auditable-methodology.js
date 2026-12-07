@@ -44,6 +44,26 @@ export function patchMethodLinks(html,route){
  if(anchor)next=next.replace(/(<a\b[^>]*\bhref=["'])\/hesaplama-metodolojisi\/(["'][^>]*>\s*Yöntem\s*<\/a>)/gi,'$1'+BASE+'#'+anchor+'$2');
  return next;
 }
+
+export function addResultMethodStrip(html,route){
+ const anchor=anchorForRoute(route);
+ if(!anchor||route==='/'||html.includes('data-result-method-strip')||!html.includes('id="sayfa-kaynaklari"'))return html;
+ const open=/<(div|section|aside|article)\b[^>]*(?:\bdata-calculator-results\b|\bdata-historical-results\b|\bid="(?:dw-result|tb-result|ns-results|employer-cost-results|tax-bracket-results|emadder-scenario-result)"|\bclass="(?:estimate-results|compare-results)")[^>]*>/i.exec(html);
+ if(!open)return html;
+ const tag=open[1],scan=new RegExp('<(/?)'+tag+'\\b[^>]*>','gi');
+ scan.lastIndex=open.index+open[0].length;
+ let depth=1,m;
+ while((m=scan.exec(html))){
+  depth+=m[1]?-1:1;
+  if(depth===0){
+   const at=scan.lastIndex;
+   const strip='<p data-result-method-strip="v1" style="font-size:.875rem;line-height:1.5;margin:.75rem 0;overflow-wrap:anywhere">Hesaplama dayanağı: <a href="#sayfa-kaynaklari">Kaynak belgeleri</a> · <a href="'+BASE+'#'+anchor+'">Yöntem</a></p>';
+   return html.slice(0,at)+strip+html.slice(at);
+  }
+ }
+ throw Error('Sonuç kapsayıcısı kapanmadı: '+route);
+}
+
 export async function addAuditableMethodology(dist,audit){
  const file=join(dist,'hesaplama-metodolojisi','index.html');
  let html=await readFile(file,'utf8');
@@ -60,7 +80,7 @@ export async function applyMethodAnchors(dist){
  const methodology=await readFile(join(dist,'hesaplama-metodolojisi','index.html'),'utf8');
  for(const id of new Set(Object.values(METHOD_ANCHORS)))if(!methodology.includes('id="'+id+'"'))throw Error('Yöntem çapası eksik: '+id);
  for(const file of await htmlFiles(dist)){
-   const html=await readFile(file,'utf8'),route=pageRoute(dist,file),next=patchMethodLinks(html,route);
+   const html=await readFile(file,'utf8'),route=pageRoute(dist,file),next=addResultMethodStrip(patchMethodLinks(html,route),route);
    if(next!==html)await writeFile(file,next,'utf8');
  }
 }
