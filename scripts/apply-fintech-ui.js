@@ -9,12 +9,12 @@ const SCRIPT_SRC = '/assets/fintech-ui.js';
 const TOOLTIP_SCRIPT_SRC = '/assets/tax-chart-tooltips.js';
 const FIRST_PAINT_MARKER = 'data-fintech-first-paint="v2"';
 const FIRST_PAINT_STYLE = `<style ${FIRST_PAINT_MARKER}>
-body[data-fintech-ui="v2"] #hesaplayici>div:first-child>div:first-child{background:#fff!important;color:#0b1728!important;border:1px solid #dfe5ec!important;border-radius:30px!important;box-shadow:0 10px 28px rgba(7,17,31,.055)!important}
-body[data-fintech-ui="v2"] #hesaplayici>div:first-child>div:first-child label{color:#475569!important}
-body[data-fintech-ui="v2"] #hesaplayici #input-salary,body[data-fintech-ui="v2"] #hesaplayici select{background:#fff!important;color:#07111f!important;border-color:#cfd7e1!important}
-body[data-fintech-ui="v2"] #hesaplayici #btn-mode-gross,body[data-fintech-ui="v2"] #hesaplayici #btn-mode-net{color:#526071!important}
-body[data-fintech-ui="v2"] #hesaplayici #btn-mode-gross[aria-pressed="true"],body[data-fintech-ui="v2"] #hesaplayici #btn-mode-net[aria-pressed="true"]{background:#fff!important;color:#07111f!important}
-body[data-fintech-ui="v2"] #hesaplayici>div:first-child>div:first-child .text-sm{color:#0b1728!important}
+body[data-fintech-ui="v2"] #hesaplayici>div:first-child>div:first-child{background:#fff!important;color:#222222!important;border:1px solid #ebebeb!important;border-radius:30px!important;box-shadow:0 10px 28px rgba(34,34,34,.055)!important}
+body[data-fintech-ui="v2"] #hesaplayici>div:first-child>div:first-child label{color:#5c5c5c!important}
+body[data-fintech-ui="v2"] #hesaplayici #input-salary,body[data-fintech-ui="v2"] #hesaplayici select{background:#fff!important;color:#222222!important;border-color:#cfd7e1!important}
+body[data-fintech-ui="v2"] #hesaplayici #btn-mode-gross,body[data-fintech-ui="v2"] #hesaplayici #btn-mode-net{color:#5c5c5c!important}
+body[data-fintech-ui="v2"] #hesaplayici #btn-mode-gross[aria-pressed="true"],body[data-fintech-ui="v2"] #hesaplayici #btn-mode-net[aria-pressed="true"]{background:#fff!important;color:#222222!important}
+body[data-fintech-ui="v2"] #hesaplayici>div:first-child>div:first-child .text-sm{color:#222222!important}
 </style>`;
 
 function replaceHomeHero(html) {

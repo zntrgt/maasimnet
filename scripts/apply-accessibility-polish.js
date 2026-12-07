@@ -19,14 +19,14 @@ export async function applyAccessibilityPolish(distDir) {
   let css = await readFile(stylesPath, 'utf8');
   const marker = '/* Erişilebilirlik kontrast düzeltmeleri */';
   if (!css.includes(marker)) {
-    css += `\n\n${marker}\n.metric-title, body .text-slate-400 { color: #475569 !important; }\nbody .text-teal-600 { color: #0f766e !important; }\n.cta-button--calculate { background: #047857 !important; color: #fff !important; }\n.cta-button--calculate:hover { background: #065f46 !important; }\n`;
+    css += `\n\n${marker}\n.metric-title, body .text-slate-400 { color: #5c5c5c !important; }\nbody .text-teal-600 { color: #0f766e !important; }\n.cta-button--calculate { background: #047857 !important; color: #fff !important; }\n.cta-button--calculate:hover { background: #065f46 !important; }\n`;
     await writeFile(stylesPath, css);
   }
 
   const shellPath = join(distDir, 'assets', 'site-shell.css');
   let shellCss = await readFile(shellPath, 'utf8');
   if (!shellCss.includes(marker)) {
-    shellCss += `\n\n${marker}\n.site-header .site-brand span:last-child { color: #475569; }\n.site-footer .site-brand > span { color: #fff; }\n.site-footer .site-brand span span { color: #34d399; }\n`;
+    shellCss += `\n\n${marker}\n.site-header .site-brand span:last-child { color: #5c5c5c; }\n.site-footer .site-brand > span { color: #fff; }\n.site-footer .site-brand span span { color: #34d399; }\n`;
     await writeFile(shellPath, shellCss);
   }
 

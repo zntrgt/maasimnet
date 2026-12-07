@@ -177,10 +177,10 @@ const css = `
 .maasim-original-data h2{margin-top:0}
 .original-data-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
 .original-data-grid>div{padding:15px;border:1px solid #ccfbf1;border-radius:14px;background:#fff}
-.original-data-grid span{display:block;margin-bottom:7px;color:#64748b;font-size:12px;font-weight:800}
-.original-data-grid strong{display:block;color:#0f172a;font-size:19px;line-height:1.25}
+.original-data-grid span{display:block;margin-bottom:7px;color:#6a6a6a;font-size:12px;font-weight:800}
+.original-data-grid strong{display:block;color:#222222;font-size:19px;line-height:1.25}
 .original-data-table{margin-top:14px}
-.original-data-method{margin:18px 0 0!important;padding-top:15px;border-top:1px solid #ccfbf1;color:#475569!important;font-size:13px!important}
+.original-data-method{margin:18px 0 0!important;padding-top:15px;border-top:1px solid #ccfbf1;color:#5c5c5c!important;font-size:13px!important}
 .original-data-cta{font-weight:900}
 @media(max-width:760px){.maasim-original-data{padding:18px}.original-data-grid{grid-template-columns:1fr 1fr}.original-data-grid strong{font-size:16px}}
 @media(max-width:480px){.original-data-grid{grid-template-columns:1fr}}

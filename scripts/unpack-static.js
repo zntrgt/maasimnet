@@ -79,7 +79,7 @@ const uxStyles = `
 /* Para inputları ve bordro yön değişimi açıklamaları */
 .metric-card-note {
   margin-top: 0.45rem;
-  color: #64748b;
+  color: #6a6a6a;
   font-size: 0.72rem;
   line-height: 1.35;
 }
@@ -91,20 +91,20 @@ const uxStyles = `
 
 .payroll-table .text-red-500,
 .detail-grid .text-red-600 {
-  color: #334155 !important;
+  color: #484848 !important;
 }
 
 .payroll-change-reason-row td {
   padding: 0.45rem 0.75rem 0.65rem;
-  border-bottom: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-bottom: 1px solid #ebebeb;
+  background: #f7f7f7;
 }
 
 .payroll-change-reason {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  color: #475569;
+  color: #5c5c5c;
   font-size: 0.68rem;
   font-weight: 700;
   line-height: 1.35;
@@ -115,7 +115,7 @@ const uxStyles = `
 }
 
 .payroll-change-reason-row--decrease .payroll-change-reason {
-  color: #475569;
+  color: #5c5c5c;
 }
 
 @media (max-width: 767px) {

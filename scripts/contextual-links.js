@@ -91,7 +91,7 @@ export const CONTEXTUAL_LINKS=Object.freeze({
  '/hesaplama-metodolojisi/':['/veriler/']
 });
 const marker='data-contextual-links="a8"';
-const css='<style data-contextual-links-css="a8">.contextual-links-a8{margin:24px 0;padding:16px;border:1px solid #dbe4ee;border-radius:12px;background:#fff;color:#0f172a}.contextual-links-a8 h2{font-size:18px;margin:0 0 10px}.contextual-links-a8 ul{margin:0;padding-left:20px}.contextual-links-a8 li{margin:8px 0}.contextual-links-a8 a{color:#0f766e;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}</style>';
+const css='<style data-contextual-links-css="a8">.contextual-links-a8{margin:24px 0;padding:16px;border:1px solid #ebebeb;border-radius:12px;background:#fff;color:#222222}.contextual-links-a8 h2{font-size:18px;margin:0 0 10px}.contextual-links-a8 ul{margin:0;padding-left:20px}.contextual-links-a8 li{margin:8px 0}.contextual-links-a8 a{color:#0f766e;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}</style>';
 const escape=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const mainOf=html=>html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1]||'';
 export function internalAnchorTargets(html,source='/'){

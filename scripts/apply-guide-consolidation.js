@@ -9,9 +9,9 @@ const MARKER = 'data-guide-cases';
 const esc = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 const style = `<style ${MARKER}>
-.guide-cases{margin:40px 0;padding:24px;border:1px solid #e2e8f0;border-radius:16px;background:#f8fafc}
+.guide-cases{margin:40px 0;padding:24px;border:1px solid #ebebeb;border-radius:16px;background:#f7f7f7}
 .guide-cases>h2{margin-top:0}
-.guide-case{padding:16px 0;border-top:1px solid #e2e8f0;scroll-margin-top:96px}
+.guide-case{padding:16px 0;border-top:1px solid #ebebeb;scroll-margin-top:96px}
 .guide-case:first-of-type{border-top:0}
 .guide-case h3{margin:4px 0 8px;font-size:1.05rem;line-height:1.4}
 .guide-case__tag{display:inline-block;font-size:.75rem;font-weight:700;color:#0f766e;text-transform:uppercase;letter-spacing:.04em}
