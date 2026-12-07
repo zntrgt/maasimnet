@@ -2,10 +2,10 @@ export const KADEMELI_EMEKLILIK = Object.freeze({
   path: '/kademeli-emeklilik/',
   publishedAt: '2026-09-18',
   modifiedAt: '2026-12-06',
-  reviewedAt: '2026-12-02',
+  reviewedAt: '2026-12-06',
   status: 'Henüz yasalaşmadı',
   statusShort: 'Yürürlükte yeni bir kademeli emeklilik düzenlemesi yok',
-  latestOfficialUpdate: 'YENİ Parti Burdur Milletvekili İzzet Akbulut’a ait olduğu bildirilen 2/4068 esas numaralı kanun teklifi geri alındı: TBMM Plan ve Bütçe Komisyonunun esas olarak havale edilen işler listesinde teklif 2 Aralık 2026 kontrolünde “GERİ ALINDI – Geri Alındığı İçin İade” durumuyla görünüyor; haberler geri alma tarihini 24 Kasım 2026 olarak veriyor. 26 Ekim’de sunulan 2/3988 sayılı DEM Parti teklifi 28 Ekim’den bu yana “Komisyonda”; daha önce sunulan 2/2755 ve 2/2959 sayılı teklifler de komisyonda. 7/48458 sayılı soru önergesinin TBMM durumu “Cevaplanmadığı Gelen Kağıtlarda İlan Edildi”; bakanlık yanıtı yok.',
+  latestOfficialUpdate: 'YENİ Parti Burdur Milletvekili İzzet Akbulut’a ait olduğu bildirilen 2/4068 esas numaralı kanun teklifi geri alındı: TBMM Plan ve Bütçe Komisyonunun esas olarak havale edilen işler listesinde teklif 6 Aralık 2026 kontrolünde “GERİ ALINDI – Geri Alındığı İçin İade” durumuyla görünüyor; haberler geri alma tarihini 24 Kasım 2026 olarak veriyor. 26 Ekim’de sunulan 2/3988 sayılı DEM Parti teklifi 28 Ekim’den bu yana “Komisyonda”; daha önce sunulan 2/2755 ve 2/2959 sayılı teklifler de komisyonda. 7/48458 sayılı soru önergesinin TBMM durumu “Cevaplanmadığı Gelen Kağıtlarda İlan Edildi”; bakanlık yanıtı yok.',
   officialTableExists: false,
   emadderProposal: Object.freeze([
     Object.freeze({ start: '9 Eylül 1999–2000', women: 43, men: 45, days: 6400 }),
@@ -42,6 +42,14 @@ export const KADEMELI_EMEKLILIK = Object.freeze({
     desticiReport: 'https://www.pusulahaber.com.tr/kademeli-emeklilik-bekleyenleri-heyecanlandiran-gelisme-1837384h.htm'
   }),
   timeline: Object.freeze([
+    Object.freeze({
+      date: '2026-12-06',
+      label: 'Güncel kontrol',
+      text: 'TBMM kayıtlarında 2/2755, 2/2959 ve 2/3988 sayılı teklifler hâlâ komisyonda (Plan ve Bütçe esas, Sağlık, Aile, Çalışma ve Sosyal İşler tali); hiçbirinde komisyon kararı yok. 2/4068 sayılı teklif Plan ve Bütçe Komisyonu listesinde “Geri Alındığı İçin İade – GERİ ALINDI” durumunda. 7/48458 sayılı soru önergesinin durumu “Cevaplanmadığı Gelen Kağıtlarda İlan Edildi”; bakanlık yanıtı yok. TBMM’de kabul edilmiş yeni bir kademeli emeklilik düzenlemesi bulunmuyor.',
+      kind: 'verification',
+      sourceUrl: 'https://tbmm.gov.tr/Yasama/KanunTeklifi/03ad5e7d-4edb-48f6-aeca-01a17c1f731c',
+      sourceLabel: '2/3988 sayılı teklifin TBMM kaydı'
+    }),
     Object.freeze({
       date: '2026-11-24',
       label: 'Teklif geri alındı',
