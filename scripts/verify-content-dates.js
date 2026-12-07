@@ -133,16 +133,16 @@ export async function verifyContentDates(distDir) {
     if(!exampleTable.includes(value)) failures.push('A6 örnek tablosunda tutar eksik: '+value);
   }
   const audit = runPayrollAudit();
-  const reportPath = join(distDir, 'test-raporu', 'index.html');
+  const reportPath = join(distDir, 'hesaplama-metodolojisi', 'index.html');
   await access(reportPath);
   const report = await readFile(reportPath, 'utf8');
-  if (!report.includes('Tümü geçti') || !report.includes(`${audit.passed}/${audit.total}`)) {
+  if (!report.includes('sınır testi geçti') || !report.includes(`${audit.passed}/${audit.total}`)) {
     failures.push('/test-raporu/: başarılı test özeti bulunamadı.');
   }
 
   const sitemap = await readFile(join(distDir, 'sitemap.xml'), 'utf8');
-  if (!sitemap.includes('<loc>https://maasim.net/test-raporu/</loc>')) {
-    failures.push('/test-raporu/: sitemap kaydı bulunamadı.');
+  if (sitemap.includes('<loc>https://maasim.net/test-raporu/</loc>') || !sitemap.includes('<loc>https://maasim.net/hesaplama-metodolojisi/</loc>')) {
+    failures.push('Test raporu için kanonik sitemap kaydı yanlış.');
   }
   let sampled=0;
   for (const match of sitemap.matchAll(/<url>[\s\S]*?<loc>([^<]+)<\/loc>[\s\S]*?<lastmod>([^<]+)<\/lastmod>[\s\S]*?<\/url>/gi)) {
