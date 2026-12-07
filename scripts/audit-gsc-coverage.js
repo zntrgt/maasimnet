@@ -16,11 +16,11 @@ export const ACTIVE_ROUTES=Object.freeze([
  '/kidem-tazminati-hesaplama/','/kira-artis-orani-hesaplama/','/part-time-maas-hesaplama/',
  '/prim-ikramiye-maas-hesaplama/','/resmi-tatil-mesai-ucreti-hesaplama/',
  '/senaryolar/','/sgk-prim-hesaplama/','/sss/','/tazminat-hesaplama/',
- '/temmuz-zam-senaryosu/','/test-raporu/'
+ '/temmuz-zam-senaryosu/','/hesaplama-metodolojisi/'
 ]);
 export const POLICY_ROUTES=Object.freeze(['/gizlilik/','/kullanim-kosullari/']);
 export const LEGACY_ROUTES=Object.freeze([
- '/blog/basari-odulu-prim-butcesi/','/blog/aralik-ikramiye-yillik-net/','/blog/alti-aylik-prim-bolunurse/'
+ '/blog/basari-odulu-prim-butcesi/','/blog/aralik-ikramiye-yillik-net/','/blog/alti-aylik-prim-bolunurse/','/test-raporu/'
 ]);
 const SLASH_ALIAS='/kidem-tazminati-hesaplama';
 const SLASH_TARGET=SLASH_ALIAS+'/';
