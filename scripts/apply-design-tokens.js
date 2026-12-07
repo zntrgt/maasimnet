@@ -31,7 +31,20 @@ export const COLOR_MAP = Object.freeze({
   // Yeşil zemin üstündeki koyu yazı yeni koyu teal zeminde 3:1'e düşüyordu; beyaz 5.47:1 verir.
   '#032417': '#ffffff',
   // Footer etiketleri #222222 zeminde 4.5:1 altında kalıyordu.
-  '#78879a': '#9a9a9a'
+  '#78879a': '#9a9a9a',
+  // Kalan lacivert/slate tonları (kademeli emeklilik, kurumsal sayfalar, karşılaştırma) nötr paletle eşlenir.
+  '#0f2747': '#222222',
+  '#172033': '#222222',
+  '#334155': '#484848',
+  '#475569': '#5c5c5c',
+  '#dbe4ee': '#ebebeb',
+  '#e2e8f0': '#ebebeb',
+  '#f1f5f9': '#f0f0f0',
+  '#cbd5e1': '#dddddd',
+  // Blog yan kutusundaki parlak yeşil buton ve üstündeki koyu yazı.
+  '#10b981': '#0f766e',
+  '#052e2b': '#ffffff',
+  '#052e26': '#ffffff'
 });
 const RGBA_MAP = Object.freeze([
   [/rgba\(\s*18\s*,\s*183\s*,\s*106\s*,/g, 'rgba(15,118,110,'],
