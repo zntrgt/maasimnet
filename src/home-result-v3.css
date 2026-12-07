@@ -1,0 +1,63 @@
+/* Design v3 (PR 2): açık sonuç kartı, kesinti dağılımı ve kısa mobil hero. Eski koyu panel katmanlarını ezer; temizlik PR 5'te. */
+html:root body .result-hierarchy .metric-hero{background:var(--ds-bg)!important;color:var(--ds-text)!important;border:1px solid var(--ds-border)!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06)!important;min-height:0!important}
+html:root body .result-hierarchy .metric-hero::before,html:root body .result-hierarchy .metric-hero::after{display:none!important}
+html:root body .result-hierarchy .metric-hero :is(p,span,small,strong,h2,h3,div,li,summary){color:inherit}
+html:root body .result-hierarchy .metric-hero .metric-title{color:var(--ds-text-muted)!important;font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+html:root body .result-hierarchy .metric-hero #stat-avg-net,html:root body .result-hierarchy .metric-hero #stat-hero-gross{color:var(--ds-text)!important;font-size:clamp(2.25rem,4.6vw,3.25rem)!important;line-height:1.1!important;font-weight:700!important;letter-spacing:-.02em!important;font-variant-numeric:tabular-nums lining-nums}
+html:root body .result-hierarchy .metric-hero #stat-avg-net-context,html:root body .result-hierarchy .metric-hero>p,html:root body .result-hierarchy .metric-hero .calculation-share__note,html:root body .result-hierarchy .metric-hero .calculation-result-trust{color:var(--ds-text-muted)!important}
+html:root body .result-hierarchy .metric-hero a{color:var(--ds-accent)!important}
+html:root body .result-hierarchy .metric-hero hr,html:root body .result-hierarchy .metric-hero .enterprise-tax-visual{border-color:var(--ds-border)!important}
+html:root body .result-hierarchy .metric-hero .enterprise-tax-visual :is(span,small,strong){color:var(--ds-text-muted)!important}
+html:root body .result-hierarchy .metric-hero .enterprise-tax-visual__head strong{color:var(--ds-text)!important}
+html:root body .result-hierarchy .metric-hero .enterprise-tax-bar i{background:var(--ds-accent)!important;opacity:.85}
+html:root body .result-hierarchy .metric-hero :is(button,.metric-info summary,a.enterprise-action,[data-enterprise-action]){background:var(--ds-bg)!important;color:var(--ds-text)!important;border:1px solid var(--ds-border-input)!important;box-shadow:none!important}
+html:root body .result-hierarchy .metric-hero :is(button,.metric-info summary):hover{background:var(--ds-surface)!important}
+html:root body .result-hierarchy .metric-hero .metric-popover{background:var(--ds-bg)!important;color:var(--ds-text)!important;border:1px solid var(--ds-border)!important}
+html:root body .result-hierarchy .metric-hero.is-human-empty{background:var(--ds-surface)!important;box-shadow:none!important;border-style:dashed!important;border-color:var(--ds-border-input)!important}
+html:root body .result-hierarchy .metric-hero .human-empty-state{color:var(--ds-text)!important;min-height:160px!important}
+html:root body .result-hierarchy .metric-hero .human-empty-state__eyebrow{color:var(--ds-text-muted)!important;font-size:13px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+html:root body .result-hierarchy .metric-hero .human-empty-state__title{color:var(--ds-text)!important;font-size:clamp(1.25rem,2.4vw,1.5rem)!important;font-weight:700!important}
+html:root body .result-hierarchy .metric-hero .human-empty-state p{color:var(--ds-text-muted)!important}
+html:root body .result-hierarchy .metric-hero .human-empty-state__preview{color:var(--ds-accent)!important;font-weight:600!important}
+.result-breakdown{margin-top:16px;padding:20px 24px;border:1px solid var(--ds-border);border-radius:16px;background:var(--ds-bg);color:var(--ds-text)}
+.result-breakdown[hidden],.result-hierarchy:has(.metric-hero.is-human-empty) .result-breakdown{display:none!important}
+.result-breakdown__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:14px}
+html:root body .result-breakdown .result-breakdown__head h2{margin:0!important;font-size:18px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:0!important;color:var(--ds-text)!important}
+.result-breakdown__head p{margin:0;font-size:13px;color:var(--ds-text-muted)}
+.result-breakdown__bar{display:flex;gap:2px;height:12px;border-radius:999px;overflow:hidden;background:var(--ds-surface-2);margin-bottom:16px}
+.result-breakdown__segment{display:block;min-width:3px;flex-basis:0}
+.result-breakdown__list{margin:0;display:grid}
+.result-breakdown__row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--ds-border);font-size:15px;line-height:1.45}
+.result-breakdown__row:first-child{border-top:0}
+.result-breakdown__row dt{display:flex;align-items:center;gap:10px;color:var(--ds-text)}
+.result-breakdown__row dt small{color:var(--ds-text-muted);font-size:13px}
+.result-breakdown__row dd{margin:0;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap;color:var(--ds-text)}
+.result-breakdown__row--total dt,.result-breakdown__row--total dd{color:var(--ds-deduct);font-weight:600}
+.result-breakdown__row--net{border-top:2px solid var(--ds-text)}
+.result-breakdown__row--net dt,.result-breakdown__row--net dd{font-weight:700;font-size:17px}
+.result-breakdown__row--gross dt{padding-left:20px}
+.result-breakdown__row--total dt{padding-left:20px}
+.result-breakdown__dot{width:10px;height:10px;border-radius:50%;flex:none}
+.result-breakdown__segment--net,.result-breakdown__dot--net{background:#0f766e}
+.result-breakdown__segment--sgk,.result-breakdown__dot--sgk{background:#2b5c8a}
+.result-breakdown__segment--unemployment,.result-breakdown__dot--unemployment{background:#7a5aa6}
+.result-breakdown__segment--income-tax,.result-breakdown__dot--income-tax{background:#b54708}
+.result-breakdown__segment--stamp-tax,.result-breakdown__dot--stamp-tax{background:#6a6a6a}
+.result-breakdown__note{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--ds-text-muted)}
+html:root body :is(.result-hierarchy,.calculator-results-column,main) h2:not(.human-empty-state__eyebrow){font-weight:700}
+@media (max-width:700px){
+html:root body .enterprise-hero{padding:16px 2px 12px!important}
+html:root body .enterprise-hero h1{font-size:clamp(1.625rem,7.4vw,2rem)!important;line-height:1.15!important}
+html:root body .enterprise-hero__lead{margin-top:10px!important;font-size:15px!important;line-height:1.5!important}
+html:root body .enterprise-hero .geo-direct-answer{margin-top:10px!important;padding:10px 12px!important;font-size:15px!important;line-height:1.5!important}
+html:root body .enterprise-hero .page-update-meta{margin-top:6px!important}
+html:root body .enterprise-hero__eyebrow{margin-bottom:6px!important}
+html:root body .home-2027-estimate-cta{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:12px 14px!important;margin:8px 0 16px!important}
+html:root body .home-2027-estimate-cta h2{margin:0!important;font-size:16px!important;line-height:1.3!important}
+html:root body .home-2027-estimate-cta p{display:none!important}
+html:root body .home-2027-estimate-cta small{font-size:12px!important;margin:0!important}
+html:root body .home-2027-estimate-cta a{min-height:44px!important;padding:10px 14px!important;font-size:14px!important;margin:2px 0 0!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.result-breakdown{padding:16px}
+.result-breakdown__row{font-size:14px}
+}
+html:root body .employer-cost-result strong{color:var(--ds-text)!important}

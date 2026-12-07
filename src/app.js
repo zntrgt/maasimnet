@@ -13,6 +13,7 @@ import {
   parseTurkishMoney
 } from './money-input.js';
 import { getPayrollChangeReasons } from './payroll-change-reasons.js';
+import { renderDeductionBreakdown, summarizeDeductions } from './result-breakdown.js';
 
 const MONTHS = Object.freeze([
   'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
@@ -336,6 +337,12 @@ function updateUI() {
   document.getElementById('detail-total-gross').textContent = `12 aylık brüt toplamı = ${formatCurrency(annualGross)}`;
   document.getElementById('detail-avg-cost').textContent = `${formatCurrency(annualEmployerCost)} ÷ 12 = ${formatCurrency(averageEmployerCost)}`;
   document.getElementById('detail-tax-rate').textContent = `(${formatCurrency(averageGross)} − ${formatCurrency(averageNet)}) ÷ ${formatCurrency(averageGross)} × 100 = ${effectiveDeductionRate.toFixed(1)}%`;
+
+  const breakdown = document.getElementById('result-breakdown-body');
+  if (breakdown) {
+    breakdown.innerHTML = renderDeductionBreakdown(summarizeDeductions(payrollRowsKurus), (kurus) => formatCurrency(kurusToTl(kurus)));
+    document.getElementById('result-breakdown')?.removeAttribute('hidden');
+  }
 
   document.getElementById('payroll-body').innerHTML = renderDesktopPayrollRows(changeReasons);
   document.getElementById('payroll-mobile').innerHTML = renderMobilePayrollRows({
