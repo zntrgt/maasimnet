@@ -74,7 +74,7 @@ export function addTransparencyBlock(html,path,audit=readPublishedPayrollAudit()
  const matches=exactSourceLinks(html);
  const retirement=path===RETIREMENT.path;
  const basis=retirement?link(RETIREMENT.sources.sgk4a,'SGK')+', '+link(RETIREMENT.sources.officialGazetteEyt,'Resmî Gazete')+' ve '+link(RETIREMENT.sources.proposal3988,'TBMM')+' tarafından yayımlanan emeklilik ve yasama belgeleri. '+link(RETIREMENT.sources.emadderPresentation,'EMADDER öneri belgesi')+' ayrı bir sivil toplum kaynağıdır.':basisText(matches,path);
- const control=retirement?'Son kayıtlı içerik / kaynak kontrolü: '+time(RETIREMENT.reviewedAt)+' · '+link('#tbmm-teklifleri','Tekliflerin durumunu inceleyin'):link('/test-raporu/',audit.passed+'/'+audit.total+' standart 2026 bordro sınır testi')+(audit.executedAt?' · Son kayıtlı başarılı test: '+time(audit.executedAt):'');
+ const control=retirement?'Son kayıtlı içerik / kaynak kontrolü: '+time(RETIREMENT.reviewedAt)+' · '+link('#tbmm-teklifleri','Tekliflerin durumunu inceleyin'):link('/hesaplama-metodolojisi/#test-raporu',audit.passed+'/'+audit.total+' standart 2026 bordro sınır testi')+(audit.executedAt?' · Son kayıtlı başarılı test: '+time(audit.executedAt):'');
  const documents=retirement?sourceRecords(RETIREMENT_SOURCES)+'<p>Sivil toplum kaynağı (yasa değildir): '+link(RETIREMENT.sources.emadderPresentation,'EMADDER öneri belgesi')+'</p>':sourceRecords(matches.length ? matches : GENERAL_PAYROLL_SOURCES);
  const disclaimer=retirement?'Bu sayfa ve koşullu senaryo resmî SGK emeklilik kararı veya kişisel hak tespiti yerine geçmez.':'Bu araç resmî bordro veya vergi danışmanlığı yerine geçmez.';
  const fields=[
@@ -94,7 +94,7 @@ export async function applyEditorialTransparency(dist,audit){
  const html=await readFile(file,'utf8');
  const updated=addTransparencyBlock(html,path,audit);
  // Legacy block linked each exact central record plus policy, test, contact and (for monthly pages) methodology.
- const before=[...(path===RETIREMENT.path?RETIREMENT_SOURCES.map(s=>s.url):[...exactSourceLinks(html).map(s=>s.url),'/test-raporu/']),'/editoryal-politika/','/kaynak-politikasi/','/iletisim/',...(monthly2026.has(path)?['/hesaplama-metodolojisi/']:[])];
+ const before=[...(path===RETIREMENT.path?RETIREMENT_SOURCES.map(s=>s.url):[...exactSourceLinks(html).map(s=>s.url),'/hesaplama-metodolojisi/#test-raporu']),'/editoryal-politika/','/kaynak-politikasi/','/iletisim/',...(monthly2026.has(path)?['/hesaplama-metodolojisi/']:[])];
  const block=updated.match(/<section\b[^>]*data-editorial-transparency="v1"[^>]*>[\s\S]*?<\/section>/i)?.[0]||'';
  const after=[...block.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(m=>m[1].replace(/&amp;/g,'&'));
  for(const url of before)if(!after.includes(url))throw new Error(path+': önceki kaynak bağlantısı kayboldu: '+url);
