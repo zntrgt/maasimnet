@@ -1,0 +1,38 @@
+/* Design v3 (PR 4): 2027 tahmin paneli açık zemin + "Tahmin" rozeti; kademeli emeklilik senaryo kartları ve prim günü ilerlemesi. */
+html:root body .estimate-panel{background:var(--ds-bg)!important;color:var(--ds-text)!important;border:1px solid var(--ds-border)!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06)!important;background-image:none!important}
+html:root body .estimate-panel::before,html:root body .estimate-panel::after{display:none!important}
+html:root body .estimate-panel :is(h2,h3,label,span,strong,summary,legend){color:var(--ds-text)!important}
+html:root body .estimate-panel>h2{font-size:20px!important;font-weight:700!important;letter-spacing:0!important}
+html:root body .estimate-panel :is(p,small,.estimate-panel__intro){color:var(--ds-text-muted)!important}
+html:root body .estimate-panel :is(input,select){background:var(--ds-bg)!important;color:var(--ds-text)!important;border:1px solid var(--ds-border-input)!important}
+html:root body .estimate-panel input::placeholder{color:var(--ds-text-muted)!important;opacity:1}
+html:root body .estimate-panel .estimate-mode{background:var(--ds-surface-2)!important;border:0!important}
+html:root body .estimate-panel .estimate-mode button{background:transparent!important;color:var(--ds-text-muted)!important;border:0!important;box-shadow:none!important}
+html:root body .estimate-panel .estimate-mode button[aria-pressed="true"]{background:var(--ds-bg)!important;color:var(--ds-text)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
+html:root body .estimate-panel button:not(.estimate-mode button){background:var(--ds-bg)!important;color:var(--ds-text)!important;border:1px solid var(--ds-border-input)!important;box-shadow:none!important}
+html:root body .estimate-panel button:not(.estimate-mode button):is([aria-pressed="true"],[data-selected="true"]){background:var(--ds-accent)!important;color:#fff!important;border-color:var(--ds-accent)!important}
+html:root body .estimate-panel :is(hr,details){border-color:var(--ds-border)!important}
+html:root body .estimate-result-hero{position:relative;background:var(--ds-bg)!important;color:var(--ds-text)!important;border:1px solid var(--ds-border)!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06)!important;background-image:none!important}
+html:root body .estimate-result-hero::before{content:"Tahmin";display:inline-block;margin-bottom:10px;padding:3px 10px;border:1px solid #b54708;border-radius:999px;color:#93370d;background:#fffaeb;font-size:12px;font-weight:700;letter-spacing:.02em}
+html:root body .estimate-result-hero::after{display:none!important}
+html:root body .estimate-result-hero>span{display:block;color:var(--ds-text-muted)!important;font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+html:root body .estimate-result-hero>strong{color:var(--ds-text)!important;font-size:clamp(2.25rem,1.6rem + 2vw,3.25rem)!important;line-height:1.1!important;font-weight:700!important;letter-spacing:-.02em!important;font-variant-numeric:tabular-nums lining-nums}
+html:root body .estimate-result-hero :is(p,small,.calculation-share__note){color:var(--ds-text-muted)!important}
+html:root body .estimate-result-hero button{background:var(--ds-bg)!important;color:var(--ds-text)!important;border:1px solid var(--ds-border-input)!important;box-shadow:none!important}
+html:root body .estimate-metric>span{color:var(--ds-text-muted)!important;font-size:13px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+html:root body .estimate-metric>strong{color:var(--ds-text)!important;font-variant-numeric:tabular-nums lining-nums}
+html:root body .estimate-compare-summary article>span{color:var(--ds-accent-hover)!important}
+.ke-result-card .ke-badge{display:inline-block;margin-right:8px;padding:2px 8px;border:1px solid #b54708;border-radius:999px;color:#93370d;background:#fffaeb;font-size:11px;font-weight:700;vertical-align:2px}
+html:root body .ke-result-card{border:1px solid var(--ds-border)!important;border-radius:12px!important;background:var(--ds-bg)!important;color:var(--ds-text)!important}
+html:root body .ke-result-card--proposal{border-style:dashed!important;border-color:var(--ds-border-input)!important;background:var(--ds-surface)!important}
+html:root body .ke-result-card .ke-result-date{font-variant-numeric:tabular-nums lining-nums}
+html:root body .ke-result-card :is(.ke-result-detail,.ke-progress-label){color:var(--ds-text-muted)!important}
+.ke-progress-label{margin:.6rem 0 .3rem;font-size:.85rem;line-height:1.4}
+.ke-progress{display:block;width:100%;height:8px;border:0;border-radius:999px;overflow:hidden;background:var(--ds-surface-2);appearance:none;-webkit-appearance:none}
+.ke-progress::-webkit-progress-bar{background:var(--ds-surface-2);border-radius:999px}
+.ke-progress::-webkit-progress-value{background:var(--ds-accent);border-radius:999px}
+.ke-progress::-moz-progress-bar{background:var(--ds-accent);border-radius:999px}
+.ke-result-card--proposal .ke-progress::-webkit-progress-value{background:#6a6a6a}
+.ke-result-card--proposal .ke-progress::-moz-progress-bar{background:#6a6a6a}
+html:root body #emadder-scenario-form :is(input,select){border-color:var(--ds-border-input)!important;background:var(--ds-bg)!important}
+html:root body #emadder-scenario-form button{background:var(--ds-accent)!important;color:#fff!important;border-color:var(--ds-accent)!important;font-weight:700;min-height:44px}

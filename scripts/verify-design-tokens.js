@@ -1,7 +1,7 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { COLOR_MAP, DESIGN_TOKENS_MARKER, FONT_FILES } from './apply-design-tokens.js';
-import { TOOL_RESULT_CONTAINERS, TOOL_RESULTS_MARKER } from './apply-tool-results-v3.js';
+import { ESTIMATE_KE_MARKER, TOOL_RESULT_CONTAINERS, TOOL_RESULTS_MARKER } from './apply-tool-results-v3.js';
 
 const dist = join(process.cwd(), 'dist');
 const legacy = new RegExp(`(${Object.keys(COLOR_MAP).join('|')})(?![0-9a-f])|rgba\\(\\s*18\\s*,\\s*183\\s*,\\s*106`, 'i');
@@ -42,6 +42,12 @@ for (const token of ['data-home-result="v3"', 'id="result-breakdown"', 'id="resu
   if (!home.includes(token)) errors.push(`Ana sayfa sonuç kartı v3 eksik: ${token}`);
 }
 if (home.indexOf('id="result-breakdown"') < home.indexOf('<article class="metric-hero')) errors.push('Kesinti dağılımı sonuç kartından önce');
+for (const rel of ['2027-maas-hesaplama', 'kademeli-emeklilik']) {
+  const page = await readFile(join(dist, rel, 'index.html'), 'utf8');
+  if (!page.includes(ESTIMATE_KE_MARKER)) errors.push(`2027/kademeli v3 stili eksik: ${rel}`);
+}
+const scenario = await readFile(join(dist, 'assets', 'emadder-scenario.js'), 'utf8');
+if (!scenario.includes("'ke-progress'") || !scenario.includes("'Varsayım'")) errors.push('Kademeli senaryo ilerleme çubuğu veya Varsayım rozeti eksik');
 const app = await readFile(join(dist, 'assets', 'app.js'), 'utf8');
 if (!/from '\.\/result-breakdown\.js(\?[^']*)?'/.test(app)) errors.push('app.js kesinti dağılımı modülünü içe aktarmıyor');
 await stat(join(dist, 'assets', 'result-breakdown.js')).catch(() => errors.push('result-breakdown.js dist içinde yok'));
