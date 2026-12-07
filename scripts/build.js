@@ -72,6 +72,7 @@ import { applyHumanizedUx } from './apply-humanized-ux.js';
 import { applyHomeResultState } from './apply-home-result-state.js';
 import { applyContrastGuard } from './apply-contrast-guard.js';
 import { applyDesignTokens } from './apply-design-tokens.js';
+import { applyHomeResultV3 } from './apply-home-result-v3.js';
 import { mergeCriticalCss } from './merge-critical-css.js';
 import { inlineHomeCss } from './inline-home-css.js';
 import { fixCalculatorAnalyticsInputReset } from './fix-calculator-analytics-input-reset.js';
@@ -100,7 +101,7 @@ await cp(join(root, 'content', '_headers'), join(distDir, '_headers'));
 await mkdir(assetsDir, { recursive: true });
 
 for (const file of [
-  'app.js','data-2026.js','parameters-2026.js','payroll-engine.js','mobile-payroll-view.js',
+  'app.js','result-breakdown.js','data-2026.js','parameters-2026.js','payroll-engine.js','mobile-payroll-view.js',
   'calculator-actions.js','calculation-link.js','calculator-analytics.js','money-input.js','payroll-change-reasons.js','contact-form.js',
   'tax-bracket-engine.js','tax-bracket-calculator.js','employer-cost-engine.js','employer-cost-calculator.js','estimate-2027.js','data-2027.js','offer-comparison.js','daily-wage-engine.js','daily-wage-calculator.js','temporary-benefit-engine.js','temporary-benefit-calculator.js','net-salary-severance-engine.js','net-salary-severance-calculator.js','termination-engine.js','termination-calculators.js','termination-calculators.css',
   'unemployment-engine.js','unemployment-calculator.js','unemployment-calculator.css',
@@ -201,6 +202,7 @@ const sitemapResult = await normalizeSitemap(distDir);
 await applyPrompt9Semantics(distDir);
 await applyCalculationLinks(distDir);
 await applyPrompt14(distDir);
+await applyHomeResultV3(distDir);
 await applyDesignTokens(distDir);
 const assetRevision = await applyAssetRevision(distDir);
 const proprietaryDataBlogs = originalDataResult.enhanced + secondaryOriginalDataResult.enhanced;

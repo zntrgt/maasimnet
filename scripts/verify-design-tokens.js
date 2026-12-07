@@ -35,6 +35,14 @@ for (const file of await walk(join(dist, 'assets'), '.css')) {
   const match = (await readFile(file, 'utf8')).match(legacy);
   if (match) errors.push(`Eski renk kaldı (${match[0]}): ${file}`);
 }
+const home = await readFile(join(dist, 'index.html'), 'utf8');
+for (const token of ['data-home-result="v3"', 'id="result-breakdown"', 'id="result-breakdown-body"', 'aria-labelledby="result-breakdown-title"']) {
+  if (!home.includes(token)) errors.push(`Ana sayfa sonuç kartı v3 eksik: ${token}`);
+}
+if (home.indexOf('id="result-breakdown"') < home.indexOf('<article class="metric-hero')) errors.push('Kesinti dağılımı sonuç kartından önce');
+const app = await readFile(join(dist, 'assets', 'app.js'), 'utf8');
+if (!/from '\.\/result-breakdown\.js(\?[^']*)?'/.test(app)) errors.push('app.js kesinti dağılımı modülünü içe aktarmıyor');
+await stat(join(dist, 'assets', 'result-breakdown.js')).catch(() => errors.push('result-breakdown.js dist içinde yok'));
 if (errors.length) {
   console.error(errors.slice(0, 20).join('\n'));
   throw new Error(`Design token v3 doğrulaması başarısız: ${errors.length} hata`);
