@@ -8,8 +8,8 @@ import {employeeGuideImage} from '../content/employee-guide-images.js';
 const dist=join(process.cwd(),'dist');
 const sitemap=await readFile(join(dist,'sitemap.xml'),'utf8');
 const index=await readFile(join(dist,'blog','index.html'),'utf8');
-assert.deepEqual([...DISCOVERABLE_EMPLOYEE_GUIDES].sort(),['kira-artisi-maas-butcesi','kredi-taksiti-degisken-net-maas','maas-artmadan-gider-artisi','maas-butcesini-en-dusuk-aya-gore-kurmak','yillik-ortalama-net-butce']);
-assert.equal(retiredEmployeeGuides.length,95,'95 birleştirilmiş rehber');
+assert.deepEqual([...DISCOVERABLE_EMPLOYEE_GUIDES].sort(),['maas-butcesini-en-dusuk-aya-gore-kurmak']);
+assert.equal(retiredEmployeeGuides.length,99,'99 birleştirilmiş rehber');
 const retiredRoutes=new Set(retiredEmployeeGuides.map(p=>`/blog/${p.slug}/`));
 const targetHtml=new Map();
 for(const post of retiredEmployeeGuides){

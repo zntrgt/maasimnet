@@ -2,7 +2,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { GUIDE_CATEGORIES, retiredEmployeeGuides, retiredGuideRedirects } from '../content/employee-guides.js';
 
-// 95 şablon rehberin kısa cevapları, konunun kapsamlı rehberinde tek bölümde toplanır.
+// 99 şablon rehberin kısa cevapları, konunun kapsamlı rehberinde tek bölümde toplanır.
 // Her durum, eski URL'nin 301 hedefi olan #slug çapasıyla erişilebilir kalır.
 const SITE = 'https://maasim.net';
 const MARKER = 'data-guide-cases';
@@ -31,7 +31,7 @@ export function targetGroups() {
 
 export function casesSection(guides) {
   const items = guides.map((guide) => `<div class="guide-case" id="${esc(guide.slug)}"><span class="guide-case__tag">${esc(GUIDE_CATEGORIES[guide.kind])}</span><h3>${esc(guide.title)}</h3><p>${esc(guide.answer)}</p><p>${esc(guide.detail)}</p><p><strong>Ne yapmalı:</strong> ${esc(guide.action)}</p></div>`).join('');
-  return `<section class="guide-cases" ${MARKER} id="sik-karsilasilan-durumlar"><h2>Sık karşılaşılan durumlar</h2><p>Okurlarımızın bu konuda en sık sorduğu ${guides.length} durumu tek yerde topladık. Her cevap 2026 bordro kurallarına göre yazıldı; kendi rakamlarınızla denemek için hesaplayıcıyı kullanın.</p>${items}</section>`;
+  return `<section class="guide-cases" ${MARKER} id="sik-karsilasilan-durumlar"><h2>Sık karşılaşılan durumlar</h2><p>Bu konuda sık karşılaşılan ${guides.length} durum aşağıda. Cevaplar 2026 bordro kurallarına göre yazıldı; kendi rakamlarınızla denemek için hesaplayıcıyı kullanın.</p>${items}</section>`;
 }
 
 function stripExisting(html) {

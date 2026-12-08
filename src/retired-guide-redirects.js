@@ -1,11 +1,15 @@
 // Otomatik üretildi: content/employee-guides.js retiredGuideRedirects ile aynı olmalı
 // (tests/retired-guide-redirects.test.js denetler). Worker TSV okuyamadığı için statik.
 export const RETIRED_GUIDE_REDIRECTS = Object.freeze({
-  '/blog/ikramiyesiz-temel-butce/': '/blog/yan-haklar-ve-vergi/#ikramiyesiz-temel-butce',
-  '/blog/maas-aylik-tasarruf-alani/': '/blog/yan-haklar-ve-vergi/#maas-aylik-tasarruf-alani',
-  '/blog/maas-dusus-ayina-hazirlik/': '/blog/yan-haklar-ve-vergi/#maas-dusus-ayina-hazirlik',
-  '/blog/iki-maas-arasi-harcama-plani/': '/blog/yan-haklar-ve-vergi/#iki-maas-arasi-harcama-plani',
-  '/blog/yillik-odemeler-maas-butcesi/': '/blog/yan-haklar-ve-vergi/#yillik-odemeler-maas-butcesi',
+  '/blog/kira-artisi-maas-butcesi/': '/blog/maas-butcesini-en-dusuk-aya-gore-kurmak/#kira-artisi-maas-butcesi',
+  '/blog/kredi-taksiti-degisken-net-maas/': '/blog/maas-butcesini-en-dusuk-aya-gore-kurmak/#kredi-taksiti-degisken-net-maas',
+  '/blog/yillik-ortalama-net-butce/': '/blog/maas-butcesini-en-dusuk-aya-gore-kurmak/#yillik-ortalama-net-butce',
+  '/blog/maas-artmadan-gider-artisi/': '/blog/maas-butcesini-en-dusuk-aya-gore-kurmak/#maas-artmadan-gider-artisi',
+  '/blog/ikramiyesiz-temel-butce/': '/blog/maas-butcesini-en-dusuk-aya-gore-kurmak/#ikramiyesiz-temel-butce',
+  '/blog/maas-aylik-tasarruf-alani/': '/blog/maas-butcesini-en-dusuk-aya-gore-kurmak/#maas-aylik-tasarruf-alani',
+  '/blog/maas-dusus-ayina-hazirlik/': '/blog/maas-butcesini-en-dusuk-aya-gore-kurmak/#maas-dusus-ayina-hazirlik',
+  '/blog/iki-maas-arasi-harcama-plani/': '/blog/maas-butcesini-en-dusuk-aya-gore-kurmak/#iki-maas-arasi-harcama-plani',
+  '/blog/yillik-odemeler-maas-butcesi/': '/blog/maas-butcesini-en-dusuk-aya-gore-kurmak/#yillik-odemeler-maas-butcesi',
   '/blog/sabit-net-maas-brut-maliyeti/': '/blog/netten-brute-maas-neden-aylik-degisir/#sabit-net-maas-brut-maliyeti',
   '/blog/net-teklif-ocak-brutu/': '/blog/netten-brute-maas-neden-aylik-degisir/#net-teklif-ocak-brutu',
   '/blog/net-ucret-garantisi-yazili-teklif/': '/blog/netten-brute-maas-neden-aylik-degisir/#net-ucret-garantisi-yazili-teklif',

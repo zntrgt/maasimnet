@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 export const GUIDE_DATE = '2026-09-17';
-export const DISCOVERABLE_EMPLOYEE_GUIDES = new Set(['maas-butcesini-en-dusuk-aya-gore-kurmak','kira-artisi-maas-butcesi','kredi-taksiti-degisken-net-maas','yillik-ortalama-net-butce','maas-artmadan-gider-artisi']);
+export const DISCOVERABLE_EMPLOYEE_GUIDES = new Set(['maas-butcesini-en-dusuk-aya-gore-kurmak']);
 export const GUIDE_CATEGORIES = Object.freeze({budget:'Maaş bütçesi',net:'Net ücret',raise:'Zam kararları',bonus:'Prim ve ikramiye',offer:'İş teklifleri',benefit:'Yan hak değeri',tax:'Bordro okuma',timing:'Prim zamanlaması',split:'Prim taksitleri',purchasing:'Gelir ve gider dengesi'});
-// 95 şablon rehber Ekim 2026'da konu başına tek kapsamlı rehberde birleştirildi.
+// 95 şablon rehber Ekim 2026'da, aynı şablondaki 4 bütçe rehberi Aralık 2026'da
+// konu başına tek kapsamlı rehberde birleştirildi (Google ölçekli içerik politikası).
 // Yalnız DISCOVERABLE_EMPLOYEE_GUIDES ayrı sayfa olarak yayımlanır; diğerleri hedef
 // rehberin "Sık karşılaşılan durumlar" bölümüne taşınır ve 301 ile yönlendirilir.
-export const GUIDE_TARGETS = Object.freeze({budget:'/blog/yan-haklar-ve-vergi/',net:'/blog/netten-brute-maas-neden-aylik-degisir/',tax:'/blog/2026-maas-vergi-dilimleri/',raise:'/blog/maas-zam-gorusmesi-nasil-yapilir/',offer:'/blog/is-teklifinin-yillik-degeri/',benefit:'/blog/yan-haklar-ve-vergi/',bonus:'/prim-ikramiye-maas-hesaplama/',timing:'/prim-ikramiye-maas-hesaplama/',split:'/prim-ikramiye-maas-hesaplama/',purchasing:'/blog/is-teklifinin-yillik-degeri/'});
+export const GUIDE_TARGETS = Object.freeze({budget:'/blog/maas-butcesini-en-dusuk-aya-gore-kurmak/',net:'/blog/netten-brute-maas-neden-aylik-degisir/',tax:'/blog/2026-maas-vergi-dilimleri/',raise:'/blog/maas-zam-gorusmesi-nasil-yapilir/',offer:'/blog/is-teklifinin-yillik-degeri/',benefit:'/blog/yan-haklar-ve-vergi/',bonus:'/prim-ikramiye-maas-hesaplama/',timing:'/prim-ikramiye-maas-hesaplama/',split:'/prim-ikramiye-maas-hesaplama/',purchasing:'/blog/is-teklifinin-yillik-degeri/'});
 export const employeeGuides = readFileSync(new URL('./employee-topics.tsv', import.meta.url),'utf8').trim().split(/\r?\n/).map(line => {
   const parts = line.replace(/^\uFEFF/,'').split('|');
   if(parts.length!==7) throw new Error('İçerik satırı 7 alan içermeli');

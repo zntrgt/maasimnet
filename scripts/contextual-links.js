@@ -82,7 +82,7 @@ export const CONTEXTUAL_LINKS=Object.freeze({
  '/blog/kidem-tazminatina-dahil-odemeler/':['/kidem-tazminati-hesaplama/','/tazminat-hesaplama/'],
  '/tazminat-hesaplama/':['/kidem-tazminati-hesaplama/','/ihbar-tazminati-hesaplama/'],
  '/emeklilik-hesaplama/':['/kademeli-emeklilik/','/borclanma-hesaplama/','/en-dusuk-emekli-maasi/'],
- '/blog/kira-artisi-maas-butcesi/':['/kira-artis-orani-hesaplama/'],
+ '/blog/maas-butcesini-en-dusuk-aya-gore-kurmak/':['/kira-artis-orani-hesaplama/'],
  '/kademeli-emeklilik/':['/emeklilik-hesaplama/','/borclanma-hesaplama/'],
  '/borclanma-hesaplama/':['/emeklilik-hesaplama/','/kademeli-emeklilik/'],
  '/emekli-calisan-maas-hesaplama/':['/isveren-maliyeti-hesaplama/','/sgk-prim-hesaplama/'],
