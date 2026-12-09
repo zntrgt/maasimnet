@@ -135,7 +135,7 @@ function historicalYearContext(year) {
     2021: '2021 hesaplamasında AGİ yürürlükteydi. Aile durumu seçimi ve yıl içinde biriken gelir vergisi matrahı birlikte aylık neti belirler.',
     2022: '2022’de AGİ uygulaması sona erdi ve asgari ücret istisnası başladı. Temmuzdaki asgari ücret artışı nedeniyle yılın ilk ve ikinci yarısı farklı parametrelerle hesaplanır.',
     2023: '2023’te Temmuz ayında asgari ücret ve SGK tavanı değişti. Hesaplama bu nedenle Ocak–Haziran ve Temmuz–Aralık dönemlerini ayrı ele alır.',
-    2024: '2024’te asgari ücret yalnız Ocak ayında belirlendi ve Temmuz ara zammı yapılmadı. 2023’teki iki dönemli yapının aksine bütün yıl tek asgari ücret, tek SGK tavanı ve tek istisna tutarıyla hesaplanır.',
+    2024: '2024’te asgari ücret yalnız Ocak ayında belirlendi ve Temmuz ara zammı yapılmadı. 2023’teki iki dönemli yapının aksine bütün yıl tek asgari ücret ve tek SGK tavanıyla hesaplanır. Gelir vergisi istisnası ise asgari ücretin kümülatif matrahına bağlı olduğu için yıl içinde aydan aya artar.',
     2025: '2025’te asgari ücret yine yalnız Ocak ayında belirlendi; brüt asgari ücret %30 artarken birinci gelir vergisi diliminin sınırı %43,6 yükseldi. Böylece %15 dilimi yıllık sınırı, 2024’teki yaklaşık 5,5 aylık brüt asgari ücretten 6,1 aylığa çıktı; aynı reel ücretin %15’le vergilenen bölümü büyüdü.'
   };
   return `<section class="historical-section historical-year-context" data-year-context="${year}"><h2>${year} bordrosunda yılın belirleyici farkı</h2><p>${stories[year]}</p>${historicalYearComparison(year)}</section>`;
