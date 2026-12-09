@@ -135,10 +135,37 @@ function historicalYearContext(year) {
     2021: '2021 hesaplamasında AGİ yürürlükteydi. Aile durumu seçimi ve yıl içinde biriken gelir vergisi matrahı birlikte aylık neti belirler.',
     2022: '2022’de AGİ uygulaması sona erdi ve asgari ücret istisnası başladı. Temmuzdaki asgari ücret artışı nedeniyle yılın ilk ve ikinci yarısı farklı parametrelerle hesaplanır.',
     2023: '2023’te Temmuz ayında asgari ücret ve SGK tavanı değişti. Hesaplama bu nedenle Ocak–Haziran ve Temmuz–Aralık dönemlerini ayrı ele alır.',
-    2024: '2024 boyunca brüt asgari ücret aynı kaldı; gelir ve damga vergisi istisnası uygulandı. Yine de kümülatif gelir vergisi matrahı yükseldikçe aynı brüt maaşın aylık neti değişebilir.',
-    2025: '2025 boyunca brüt asgari ücret aynı kaldı; gelir ve damga vergisi istisnası uygulandı. Yıl içindeki net değişimin temel nedeni kümülatif gelir vergisi matrahıdır.'
+    2024: '2024’te asgari ücret yalnız Ocak ayında belirlendi ve Temmuz ara zammı yapılmadı. 2023’teki iki dönemli yapının aksine bütün yıl tek asgari ücret, tek SGK tavanı ve tek istisna tutarıyla hesaplanır.',
+    2025: '2025’te asgari ücret yine yalnız Ocak ayında belirlendi; brüt asgari ücret %30 artarken birinci gelir vergisi diliminin sınırı %43,6 yükseldi. Böylece %15 dilimi yıllık sınırı, 2024’teki yaklaşık 5,5 aylık brüt asgari ücretten 6,1 aylığa çıktı; aynı reel ücretin %15’le vergilenen bölümü büyüdü.'
   };
-  return `<section class="historical-section historical-year-context" data-year-context="${year}"><h2>${year} bordrosunda yılın belirleyici farkı</h2><p>${stories[year]}</p></section>`;
+  return `<section class="historical-section historical-year-context" data-year-context="${year}"><h2>${year} bordrosunda yılın belirleyici farkı</h2><p>${stories[year]}</p>${historicalYearComparison(year)}</section>`;
+}
+
+const pctChange = (current, previous) => `%${((current / previous - 1) * 100).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`;
+
+// Asgari ücretin iki katı brüt alan çalışanın %15'i aşan bir dilime ilk geçtiği ay.
+export function secondBracketMonth(year) {
+  const gross = Array.from({ length: 12 }, (_, month) => getHistoricalPeriod(year, month).minimumGrossKurus * 2);
+  const rows = calculateHistoricalPayrollYear({ year, grossKurusByMonth: gross });
+  const first = getHistoricalPayrollData(year).incomeTaxBrackets[0].ratePpm;
+  const index = rows.findIndex((row) => row.incomeTaxRatesPpm.some((rate) => rate > first));
+  return index === -1 ? null : index;
+}
+
+export function historicalYearComparison(year) {
+  const previousYear = year - 1;
+  if (!HISTORICAL_YEARS.includes(previousYear)) return '';
+  const now = getHistoricalPayrollData(year), before = getHistoricalPayrollData(previousYear);
+  const nowJan = getHistoricalPeriod(year, 0), beforeJan = getHistoricalPeriod(previousYear, 0);
+  const nowLimit = now.incomeTaxBrackets[0].upToKurus, beforeLimit = before.incomeTaxBrackets[0].upToKurus;
+  const monthLabel = (index) => index === null ? 'yıl içinde geçmez' : MONTHS[index];
+  const rows = [
+    ['Ocak brüt asgari ücret', amount(beforeJan.minimumGrossKurus), amount(nowJan.minimumGrossKurus), pctChange(nowJan.minimumGrossKurus, beforeJan.minimumGrossKurus)],
+    ['Ocak aylık SGK tavanı', amount(beforeJan.sgkCeilingKurus), amount(nowJan.sgkCeilingKurus), pctChange(nowJan.sgkCeilingKurus, beforeJan.sgkCeilingKurus)],
+    ['Birinci gelir vergisi dilimi sınırı (yıllık)', amount(beforeLimit), amount(nowLimit), pctChange(nowLimit, beforeLimit)],
+    ['Asgari ücretin 2 katı brütte ikinci dilime geçiş ayı', monthLabel(secondBracketMonth(previousYear)), monthLabel(secondBracketMonth(year)), '—']
+  ];
+  return `<div class="historical-table-wrap" data-year-comparison="${year}"><table class="historical-table"><caption>${previousYear} ile ${year} bordro parametreleri</caption><thead><tr><th scope="col">Parametre</th><th scope="col">${previousYear}</th><th scope="col">${year}</th><th scope="col">Değişim</th></tr></thead><tbody>${rows.map(([label, ...cells]) => `<tr><th scope="row">${label}</th>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p>Son satır, her ayın asgari ücretinin iki katı brüt alan, AGİ'de bekâr seçeneğiyle hesaplanan standart çalışan için merkezi motorun sonucudur.</p>`;
 }
 
 function historicalRelatedLinks(year) {

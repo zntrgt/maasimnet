@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DATA_2026 } from '../src/data-2026.js';
+import { calculateNotice } from '../src/termination-engine.js';
 
 const SITE = 'https://maasim.net';
 const PUBLISHED = '2026-09-04';
@@ -16,6 +17,22 @@ const SOURCES = Object.freeze({
   minimumWageTaxExemption: DATA_2026.sources.minimumWageTaxExemption.url,
   terminationTaxExemption: DATA_2026.sources.terminationTaxExemption.url
 });
+
+// İhbar sayfası için çözülmüş örnek: aynı ücret ve fesih tarihinde dört hizmet süresi.
+export const NOTICE_EXAMPLE = Object.freeze({ endIso: '2026-11-30', baseGrossKurus: 6_000_000, previousCumulativeTaxBaseKurus: 51_000_000,
+  starts: Object.freeze([['4 ay', '2026-07-31'], ['1 yıl', '2025-11-30'], ['2 yıl', '2024-11-30'], ['5 yıl', '2021-11-30']]) });
+
+export function noticeExampleTable() {
+  const { endIso, baseGrossKurus, previousCumulativeTaxBaseKurus, starts } = NOTICE_EXAMPLE;
+  const results = starts.map(([label, startIso]) => [label, calculateNotice({ startIso, endIso, baseGrossKurus, previousCumulativeTaxBaseKurus })]);
+  const rateSet = new Set(results.flatMap(([, r]) => r.incomeTaxRatesPpm));
+  if (rateSet.size !== 1) throw new Error('İhbar örneği tek dilimde kalmalı; örnek metnini güncelleyin.');
+  const rates = [...rateSet][0] / 10_000;
+  const rows = results.map(([label, r]) => {
+    return `<tr><th scope="row">${label}</th><td>${r.noticePeriod.days} gün</td><td>${money(r.grossKurus)}</td><td>${money(r.incomeTaxKurus)}</td><td>${money(r.stampTaxKurus)}</td><td><strong>${money(r.netKurus)}</strong></td></tr>`;
+  }).join('');
+  return `<h2>Örnek: aynı ücretle dört farklı hizmet süresi</h2><p>Giydirilmiş brüt ücret ${money(baseGrossKurus)}, fesih tarihi 30 Kasım 2026. Ödeme öncesi kümülatif gelir vergisi matrahı ${money(previousCumulativeTaxBaseKurus)} kabul edildi (Ocak–Ekim, 10 ay × ${money(baseGrossKurus * 0.85)}). Kullanılmamış asgari ücret istisnası yok.</p><div class="table-scroll" tabindex="0" role="region" aria-label="İhbar tazminatı örnek tablosu"><table data-notice-example><thead><tr><th scope="col">Hizmet süresi</th><th scope="col">İhbar süresi</th><th scope="col">Brüt ihbar</th><th scope="col">Gelir vergisi</th><th scope="col">Damga vergisi</th><th scope="col">Net ihbar</th></tr></thead><tbody>${rows}</tbody></table></div><p>Bu örnekte ödeme sonrası matrah her dört satırda da aynı gelir vergisi diliminde (%${rates}) kaldığı için net ihbar, süreyle orantılı artar. Ödeme öncesi matrahınız bir dilim sınırına yakınsa ihbarın bir bölümü üst dilimden vergilenir; o durumda gelişmiş alana kendi matrahınızı girin. Tablodaki tutarlar sayfadaki hesaplayıcıyla aynı motordan üretilir.</p>`;
+}
 
 function schema({ path, title, description, faq }) {
   const url = `${SITE}${path}`;
@@ -209,7 +226,7 @@ const pages = [
     description: '2026 ihbar tazminatını hizmet süresine göre 2, 4, 6 veya 8 haftalık bildirim süresi ve kümülatif vergi matrahıyla hesaplayın.',
     lead: 'Çalışma sürenize göre ihbar süresini otomatik belirleyin; giydirilmiş brüt üzerinden brüt ihbarı, gelir vergisini, damga vergisini ve tahmini net tutarı görün.',
     resultTitle: 'İhbar tazminatı sonucu',
-    explainer: `<h2>İhbar tazminatı nasıl hesaplanır?</h2><p>4857 sayılı İş Kanununun 17. maddesindeki bildirim süreleri esas alınır. Giydirilmiş aylık ücret 30’a bölünerek günlük tutar bulunur ve hizmet süresine karşılık gelen ihbar günüyle çarpılır.</p><table><thead><tr><th>Çalışma süresi</th><th>Bildirim süresi</th></tr></thead><tbody><tr><td>6 aydan az</td><td>2 hafta / 14 gün</td></tr><tr><td>6 ay–1,5 yıl</td><td>4 hafta / 28 gün</td></tr><tr><td>1,5–3 yıl</td><td>6 hafta / 42 gün</td></tr><tr><td>3 yıldan fazla</td><td>8 hafta / 56 gün</td></tr></tbody></table><h2>Net ihbar neden kişiden kişiye değişir?</h2><p>İhbar tazminatı gelir vergisine tabi olduğu için aynı brüt ihbar tutarı farklı kümülatif vergi matrahlarında farklı net sonuç verebilir. Bu nedenle ödeme öncesindeki kümülatif gelir vergisi matrahını gelişmiş alanda girebilirsiniz. İhbar tazminatı SGK ve işsizlik sigortası primine tabi değildir.</p>`,
+    explainer: `<h2>İhbar tazminatı nasıl hesaplanır?</h2><p>4857 sayılı İş Kanununun 17. maddesindeki bildirim süreleri esas alınır. Giydirilmiş aylık ücret 30’a bölünerek günlük tutar bulunur ve hizmet süresine karşılık gelen ihbar günüyle çarpılır.</p><table><thead><tr><th>Çalışma süresi</th><th>Bildirim süresi</th></tr></thead><tbody><tr><td>6 aydan az</td><td>2 hafta / 14 gün</td></tr><tr><td>6 ay–1,5 yıl</td><td>4 hafta / 28 gün</td></tr><tr><td>1,5–3 yıl</td><td>6 hafta / 42 gün</td></tr><tr><td>3 yıldan fazla</td><td>8 hafta / 56 gün</td></tr></tbody></table><h2>Net ihbar neden kişiden kişiye değişir?</h2><p>İhbar tazminatı gelir vergisine tabi olduğu için aynı brüt ihbar tutarı farklı kümülatif vergi matrahlarında farklı net sonuç verebilir. Bu nedenle ödeme öncesindeki kümülatif gelir vergisi matrahını gelişmiş alanda girebilirsiniz. İhbar tazminatı SGK ve işsizlik sigortası primine tabi değildir.</p>${noticeExampleTable()}`,
     faq: noticeFaq
   }
 ];
