@@ -10,7 +10,7 @@ const env = { ASSETS: { fetch: async () => new Response('Not found', { status: 4
 
 test('statik Worker haritası içerik kaynağıyla birebir aynı', () => {
   assert.deepEqual({ ...RETIRED_GUIDE_REDIRECTS }, { ...retiredGuideRedirects });
-  assert.equal(Object.keys(RETIRED_GUIDE_REDIRECTS).length, 95);
+  assert.equal(Object.keys(RETIRED_GUIDE_REDIRECTS).length, 99);
 });
 
 test('birleştirilen rehberler hedef çapasına 301 ile gider', async () => {
@@ -23,7 +23,7 @@ test('birleştirilen rehberler hedef çapasına 301 ile gider', async () => {
   }
 });
 
-test('yayımlanan 5 rehber ve hedef rehberler yönlendirilmez', async () => {
+test('yayımlanan rehber ve hedef rehberler yönlendirilmez', async () => {
   const keep = [...publishedEmployeeGuides.map((p) => `/blog/${p.slug}/`), ...new Set(Object.values(GUIDE_TARGETS))];
   for (const pathname of keep) {
     const response = await worker.fetch(new Request(`https://maasim.net${pathname}`), env);
@@ -34,12 +34,12 @@ test('yayımlanan 5 rehber ve hedef rehberler yönlendirilmez', async () => {
 test('blog manifesti birleştirilen rehberleri içermez', () => {
   const slugs = new Set(blogPosts.map((p) => `/blog/${p.slug}/`));
   for (const legacy of Object.keys(RETIRED_GUIDE_REDIRECTS)) assert.ok(!slugs.has(legacy), legacy);
-  assert.equal(publishedEmployeeGuides.length, 5);
+  assert.equal(publishedEmployeeGuides.length, 1);
 });
 
 test('hedef bölüm her durumu çapa ile listeler, SSS öncesine yerleşir ve bağlantıları yeniden yazar', () => {
   const groups = targetGroups();
-  assert.equal(groups.size, 6);
+  assert.equal(groups.size, 7);
   const [target, guides] = [...groups][0];
   const section = casesSection(guides);
   for (const guide of guides) assert.ok(section.includes(`id="${guide.slug}"`));
