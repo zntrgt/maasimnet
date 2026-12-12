@@ -196,7 +196,19 @@ if (typeof document !== 'undefined') {
         const noticeRoot = root.querySelector('[data-notice-results]') || root;
 
         if (type === 'severance') {
-          renderSeverance(severanceRoot, calculateSeverance(input), taxOptions.stampExemptionProvided);
+          const first = calculateSeverance(input);
+          const diff = root.querySelector('[data-date-diff]');
+          const endIso = inputValue(form, 'compareEnd');
+          diff.hidden = true;
+          if (endIso) {
+            const second = calculateSeverance({ ...input, endIso });
+            const delta = second.netKurus - first.netKurus;
+            diff.textContent = first.eligibleByDuration && second.eligibleByDuration
+              ? `İkinci tarih ${endIso.split('-').reverse().join('.')}, ${second.duration.totalDays} gün. Tavan ${formatMoney(second.ceilingKurus)}, brüt ${formatMoney(second.grossKurus)}, net ${formatMoney(second.netKurus)}. İlk tarihe göre net fark ${delta > 0 ? '+' : ''}${formatMoney(delta)}.`
+              : 'En az bir tarihte bir yıllık süre tamamlanmıyor. Net fark hesaplanmadı.';
+            diff.hidden = false;
+          }
+          renderSeverance(severanceRoot, first, taxOptions.stampExemptionProvided);
         } else if (type === 'notice') {
           renderNotice(noticeRoot, calculateNotice(input), taxOptions);
         } else {

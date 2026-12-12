@@ -12,6 +12,7 @@ import {
   formatTurkishMoney,
   parseTurkishMoney
 } from './money-input.js';
+import { carryWarning } from './annual-planning.js';
 import { getPayrollChangeReasons } from './payroll-change-reasons.js';
 import { renderDeductionBreakdown, summarizeDeductions } from './result-breakdown.js';
 
@@ -304,6 +305,19 @@ function updateUI() {
   if (payrollRowsKurus.length === 0) return;
 
   const summary = summarizePayroll(payrollRowsKurus);
+  const shell = document.getElementById('payroll-results-shell');
+  if (shell) {
+    let warning = shell.querySelector('[data-carry-warning]');
+    if (!warning) {
+      warning = document.createElement('p');
+      warning.dataset.carryWarning = '';
+      warning.setAttribute('role','status');
+      warning.className = 'p-4 font-bold';
+      shell.prepend(warning);
+    }
+    warning.textContent = carryWarning(payrollRowsKurus);
+    warning.hidden = !warning.textContent;
+  }
   const changeReasons = getPayrollChangeReasons(payrollRowsKurus);
   const averageNet = kurusToTl(summary.averageNetKurus);
   const annualNet = kurusToTl(summary.annualNetKurus);

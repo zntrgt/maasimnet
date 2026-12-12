@@ -183,7 +183,7 @@ for(const token of ['data-estimate-entry="raise" aria-pressed="true"','data-esti
 const cta=home.match(/<aside class="home-2027-estimate-cta"[^>]*>[\s\S]*?<\/aside>/g)||[];
 assert.equal(cta.length,1);
 assert.ok(home.indexOf('data-enterprise-hero')<home.indexOf(cta[0]));
-assert.ok(home.indexOf(cta[0])<home.indexOf('id="input-salary"'));
+assert.ok(home.indexOf(cta[0])>home.indexOf('id="download-csv-button"'));
 assert.ok(cta[0].includes('%27, %30 veya %35'));
 const desktop=home.match(/<div class="site-nav site-nav--desktop"[^>]*>[\s\S]*?<\/div>/)?.[0]||'';
 const mobile=home.match(/<div class="site-mobile-menu"[^>]*>[\s\S]*?<\/div>/)?.[0]||'';

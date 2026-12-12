@@ -551,6 +551,16 @@ function initializeTerminationUx() {
 
   const sticky = ensureMobileCta({ termination: true, label: copy.cta });
   const stickyButton = qs('[data-human-termination-cta]', sticky);
+  sticky.hidden = true;
+  const visible = new Set();
+  const watch = new IntersectionObserver(entries => {
+    for (const item of entries) {
+      if (item.isIntersecting) visible.add(item.target);
+      else visible.delete(item.target);
+    }
+    sticky.hidden = visible.size > 0;
+  });
+  form.querySelectorAll('input,button[type="submit"]').forEach(el => watch.observe(el));
   stickyButton?.addEventListener('click', () => form.requestSubmit());
 
   form.addEventListener('submit', () => {

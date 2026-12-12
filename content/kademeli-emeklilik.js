@@ -1,8 +1,9 @@
 export const KADEMELI_EMEKLILIK = Object.freeze({
   path: '/kademeli-emeklilik/',
   publishedAt: '2026-09-18',
-  modifiedAt: '2026-12-06',
+  modifiedAt: '2026-12-12',
   reviewedAt: '2026-12-06',
+  proposalCheck: '12 Aralık 2026 tarihli TBMM komisyon listesi kontrolünde 2/3988 komisyonda, 2/4068 geri alınmış görünüyor.',
   status: 'Henüz yasalaşmadı',
   statusShort: 'Yürürlükte yeni bir kademeli emeklilik düzenlemesi yok',
   latestOfficialUpdate: 'YENİ Parti Burdur Milletvekili İzzet Akbulut’a ait olduğu bildirilen 2/4068 esas numaralı kanun teklifi geri alındı: TBMM Plan ve Bütçe Komisyonunun esas olarak havale edilen işler listesinde teklif 6 Aralık 2026 kontrolünde “GERİ ALINDI – Geri Alındığı İçin İade” durumuyla görünüyor; haberler geri alma tarihini 24 Kasım 2026 olarak veriyor. 26 Ekim’de sunulan 2/3988 sayılı DEM Parti teklifi 28 Ekim’den bu yana “Komisyonda”; daha önce sunulan 2/2755 ve 2/2959 sayılı teklifler de komisyonda. 7/48458 sayılı soru önergesinin TBMM durumu “Cevaplanmadığı Gelen Kağıtlarda İlan Edildi”; bakanlık yanıtı yok.',

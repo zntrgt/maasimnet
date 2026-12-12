@@ -103,6 +103,13 @@ const schema = {
   '@context': 'https://schema.org',
   '@graph': [
     {
+      '@type': 'WebApplication', '@id': `${URL}#app`, url: `${URL}#emadder-hesaplama`,
+      name: '4/A emeklilik ve EMADDER senaryo karşılaştırması',
+      applicationCategory: 'FinanceApplication', operatingSystem: 'Web', inLanguage: 'tr-TR',
+      publisher: { '@id': `${SITE}/#organization` }, isPartOf: { '@id': `${URL}#page` },
+      description: 'Yürürlükteki şartlar ile EMADDER önerisini karşılaştırır. Öneri varsayımsaldır, hak doğurmaz.'
+    },
+    {
       '@type': 'Organization',
       '@id': `${SITE}/#organization`,
       name: 'Maaşım.net',
@@ -224,19 +231,40 @@ const page = `<!doctype html>
       <h1>${esc(TITLE)}</h1>
       <p class="ke-lead"><time datetime="${DATA.reviewedAt}">${esc(fmt(DATA.reviewedAt))}</time> itibarıyla kademeli emeklilik henüz yasalaşmadı. 2/3988 sayılı kanun teklifi TBMM’de komisyon aşamasında; 2/4068 sayılı teklif geri alındı. 1999–2008 girişliler için yürürlükteki SGK şartlarını, EMADDER öneri tablosunu ve koşullu emeklilik senaryosunu karşılaştırabilirsiniz.</p>
 
+      <p class="ke-calc-cta"><a href="#emadder-hesaplama"><strong>EMADDER önerisi uygulanırsa ne zaman emekli olurdunuz?</strong> Senaryonuzu hesaplayın →</a></p>
       <div class="ke-status" aria-label="Kademeli emeklilik güncel durum">
         <div class="ke-status__main"><span>2026 güncel durum</span><strong>${esc(DATA.status)}</strong></div>
         <div class="ke-stat"><span>Yeni yasa yürürlükte mi?</span><strong>Hayır</strong></div>
         <div class="ke-stat"><span>Resmî 2026 tablosu var mı?</span><strong>Hayır</strong></div>
         <div class="ke-stat"><span>Son kaynak kontrolü</span><strong>${esc(fmt(DATA.reviewedAt))}</strong></div>
       </div>
-      <div class="ke-update-note"><strong>Son resmî gelişme:</strong> ${esc(DATA.latestOfficialUpdate)} <a href="${S.proposal4068Withdrawn}">TBMM Plan ve Bütçe Komisyonu esas havale listesi (2/4068: Geri Alındı)</a> · <a href="${S.proposal3988}">2/3988 sayılı teklifin TBMM kaydı</a>.</div>
-      <p class="ke-calc-cta"><a href="#emadder-hesaplama"><strong>EMADDER önerisi uygulanırsa ne zaman emekli olurdunuz?</strong> Senaryonuzu hesaplayın →</a></p>
+
       <p><a href="#1999-2008">Yürürlükteki 4/A şartları</a> · <a href="#emadder-tablosu">EMADDER öneri tablosu</a> · <a href="#ornek-emeklilik-hesabi">Örnek emeklilik hesabı</a></p>
     </header>
 
     <div class="ke-layout">
       <article class="ke-article">
+        <section id="emadder-hesaplama">
+          <h2>Kademeli emeklilik hesaplama: EMADDER önerisi senaryosu</h2>
+          <p id="emadder-scenario-note" class="ke-warning"><strong>EMADDER önerisi yasalaşmadı.</strong> Sonuç, önerideki şartlar aynen yürürlüğe girer ve size uygulanırsa yaş ve prim koşullarını ne zaman tamamlayabileceğinizi gösteren varsayımsal bir tarihtir. Kapsam, geçiş hükümleri ve yürürlük tarihi nihai yasaya bağlıdır.</p>
+          <form id="emadder-scenario-form" aria-describedby="emadder-scenario-note">
+            <p>Bu hesap 9 Eylül 1999–30 Nisan 2008 arasında ilk kez sigortalı olan 4/A (SSK) çalışanlarını kapsar. Girilen bilgiler tarayıcınızda işlenir.</p>
+            <div class="ke-scenario-fields">
+              <label>Cinsiyet <select id="scenario-gender" required><option value="">Seçin</option><option value="K">Kadın</option><option value="E">Erkek</option></select></label>
+              <label>Doğum tarihi <input id="scenario-birth" type="date" required></label>
+              <label>İlk sigorta giriş tarihi <input id="scenario-start" type="date" min="1999-09-09" max="2008-04-30" required></label>
+              <label>Bugünkü toplam prim günü <input id="scenario-days" type="number" min="0" max="20000" step="1" required></label>
+              <label>Bundan sonra yılda ödenecek prim günü <input id="scenario-rate" type="number" min="0" max="360" step="1" value="360" required></label>
+            </div>
+            <button type="submit" disabled>Emeklilik tarihlerini karşılaştır</button>
+            <noscript>Hesaplama için JavaScript’i etkinleştirin.</noscript>
+          </form>
+          <div id="emadder-scenario-result" class="ke-scenario-results" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+          <p><a href="${S.emadderPresentation}">Hesabın dayanağı: EMADDER önerisi (PDF, s. 7)</a> · <a href="/emeklilik-hesaplama/">Yürürlükteki şartlara göre hesapla</a></p>
+        <p><a href="/kidem-tazminati-hesaplama/">Bugünkü kıdem tazminatını hesapla</a> · <a href="/emekli-calisan-maas-hesaplama/">Emekli çalışan net maaşını gör</a></p>
+        </section>
+      <div class="ke-update-note"><strong>Son resmî gelişme:</strong> ${esc(DATA.proposalCheck)} ${esc(DATA.latestOfficialUpdate)} <a href="${S.proposal4068Withdrawn}">TBMM Plan ve Bütçe Komisyonu esas havale listesi (2/4068: Geri Alındı)</a> · <a href="${S.proposal3988}">2/3988 sayılı teklifin TBMM kaydı</a>.</div>
+
         <section id="cikti-mi">
           <h2>Kademeli emeklilik çıktı mı?</h2>
           <div class="ke-answer"><strong>Kısa cevap: Hayır.</strong> ${esc(fmt(DATA.reviewedAt))} itibarıyla 9 Eylül 1999 sonrasında sigortalı olanların emeklilik yaş ve prim şartlarını yeniden kademelendiren yeni bir kanun yürürlüğe girmiş değil.</div>
@@ -326,24 +354,7 @@ const page = `<!doctype html>
           <div class="ke-warning"><strong>Bu tablo mevcut emeklilik şartı değildir.</strong> EMADDER’ın savunduğu model, TBMM’de kabul edilmiş bir kanun veya SGK’nın uyguladığı resmî tablo değildir. Sunumdaki “2008” satırı ay ve gün ayrımı yapmıyor; hangi tarihlerin kapsanacağı ancak yürürlüğe giren bir kanunla belirlenebilir.</div>
         </section>
 
-        <section id="emadder-hesaplama">
-          <h2>Kademeli emeklilik hesaplama: EMADDER önerisi senaryosu</h2>
-          <p id="emadder-scenario-note" class="ke-warning"><strong>EMADDER önerisi yasalaşmadı.</strong> Sonuç, önerideki şartlar aynen yürürlüğe girer ve size uygulanırsa yaş ve prim koşullarını ne zaman tamamlayabileceğinizi gösteren varsayımsal bir tarihtir. Kapsam, geçiş hükümleri ve yürürlük tarihi nihai yasaya bağlıdır.</p>
-          <form id="emadder-scenario-form" aria-describedby="emadder-scenario-note">
-            <p>Bu hesap 9 Eylül 1999–30 Nisan 2008 arasında ilk kez sigortalı olan 4/A (SSK) çalışanlarını kapsar. Girilen bilgiler tarayıcınızda işlenir.</p>
-            <div class="ke-scenario-fields">
-              <label>Cinsiyet <select id="scenario-gender" required><option value="">Seçin</option><option value="K">Kadın</option><option value="E">Erkek</option></select></label>
-              <label>Doğum tarihi <input id="scenario-birth" type="date" required></label>
-              <label>İlk sigorta giriş tarihi <input id="scenario-start" type="date" min="1999-09-09" max="2008-04-30" required></label>
-              <label>Bugünkü toplam prim günü <input id="scenario-days" type="number" min="0" max="20000" step="1" required></label>
-              <label>Bundan sonra yılda ödenecek prim günü <input id="scenario-rate" type="number" min="0" max="360" step="1" value="360" required></label>
-            </div>
-            <button type="submit" disabled>Emeklilik tarihlerini karşılaştır</button>
-            <noscript>Hesaplama için JavaScript’i etkinleştirin.</noscript>
-          </form>
-          <div id="emadder-scenario-result" class="ke-scenario-results" role="status" aria-live="polite" aria-atomic="true" hidden></div>
-          <p><a href="${S.emadderPresentation}">Hesabın dayanağı: EMADDER önerisi (PDF, s. 7)</a> · <a href="/emeklilik-hesaplama/">Yürürlükteki şartlara göre hesapla</a></p>
-        </section>
+
 
         <section id="ornek-emeklilik-hesabi">
           <h2>Kademeli emeklilik çıkarsa ne zaman emekli olurum?</h2>

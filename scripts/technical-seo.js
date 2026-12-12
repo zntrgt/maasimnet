@@ -82,6 +82,15 @@ export async function auditTechnicalSeo(dist,{repair=false}={}){
  ];
  const linked=new Set();
  const llms=['# Maaşım.net','','> Türkiye’de maaş, vergi, SGK ve çalışan hakları için yıl bazında hesaplama araçları ve kaynaklı içerikler.','','2027 maaş aracı resmî parametreler kesinleşene kadar tahmin niteliğindedir. Hesaplamalar bilgilendirme amaçlıdır; resmî bordro veya kişisel danışmanlık değildir.'];
+ const notes = {
+   '/': '12 aylık bordro ve vergi dilimi geçişleri.',
+   '/kademeli-emeklilik/': 'Yürürlükteki 4/A şartları ile EMADDER önerisi ayrıdır. Öneri hak doğurmaz.',
+   '/emeklilik-hesaplama/': '4/a ve 4/b genel şartları, özel durumlarda SGK teyidi gerekir.',
+   '/kidem-tazminati-hesaplama/': '2026 fesih tarihleri ve giydirilmiş brüt karşılaştırması.',
+   '/ihbar-tazminati-hesaplama/': 'Önceki vergi matrahına bağlı tahmin, kıdem tavanı uygulanmaz.',
+   '/prim-ikramiye-maas-hesaplama/': 'Primli ve primsiz yıllık net karşılaştırması, yıl dışına devir hesaplanmaz.',
+   '/maas-teklifi-karsilastirma/': 'Başlangıç ayı, yan haklar ve primlerle yıllık karşılaştırma.'
+ };
  for(const [name,paths] of groups){
    const links=[];
    for(const path of paths){
@@ -89,7 +98,7 @@ export async function auditTechnicalSeo(dist,{repair=false}={}){
       if(linked.has(url)||!urls.has(url)||!pages.has(url))continue;
       linked.add(url);
       const title=cleanTitle(pages.get(url).title).replace(/[\[\]]/g,'');
-      links.push('- ['+title+']('+url+')'+(path==='/2027-maas-hesaplama/'?' — Tahmin aracı, resmî 2027 bordrosu değildir.':''));
+      links.push('- ['+title+']('+url+')'+(notes[path] ? ' — '+notes[path] : path==='/2027-maas-hesaplama/'?' — Tahmin aracı, resmî 2027 bordrosu değildir.':''));
    }
    if(links.length)llms.push('','## '+name,'',...links);
  }

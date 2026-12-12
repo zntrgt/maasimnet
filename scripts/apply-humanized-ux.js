@@ -87,8 +87,14 @@ function ensureMobileCta`);
   if (!button || button.dataset.bound === 'true') return;
   button.dataset.bound = 'true';
   let primaryVisible = false;
+  let fieldVisible = true;
+  new IntersectionObserver(([entry]) => {
+    fieldVisible = entry.isIntersecting;
+    refreshSticky();
+  }).observe(qs('#input-salary'));
+  sticky.hidden = true;
   const refreshSticky = () => {
-    sticky.hidden = primaryVisible || document.activeElement === qs('#input-salary');
+    sticky.hidden = primaryVisible || fieldVisible || document.activeElement === qs('#input-salary');
   };
   const primary = qs('.cta-button--calculate');
   if (primary) new IntersectionObserver((entries) => {
