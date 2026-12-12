@@ -5,7 +5,7 @@ import { PAYROLL_PARAMETERS_2026 as params } from '../src/parameters-2026.js';
 import { calculatePayrollYear, summarizePayroll } from '../src/payroll-engine.js';
 
 const field = (name, label, value, min = 0) => `<label>${label}<input type="number" name="${name}" min="${min}" max="100000000" step="0.01" required inputmode="decimal" value="${value}"></label>`;
-const style = `<style>
+export const style = `<style>
 .plan-tool{border:1px solid #809796;border-radius:18px;padding:clamp(14px,3vw,28px);margin:24px auto;min-width:0}
 .plan-tool label,.plan-tool output{display:block;margin:14px 0;line-height:1.6;font-weight:600}
 .plan-tool input,.plan-tool select,.plan-tool button{display:block;border:1px solid #71908c;border-radius:10px;padding:10px 12px;width:100%;min-width:0;box-sizing:border-box;font-size:16px;background:#fff;color:#14332f}
@@ -22,7 +22,7 @@ ${field('bonus','Bir defalık brüt prim','50000')}
 <button type="submit">Primli ve primsiz neti karşılaştır</button><output aria-live="polite"></output></form>
 <p>Tavanı aşan prim için izleyen iki ayın boşluğu dikkate alınır. Hesap aralıkta biter.</p>
 <a href="/maas-teklifi-karsilastirma/">İki maaş teklifini karşılaştır</a> · <a href="/blog/yan-haklar-ve-vergi/#bes-oks">BES ve OKS katkısını hesapla</a></section>`;
-const pension = `<section class="plan-tool" id="bes-oks"><h2>BES ve OKS devlet katkısı hesaplama 2026</h2>
+export const pension = `<section class="plan-tool" id="bes-oks"><h2>BES ve OKS devlet katkısı hesaplama 2026</h2>
 <p>TL cinsinden uygun kişisel ödemelerin %20’si üzerinden her sistem için ayrı hesaplanır. Yıllık 396.360 TL ödeme ile 79.272 TL sınıra ulaşılır. İşveren katkısını eklemeyin.</p>
 <form data-planning="pension">
 <label>2026 içinde henüz ödeme yapılmamış kalan ay sayısı<input name="count" type="number" min="0" max="12" step="1" required value="1"></label>

@@ -103,9 +103,25 @@ if (typeof document !== 'undefined') {
           asOf: todayIso()
         });
         render(root, result);
+        const panel=root.querySelector('[data-calculator-results]');
+        panel?.querySelector('[data-bridge-link]')?.remove();
+        if(panel && result.earliest?.eligibleDate && !result.alreadyEligible){
+          const link=document.createElement('a');
+          link.href='/emeklilige-kadar-param-yeter-mi/#sgk';
+          link.dataset.bridgeLink='sgk';
+          link.textContent='Mevcut kurallardaki tarihi bütçeye aktar ve gelir açığını hesapla';
+          link.style.textDecoration='underline';
+          link.onclick=()=>{
+            try { sessionStorage.setItem('maasim-bridge-date',JSON.stringify({target:result.earliest.eligibleDate,time:Date.now()})); }
+            catch { /* Budget form still works without storage. */ }
+          };
+          panel.append(link);
+          form.addEventListener('input',()=>link.remove(),{once:true});
+        }
         sendRetirementCalculatorEvent(result.regime);
         root.querySelector('[data-calculator-results]')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
       } catch (error) {
+        root.querySelector('[data-bridge-link]')?.remove();
         for (const key of ['headline', 'age', 'remaining', 'binding']) setText(root, `[data-result="${key}"]`, '—');
         const rows = root.querySelector('[data-result="options"]');
         if (rows) rows.innerHTML = '';

@@ -1,6 +1,7 @@
 import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { canonicalOf, metaOf } from '../content/html-attrs.js';
+import { decisionPaths } from '../content/decision-pages.js';
 import { GEO_CONTENT_ROUTES } from '../content/site-metadata.js';
 import { CONSOLIDATED_REDIRECTS } from '../src/consolidated-redirects.js';
 
@@ -76,6 +77,7 @@ export async function auditTechnicalSeo(dist,{repair=false}={}){
  for(const loc of urls)if(!pages.has(loc))errors.push(loc+': sitemap hedefi uygun statik HTML olarak bulunamadı');
  if(urls.size!==locs.length)errors.push('Sitemap tekrar eden URL içeriyor');
  const groups=[
+   ['Maaş örnekleri ve emeklilik planlama',decisionPaths],
    ['Maaş ve çalışan hakları hesaplama araçları',['/','/hesaplama-araclari/','/senaryolar/','/temmuz-zam-senaryosu/','/100000-brut-maas-hesaplama/','/gunluk-ucret-hesaplama/','/is-goremezlik-odenegi-hesaplama/','/net-maastan-kidem-tazminati-hesaplama/',...GEO_CONTENT_ROUTES.filter(r=>r!=='/')]],
    ['Veri ve doğrulama',['/veriler/','/veriler/2026/','/veriler/2027/','/hesaplama-metodolojisi/','/kaynak-politikasi/','/editoryal-politika/']],
    ['Rehber ve iletişim',['/kademeli-emeklilik/','/blog/','/sss/','/sozluk/','/hakkimizda/','/iletisim/']]
@@ -83,6 +85,8 @@ export async function auditTechnicalSeo(dist,{repair=false}={}){
  const linked=new Set();
  const llms=['# Maaşım.net','','> Türkiye’de maaş, vergi, SGK ve çalışan hakları için yıl bazında hesaplama araçları ve kaynaklı içerikler.','','2027 maaş aracı resmî parametreler kesinleşene kadar tahmin niteliğindedir. Hesaplamalar bilgilendirme amaçlıdır; resmî bordro veya kişisel danışmanlık değildir.'];
  const notes = {
+   '/kademeli-emeklilik-maliyeti/':'EMADDER modeli varsayımdır, SGK sonucu ayrı gösterilir.',
+   '/2000-2008-emeklilik-tablosu/':'Öneri sütunları yürürlükteki kurallardan ayrıdır.',
    '/': '12 aylık bordro ve vergi dilimi geçişleri.',
    '/kademeli-emeklilik/': 'Yürürlükteki 4/A şartları ile EMADDER önerisi ayrıdır. Öneri hak doğurmaz.',
    '/emeklilik-hesaplama/': '4/a ve 4/b genel şartları, özel durumlarda SGK teyidi gerekir.',
