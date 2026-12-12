@@ -43,7 +43,7 @@ function assertKurus(value, fieldName) {
   }
 }
 
-function buildDressedGross({
+export function buildDressedGross({
   baseGrossKurus,
   mealKurus,
   transportKurus,

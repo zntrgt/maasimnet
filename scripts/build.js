@@ -21,6 +21,7 @@ import { addTaxBracketCalculator } from './add-tax-bracket-calculator.js';
 import { addEmployerCostCalculator } from './add-employer-cost-calculator.js';
 import { addAnnualDataHub } from './add-annual-data-hub.js';
 import { apply2027QueryOwnership, promote2027HomeLink } from './apply-2027-query-ownership.js';
+import { addDecisionPages, addDecisionLinks } from './add-decision-pages.js';
 import { addPlanningTools } from './add-planning-tools.js';
 import { addOfferComparison } from './add-offer-comparison.js';
 import { addDailyWage } from './add-daily-wage.js';
@@ -106,7 +107,7 @@ await mkdir(assetsDir, { recursive: true });
 for (const file of [
   'app.js','result-breakdown.js','data-2026.js','parameters-2026.js','payroll-engine.js','mobile-payroll-view.js',
   'calculator-actions.js','calculation-link.js','calculator-analytics.js','money-input.js','payroll-change-reasons.js','contact-form.js',
-  'tax-bracket-engine.js','tax-bracket-calculator.js','employer-cost-engine.js','employer-cost-calculator.js','estimate-2027.js','data-2027.js','annual-planning.js','planning-ui.js','offer-comparison.js','daily-wage-engine.js','daily-wage-calculator.js','temporary-benefit-engine.js','temporary-benefit-calculator.js','net-salary-severance-engine.js','net-salary-severance-calculator.js','termination-engine.js','termination-calculators.js','termination-calculators.css',
+  'tax-bracket-engine.js','tax-bracket-calculator.js','employer-cost-engine.js','employer-cost-calculator.js','estimate-2027.js','data-2027.js','decision-ui.js','bridge-engine.js','annual-planning.js','planning-ui.js','offer-comparison.js','daily-wage-engine.js','daily-wage-calculator.js','temporary-benefit-engine.js','temporary-benefit-calculator.js','net-salary-severance-engine.js','net-salary-severance-calculator.js','termination-engine.js','termination-calculators.js','termination-calculators.css',
   'unemployment-engine.js','unemployment-calculator.js','unemployment-calculator.css',
   'retirement-engine.js','emadder-scenario.js','retirement-calculator.js','retirement-calculator.css',
   'retired-worker-engine.js','rw-calculator.js','rw-calculator.css',
@@ -170,6 +171,7 @@ const calculatorDiscovery = await applyCalculatorDiscovery(distDir);
 const tierCDiscovery = await applyTierCDiscovery(distDir);
 const historicalDiscovery = await applyHistoricalPayrollDiscovery(distDir);
 await applyCalculatorHubFreshness(distDir);
+await addDecisionPages(distDir);
 await applyConsentManagement(distDir);
 await applyGoogleTags(distDir);
 await removeInternalCopy(distDir);
@@ -210,6 +212,7 @@ await applyMethodAnchors(distDir);
 await applyHomeResultV3(distDir);
 await applyToolResultsV3(distDir);
 await addPlanningTools(distDir);
+await addDecisionLinks(distDir);
 await applyDesignTokens(distDir);
 const assetRevision = await applyAssetRevision(distDir);
 const proprietaryDataBlogs = originalDataResult.enhanced + secondaryOriginalDataResult.enhanced;

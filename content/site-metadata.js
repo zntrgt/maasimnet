@@ -1,3 +1,4 @@
+import { decisionPaths } from './decision-pages.js';
 import { DATA_2027, PARAMETERS_2027 } from '../src/data-2027.js';
 import { DATA_2026 } from '../src/data-2026.js';
 import { HISTORICAL_PAYROLL_CHECKED_AT } from '../src/historical-payroll-data.js';
@@ -21,6 +22,7 @@ export const SITE_METADATA = Object.freeze({
 // Tarih politikası: metin, tablo veya parametre değişikliğinde ilgili sayfanın modifiedAt kaydını güncelle.
 // Stil, footer, ortak bileşen ve build tarihi tek başına modifiedAt değişikliğine neden olmaz.
 const PAGE_OVERRIDES = Object.freeze({
+  ...Object.fromEntries(decisionPaths.map(path => [path, Object.freeze({publishedAt:'2026-12-12',modifiedAt:'2026-12-12'})])),
   '/senaryolar/': Object.freeze({ modifiedAt: '2026-11-25' }),
   '/temmuz-zam-senaryosu/': Object.freeze({ modifiedAt: '2026-11-25' }),
   '/gunluk-ucret-hesaplama/': Object.freeze({ publishedAt: '2026-11-25', modifiedAt: '2026-11-25', reviewedAt: '2026-11-25' }),
@@ -50,7 +52,7 @@ const PAGE_OVERRIDES = Object.freeze({
   '/blog/yan-haklar-ve-vergi/': Object.freeze({ publishedAt: '2026-12-05', modifiedAt: '2026-12-12', reviewedAt: DATA_2026.checkedAt }),
   '/blog/100000-tl-brut-maas-neti-2026/': Object.freeze({ modifiedAt: '2026-09-17' }),
   '/': Object.freeze({ publishedAt: '2026-07-29', modifiedAt: '2026-12-12' }),
-  '/hesaplama-araclari/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-11-25' }),
+  '/hesaplama-araclari/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-12' }),
   '/kademeli-emeklilik/': Object.freeze({ publishedAt: '2026-09-18', modifiedAt: '2026-12-12' }),
   '/blog/2027-maas-zammi-beklentileri/': Object.freeze({ modifiedAt: ['2026-12-05',...PARAMETERS_2027.filter(p=>p.status!=='bekleniyor'&&/^(asgari_ucret_|gv_esik_|sgk_tavan)/.test(p.key)).map(p=>p.source_date).filter(Boolean)].sort().at(-1), reviewedAt: '2026-12-03' }),
   '/hesaplama-metodolojisi/': Object.freeze({ publishedAt: '2026-07-29', modifiedAt: '2026-12-07' }),
@@ -141,6 +143,7 @@ export const GEO_CONTENT_ROUTES = Object.freeze([
 const GEO_CONTENT_MODIFIED_AT = '2026-11-25';
 
 export const INDEXABLE_STATIC_PATHS = Object.freeze([
+  ...decisionPaths,
   '/editoryal-politika/',
   '/kaynak-politikasi/',
   '/gunluk-ucret-hesaplama/',
