@@ -1,6 +1,14 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+const details = prefix => `<details><summary>Yıllık prim ve yan hak ayrıntıları</summary>
+<p>Yalnız bu paketin geçerli olduğu aylar hesaba katılır. Aynı tutarı iki alana eklemeyin.</p>
+<div class="compare-field"><label for="${prefix}-bonus">Tek seferlik brüt prim (TL)</label><input id="${prefix}-bonus" data-compare-input inputmode="decimal" value="0"></div>
+<div class="compare-field"><label for="${prefix}-month">Prim ayı</label><select id="${prefix}-month" data-compare-input>${Array.from({length:12},(_,i)=>`<option value="${i}">${i+1}. ay</option>`).join('')}</select></div>
+<div class="compare-field"><label for="${prefix}-taxable">Ücret niteliğindeki aylık brüt nakit hak (tamamı vergi ve SGK’ya tabi)</label><input id="${prefix}-taxable" data-compare-input inputmode="decimal" value="0"></div>
+<p>Kısmi istisnalarda bordronuzdaki ayrımı kontrol edin. Muaf veya netleştirilmiş değeri aylık yan hak alanına yazın. Farklı SGK ve vergi matrahları otomatik ayrıştırılmaz.</p>
+</details>`;
+
 const page = `<!doctype html>
 <html lang="tr">
 <head>
@@ -26,14 +34,16 @@ const page = `<!doctype html>
 <div class="compare-field"><label for="current-salary">Aylık maaş</label><input id="current-salary" data-compare-input inputmode="decimal" value="150000"></div>
 <div class="compare-field"><label for="current-extra">Aylık ek ödeme / prim</label><input id="current-extra" data-compare-input inputmode="decimal" value="0"></div>
 <div class="compare-field"><label for="current-benefit">Aylık yan hak değeri</label><input id="current-benefit" data-compare-input inputmode="decimal" value="0"></div>
+${details('current')}
 </section>
 <section class="compare-card"><h2>Yeni teklif</h2>
 <div class="compare-field"><label for="offer-mode">Maaş türü</label><select id="offer-mode" data-compare-input><option value="gross">Brüt</option><option value="net">Net</option></select></div>
 <div class="compare-field"><label for="offer-salary">Aylık maaş</label><input id="offer-salary" data-compare-input inputmode="decimal" value="200000"></div>
 <div class="compare-field"><label for="offer-extra">Aylık ek ödeme / prim</label><input id="offer-extra" data-compare-input inputmode="decimal" value="0"></div>
 <div class="compare-field"><label for="offer-benefit">Aylık yan hak değeri</label><input id="offer-benefit" data-compare-input inputmode="decimal" value="0"></div>
+${details('offer')}
 <div class="compare-field"><label for="offer-start-month">Teklifin başlangıç ayı</label><select id="offer-start-month" data-compare-input><option value="0">Ocak</option><option value="1">Şubat</option><option value="2">Mart</option><option value="3">Nisan</option><option value="4">Mayıs</option><option value="5">Haziran</option><option value="6">Temmuz</option><option value="7">Ağustos</option><option value="8">Eylül</option><option value="9">Ekim</option><option value="10">Kasım</option><option value="11">Aralık</option></select></div>
-</section></div></form>
+</section></div></form><p role="status" id="offer-warning"></p><p><a href="/blog/yan-haklar-ve-vergi/#bes-oks">BES ve OKS katkısını hesapla</a> · <a href="/prim-ikramiye-maas-hesaplama/#prim-net">Primin aylık net etkisini gör</a></p>
 <section class="compare-results" aria-live="polite"><div class="compare-metrics">
 <div class="compare-metric"><small>Yıllık net fark</small><strong id="compare-annual-net-diff">—</strong></div>
 <div class="compare-metric"><small>Aylık ortalama net fark</small><strong id="compare-average-net-diff">—</strong></div>
@@ -45,7 +55,7 @@ const page = `<!doctype html>
 <tr><th>Aylık ortalama net</th><td id="current-average-net">—</td><td id="offer-average-net">—</td></tr>
 <tr><th>%27 vergi dilimine giriş</th><td id="current-first-27">—</td><td id="offer-first-27">—</td></tr>
 <tr><th>%35 vergi dilimine giriş</th><td id="current-first-35">—</td><td id="offer-first-35">—</td></tr>
-</tbody></table><div class="compare-actions"><button type="button" id="comparison-reset">Verileri sıfırla</button></div><p class="privacy-note">Bu araç bilgilendirme amaçlıdır. Yan haklar nakit karşılığı olarak toplam pakete eklenir; vergiye tabi olup olmaması ayrıca modellenmez.</p></div></section>
+</tbody></table><div class="compare-actions"><button type="button" id="comparison-reset">Verileri sıfırla</button></div><p class="privacy-note">Bu araç bilgilendirme amaçlıdır. Aylık yan hak değeri doğrudan pakete eklenir. Tamamen vergi ve SGK’ya tabi nakit haklar için ayrıntılardaki brüt alanını kullanın. Net maaş seçeneğinde ek ödemeler, temel netin brüte çevrilmesinden sonra eklenir.</p></div></section>
 </main>
 <script type="module" src="/assets/offer-comparison.js"></script>
 </body></html>`;

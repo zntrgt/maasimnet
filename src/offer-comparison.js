@@ -6,6 +6,7 @@ import {
   kurusToTl
 } from './payroll-engine.js';
 
+import { carryWarning } from './annual-planning.js';
 const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const STORAGE_KEY = 'maasim-offer-comparison-v1';
 
@@ -18,6 +19,9 @@ function getValue(id) {
 
 function readPackage(prefix) {
   return {
+    bonus: parseMoney(getValue(`${prefix}-bonus`)),
+    month: Number(getValue(`${prefix}-month`)),
+    taxable: parseMoney(getValue(`${prefix}-taxable`)),
     mode: getValue(`${prefix}-mode`),
     salaryTl: parseMoney(getValue(`${prefix}-salary`)),
     extraTl: parseMoney(getValue(`${prefix}-extra`)),
@@ -41,9 +45,12 @@ function calculateScenario({ currentPackage, offerPackage = null, startMonth = 0
   const currentGrosses = grossesFor(currentPackage.mode, currentPackage.salaryTl);
   const offerGrosses = offerPackage ? grossesFor(offerPackage.mode, offerPackage.salaryTl) : currentGrosses;
   const baseGrossKurusByMonth = currentGrosses.map((gross, month) => month < startMonth ? gross : offerGrosses[month]);
+  const active = month => month < startMonth || !offerPackage ? currentPackage : offerPackage;
+  baseGrossKurusByMonth.forEach((_, month) => { baseGrossKurusByMonth[month] += tlToKurus(active(month).taxable); });
   const extraGrossKurusByMonth = Array.from({ length: 12 }, (_, month) => {
     const extraTl = month < startMonth || !offerPackage ? currentPackage.extraTl : offerPackage.extraTl;
-    return tlToKurus(extraTl);
+    const pkg = active(month);
+    return tlToKurus(extraTl) + (pkg.month === month ? tlToKurus(pkg.bonus) : 0);
   });
   const annualBenefitsKurus = Array.from({ length: 12 }, (_, month) => {
     const benefitTl = month < startMonth || !offerPackage ? currentPackage.benefitTl : offerPackage.benefitTl;
@@ -104,8 +111,13 @@ function render() {
       ? `Yeni teklif yıllık net gelirde ${money(Math.abs(annualNetDiff))} daha düşük kalıyor.`
       : 'İki senaryonun yıllık net geliri aynı.';
   setText('comparison-verdict', verdict);
+  setText('offer-warning', [
+    offerPackage.bonus && offerPackage.month < startMonth ? 'Yeni prim başlangıç ayından önce olduğu için dışarıda bırakıldı.' : '',
+    carryWarning(current.rows) || carryWarning(offer.rows)
+  ].filter(Boolean).join(' '));
 
   localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    extras: Object.fromEntries([...document.querySelectorAll('#comparison-form details [data-compare-input]')].map(el => [el.id,el.value])),
     currentMode: getValue('current-mode'), currentSalary: getValue('current-salary'), currentExtra: getValue('current-extra'), currentBenefit: getValue('current-benefit'),
     offerMode: getValue('offer-mode'), offerSalary: getValue('offer-salary'), offerExtra: getValue('offer-extra'), offerBenefit: getValue('offer-benefit'),
     offerStartMonth: getValue('offer-start-month')
@@ -117,6 +129,7 @@ function restore() {
     const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (!state) return;
     const mapping = {
+      ...Object.fromEntries([...document.querySelectorAll('#comparison-form details [data-compare-input]')].map(el => [el.id,state.extras?.[el.id]])),
       'current-mode': state.currentMode, 'current-salary': state.currentSalary, 'current-extra': state.currentExtra, 'current-benefit': state.currentBenefit,
       'offer-mode': state.offerMode, 'offer-salary': state.offerSalary, 'offer-extra': state.offerExtra, 'offer-benefit': state.offerBenefit,
       'offer-start-month': state.offerStartMonth

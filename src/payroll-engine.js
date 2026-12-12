@@ -208,6 +208,7 @@ export function calculatePayrollYear({
       grossKurus,
       sgkBaseKurus,
       sgkCarryAppliedKurus,
+      pendingBonusKurus: pendingExtra.reduce((sum, item) => sum + item.remainingKurus, 0),
       incomeTaxBaseKurus,
       cumulativeTaxBaseKurus,
       incomeTaxRatesPpm,
