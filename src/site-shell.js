@@ -84,6 +84,21 @@
       else if (renewTrigger.href) window.location.assign(renewTrigger.href);
     };
 
+    // The previous consent dialog can still be fading out after a decision.
+    // Do not let its pending close hide a newly requested dialog.
+    if(cmp.hasResponse && isVisible()){
+      const deadline=Date.now()+1200;
+      const afterClose=()=>{
+        if(!isVisible()){
+          cleanup();
+          if(!openCookiePreferences(renewTrigger))fallback();
+        }else if(Date.now()<deadline)timer=window.setTimeout(afterClose,40);
+        else cleanup();
+      };
+      stopWaitingForConsentDialog=cleanup;
+      timer=window.setTimeout(afterClose,40);
+      return true;
+    }
     try {
       if (status) status.textContent = '';
       stopWaitingForConsentDialog = cleanup;

@@ -130,6 +130,23 @@ try{
  assert.equal(await page.locator('[data-result-actions]').count(),0);
  assert.deepEqual(errors,[]);
  console.log('Kademeli emeklilik mobile validation, result scroll, copy and PDF passed.');
+ // A footer click while the previous dialog fades out must survive its delayed close.
+ await page.evaluate(()=>{
+   const dialog=document.createElement('div');
+   dialog.id='CybotCookiebotDialog';
+   dialog.style.cssText='height:10px;width:10px;pointer-events:none';
+   document.body.append(dialog);
+   window.__renewals=0;
+   window.Cookiebot={hasResponse:true,consent:{statistics:false},renew(){
+     window.__renewals++;
+     dialog.hidden=false;
+     window.dispatchEvent(new Event('CookiebotOnDialogDisplay'));
+   }};
+   document.querySelector('footer [data-cookiebot-renew]').click();
+   setTimeout(()=>{dialog.hidden=true;window.__closed=true;},160);
+ });
+ await page.waitForFunction(()=>window.__closed && window.__renewals===1 && !document.getElementById('CybotCookiebotDialog').hidden,null,{timeout:3000});
+ assert.deepEqual(errors,[]);
  await context.close();
 
  // Real generated loaders run in Chromium; intercept third-party scripts locally so CI
