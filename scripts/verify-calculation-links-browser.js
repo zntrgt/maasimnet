@@ -37,6 +37,37 @@ try{
  const homeCommitted=()=>page.waitForFunction(()=>document.body.dataset.calculationCommitted==='true'&&!document.querySelector('#home-share-link').disabled);
  const copy=async id=>{await page.locator('#'+id).click();await page.waitForFunction(()=>typeof window.__testCopied==='string');return page.evaluate(()=>window.__testCopied);};
  const expected=summarizePayroll(calculatePayrollYear({baseGrossKurusByMonth:Array(12).fill(10000000)}));
+ const sticky=page.locator('[data-human-home-cta]');
+ const returnToSalary=async label=>{
+   await page.evaluate(()=>window.scrollTo({top:document.body.scrollHeight-1600,behavior:'instant'}));
+   await sticky.waitFor({state:'visible',timeout:5000});
+   assert.equal(await sticky.textContent(),label);
+   await sticky.click();
+   await page.waitForFunction(()=>{
+     const field=document.querySelector('#input-salary');
+     return document.activeElement===field && field.getBoundingClientRect().bottom<innerHeight &&
+       document.querySelector('#salary-input-label').getBoundingClientRect().top>60;
+   },null,{timeout:3000});
+   assert.ok(await sticky.isHidden());
+ };
+ await page.goto(origin+'/');
+ await homeReady();
+ await returnToSalary('Brüt maaşını gir');
+ assert.equal(await page.textContent('#human-salary-feedback'),'');
+ await page.setViewportSize({width:390,height:375});
+ assert.ok(await page.locator('#input-salary').evaluate(el=>el.getBoundingClientRect().bottom<innerHeight));
+ await page.setViewportSize({width:390,height:844});
+ await page.click('.cta-button--calculate');
+ assert.match(await page.textContent('#human-salary-feedback'),/brüt maaş/);
+ await page.click('#btn-mode-net');
+ await returnToSalary('Net maaşını gir');
+ await page.fill('#input-salary','80000');
+ await page.click('.cta-button--calculate');
+ await homeCommitted();
+ await returnToSalary('Net maaşını değiştir');
+ assert.equal(await page.inputValue('#input-salary'),'80.000');
+ assert.equal(await page.textContent('#human-salary-feedback'),'');
+ console.log('Homepage sticky CTA reveals salary mode, label and input before typing and after calculation.');
  await page.goto(origin+'/100000-brut-maas-hesaplama/');
  const cta=page.locator('a[data-calculation-cta="v1"]').first();
  assert.equal(await cta.getAttribute('href'),'/?brut=100000#hesaplayici');

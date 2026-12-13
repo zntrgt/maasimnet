@@ -77,53 +77,6 @@ function patchHumanizedRuntime(js) {
 
 function ensureMobileCta`);
 
-  const mobilePattern = /function setupHomeMobileCta\(\) \{[\s\S]*?\n\}\n\nfunction refreshHomeState/;
-  if (!mobilePattern.test(output)) {
-    throw new Error('Humanized runtime mobil CTA bloğu bulunamadı.');
-  }
-  output = output.replace(mobilePattern, `function setupHomeMobileCta() {
-  const sticky = ensureMobileCta({ label: salaryModeCopy().cta });
-  const button = qs('[data-human-home-cta]', sticky);
-  if (!button || button.dataset.bound === 'true') return;
-  button.dataset.bound = 'true';
-  let primaryVisible = false;
-  let fieldVisible = true;
-  new IntersectionObserver(([entry]) => {
-    fieldVisible = entry.isIntersecting;
-    refreshSticky();
-  }).observe(qs('#input-salary'));
-  sticky.hidden = true;
-  const refreshSticky = () => {
-    sticky.hidden = primaryVisible || fieldVisible || document.activeElement === qs('#input-salary');
-  };
-  const primary = qs('.cta-button--calculate');
-  if (primary) new IntersectionObserver((entries) => {
-    primaryVisible = entries.some((entry) => entry.isIntersecting);
-    refreshSticky();
-  }).observe(primary);
-  document.addEventListener('focusin', refreshSticky);
-  document.addEventListener('focusout', () => window.setTimeout(refreshSticky, 0));
-  button.addEventListener('click', () => {
-    if (hasUsableHomeResult()) {
-      const salaryInput = qs('#input-salary');
-      smoothScrollTo(salaryInput);
-      salaryInput?.focus({ preventScroll: true });
-      return;
-    }
-    if (!validateSalary()) return;
-    qs('#input-salary')?.blur();
-    if (typeof window.calculateAndShowPayroll === 'function') {
-      window.calculateAndShowPayroll();
-      homeResultCommitted = true;
-      refreshHomeState();
-      return;
-    }
-    qs('.cta-button--calculate')?.click();
-  });
-}
-
-function refreshHomeState`);
-
   const refreshPattern = /function refreshHomeState\(\) \{[\s\S]*?\n\}\n\nfunction initializeHomeUx/;
   if (!refreshPattern.test(output)) {
     throw new Error('Humanized runtime home state bloğu bulunamadı.');
