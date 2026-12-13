@@ -1,3 +1,4 @@
+import { bindCalculator } from './result-feedback.js';
 import { calculateUnemploymentBenefit } from './unemployment-engine.js';
 
 const moneyFormatter = new Intl.NumberFormat('tr-TR', {
@@ -119,6 +120,7 @@ if (typeof document !== 'undefined') {
   for (const root of document.querySelectorAll('[data-unemployment-calculator]')) {
     const form = root.querySelector('form');
     if (!form) continue;
+    bindCalculator(form,root.querySelector('[data-calculator-results]'),root.querySelector('[data-calculator-error]'));
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       clearError(root);

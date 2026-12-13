@@ -1,3 +1,4 @@
+import { formFeedback } from './result-feedback.js';
 import { calculateRetirement } from './retirement-engine.js';
 
 const dateFormatter = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -89,6 +90,7 @@ if (typeof document !== 'undefined') {
   for (const root of document.querySelectorAll('[data-retirement-calculator]')) {
     const form = root.querySelector('form');
     if (!form) continue;
+    const feedback=formFeedback(form,root.querySelector('[data-calculator-results]'));
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const value = (name) => form.elements.namedItem(name)?.value ?? '';
@@ -119,7 +121,7 @@ if (typeof document !== 'undefined') {
           form.addEventListener('input',()=>link.remove(),{once:true});
         }
         sendRetirementCalculatorEvent(result.regime);
-        root.querySelector('[data-calculator-results]')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+        feedback.show();
       } catch (error) {
         root.querySelector('[data-bridge-link]')?.remove();
         for (const key of ['headline', 'age', 'remaining', 'binding']) setText(root, `[data-result="${key}"]`, '—');
@@ -128,9 +130,9 @@ if (typeof document !== 'undefined') {
         const proposal = root.querySelector('[data-result="proposal"]');
         if (proposal) proposal.hidden = true;
         const results = root.querySelector('[data-calculator-results]');
-        if (results) results.hidden = false;
-        const node = root.querySelector('[data-calculator-error]');
-        if (node) { node.hidden = false; node.textContent = error instanceof Error ? error.message : 'Hesaplama sırasında bir hata oluştu.'; }
+        if (results) results.hidden = true;
+        feedback.fail(error.message, /giriş/i.test(error.message) ? form.elements.namedItem('startDate') : null);
+
       }
     });
   }

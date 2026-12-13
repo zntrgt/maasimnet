@@ -1,3 +1,4 @@
+import { bindCalculator } from './result-feedback.js';
 import { calculateRetiredWorker } from './retired-worker-engine.js';
 import { parseTurkishMoney } from './money-input.js';
 
@@ -25,6 +26,7 @@ if (typeof document !== 'undefined') {
     const mode = form.elements.namedItem('mode');
     const label = root.querySelector('[data-amount-label]');
     mode?.addEventListener('change', () => { if (label) label.textContent = mode.value === 'net' ? 'Hedef aylık net ücret (TL)' : 'Aylık brüt ücret (TL)'; });
+    bindCalculator(form,root.querySelector('[data-calculator-results]'),root.querySelector('[data-calculator-error]'));
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const results = root.querySelector('[data-calculator-results]');

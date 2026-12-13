@@ -1,9 +1,11 @@
+import { bindCalculator } from './result-feedback.js';
 import {calculateTemporaryBenefit} from './temporary-benefit-engine.js';
 const el=id=>document.getElementById(id);
 const form=el('tb-form');
 const fmt=k=>(k/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
 function amount(id){const s=el(id).value.trim().replace(/\s/g,'');if(!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/.test(s))throw new Error('Kazancı 396.360 veya 396.360,50 biçiminde gir.');return Math.round(Number(s.replace(/\./g,'').replace(',','.'))*100);}
 function int(id){const v=el(id).value;if(v===''||!el(id).checkValidity())throw new Error('Prim ve rapor günü alanlarını kontrol et.');return Number(v);}
+bindCalculator(form,el('tb-result'),el('tb-error'));
 if(form)form.addEventListener('submit',e=>{
  e.preventDefault();el('tb-error').hidden=true;el('tb-result').hidden=true;
  try{

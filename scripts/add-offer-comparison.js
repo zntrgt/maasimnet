@@ -6,7 +6,12 @@ const details = prefix => `<details><summary>Yıllık prim ve yan hak ayrıntıl
 <div class="compare-field"><label for="${prefix}-bonus">Tek seferlik brüt prim (TL)</label><input id="${prefix}-bonus" data-compare-input inputmode="decimal" value="0"></div>
 <div class="compare-field"><label for="${prefix}-month">Prim ayı</label><select id="${prefix}-month" data-compare-input>${Array.from({length:12},(_,i)=>`<option value="${i}">${i+1}. ay</option>`).join('')}</select></div>
 <div class="compare-field"><label for="${prefix}-taxable">Ücret niteliğindeki aylık brüt nakit hak (tamamı vergi ve SGK’ya tabi)</label><input id="${prefix}-taxable" data-compare-input inputmode="decimal" value="0"></div>
-<p>Kısmi istisnalarda bordronuzdaki ayrımı kontrol edin. Muaf veya netleştirilmiş değeri aylık yan hak alanına yazın. Farklı SGK ve vergi matrahları otomatik ayrıştırılmaz.</p>
+<p>İşyerinde yemek verilmiyorsa günlük brüt nakit yemek ve yol yardımlarını aşağıya yazın. Aylık yan hak alanına tekrar eklemeyin. Gün sayısı her aktif ay için aynı varsayılır.</p>
+<div class="compare-field"><label for="${prefix}-food">Günlük nakit yemek (TL)</label><input id="${prefix}-food" data-compare-input inputmode="decimal" value="0"></div>
+<div class="compare-field"><label for="${prefix}-road">Günlük nakit yol (TL)</label><input id="${prefix}-road" data-compare-input inputmode="decimal" value="0"></div>
+<div class="compare-field"><label for="${prefix}-days">Aylık fiilî gün (0–28)</label><input type="number" id="${prefix}-days" min="0" max="28" step="1" data-compare-input value="22"></div>
+<div class="compare-field"><label for="${prefix}-early">1–16 Nisan çalışma günü (nisanda geçerliyse)</label><input type="number" id="${prefix}-early" min="0" max="16" step="1" data-compare-input value="12"></div>
+<p>Nakit yol tamamen matraha girer. Nakit yemek istisnası fiilî günler ve 17 Nisan geçişine göre hesaplanır. Diğer net hakları aylık yan hak değerine yazın.</p>
 </details>`;
 
 const page = `<!doctype html>
@@ -48,14 +53,19 @@ ${details('offer')}
 <div class="compare-metric"><small>Yıllık net fark</small><strong id="compare-annual-net-diff">—</strong></div>
 <div class="compare-metric"><small>Aylık ortalama net fark</small><strong id="compare-average-net-diff">—</strong></div>
 <div class="compare-metric"><small>Toplam paket farkı</small><strong id="compare-package-diff">—</strong></div>
-<div class="compare-metric"><small>Yıllık işveren maliyeti farkı</small><strong id="compare-employer-cost-diff">—</strong></div>
+<div class="compare-metric"><small>Yıllık bordro maliyeti farkı</small><strong id="compare-employer-cost-diff">—</strong></div>
 </div><div class="compare-verdict" id="comparison-verdict">—</div>
 <div class="compare-card"><table class="compare-table"><thead><tr><th>Gösterge</th><th>Mevcut</th><th>Yeni teklif</th></tr></thead><tbody>
 <tr><th>Yıllık toplam net</th><td id="current-annual-net">—</td><td id="offer-annual-net">—</td></tr>
+<tr><th>Yıllık nakit yemek ve yol (brüt)</th><td id="current-cash"></td><td id="offer-cash"></td></tr>
+<tr><th>Yemek GV istisnası</th><td id="current-gv"></td><td id="offer-gv"></td></tr>
+<tr><th>Yemek SGK istisnası</th><td id="current-sgk"></td><td id="offer-sgk"></td></tr>
+<tr><th>Diğer net haklar</th><td id="current-other"></td><td id="offer-other"></td></tr>
+<tr><th>Yıllık toplam paket</th><td id="current-package"></td><td id="offer-package"></td></tr>
 <tr><th>Aylık ortalama net</th><td id="current-average-net">—</td><td id="offer-average-net">—</td></tr>
 <tr><th>%27 vergi dilimine giriş</th><td id="current-first-27">—</td><td id="offer-first-27">—</td></tr>
 <tr><th>%35 vergi dilimine giriş</th><td id="current-first-35">—</td><td id="offer-first-35">—</td></tr>
-</tbody></table><div class="compare-actions"><button type="button" id="comparison-reset">Verileri sıfırla</button></div><p class="privacy-note">Bu araç bilgilendirme amaçlıdır. Aylık yan hak değeri doğrudan pakete eklenir. Tamamen vergi ve SGK’ya tabi nakit haklar için ayrıntılardaki brüt alanını kullanın. Net maaş seçeneğinde ek ödemeler, temel netin brüte çevrilmesinden sonra eklenir.</p></div></section>
+</tbody></table><div class="compare-actions"><button type="button" id="comparison-reset">Verileri sıfırla</button></div><p class="privacy-note">Bu araç bilgilendirme amaçlıdır. Diğer net haklar pakete eklenir ve bordro maliyetinin dışında kalır. Tamamen vergi ve SGK’ya tabi nakit haklar için ayrıntılardaki brüt alanını kullanın. Net maaş seçeneğinde ek ödemeler, temel netin brüte çevrilmesinden sonra eklenir.</p></div></section>
 </main>
 <script type="module" src="/assets/offer-comparison.js"></script>
 </body></html>`;

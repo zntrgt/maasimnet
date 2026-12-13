@@ -109,6 +109,26 @@ function injectFooterControls(html) {
 
 // Only first-party calculator/UI code that must run with optional consent denied.
 const essentialCalculatorScripts = new Set([
+  'decision-ui.js', 'planning-ui.js', 'emadder-scenario.js', 'retirement-calculator.js',
+  'annual-leave-calculator.js',
+  'borrowing-calculator.js',
+  'daily-wage-calculator.js',
+  'employer-cost-calculator.js',
+  'historical-payroll-calculator.js',
+  'min-pension-calculator.js',
+  'minimum-wage-calculator.js',
+  'net-salary-severance-calculator.js',
+  'overtime-calculator.js',
+  'promo-calculator.js',
+  'rent-calculator.js',
+  'rw-calculator.js',
+  'salary-raise-calculator.js',
+  'tax-bracket-calculator.js',
+  'temporary-benefit-calculator.js',
+  'unemployment-calculator.js',
+  'worktime-calculators.js',
+  'zam-2027-calculator.js',
+  'termination-calculators.js', 'offer-comparison.js',
   'app.js', 'estimate-2027.js', 'fintech-ui.js', 'tax-chart-tooltips.js',
   'mobile-calculator-ux.js', 'humanized-ux.js'
 ]);
@@ -122,7 +142,7 @@ export function markConsentIndependentCalculatorScripts(html) {
 }
 
 export async function applyEssentialCalculatorConsent(dist) {
-  for (const path of [join(dist, 'index.html'), join(dist, '2027-maas-hesaplama', 'index.html')]) {
+  for (const path of await walkHtml(dist)) {
     const html = await readFile(path, 'utf8');
     await writeFile(path, markConsentIndependentCalculatorScripts(html));
   }

@@ -96,6 +96,40 @@ try{
  }
  console.log('Chromium: 2020–2025 historical initial example, copy and net-to-gross recalculation passed for all six years.');
 
+ await page.goto(origin+'/kademeli-emeklilik/');
+ const submitScenario=()=>page.locator('#emadder-scenario-form button[type=submit]').click();
+ const inView=selector=>page.waitForFunction(sel=>{
+   const node=document.querySelector(sel);
+   const box=node?.getBoundingClientRect();
+   return box?.height>0 && box.top>=60 && box.top<innerHeight-80;
+ },selector,{timeout:5000});
+ await submitScenario();
+ await inView('#emadder-scenario-form [role=alert]');
+ assert.equal(await page.locator('#scenario-gender').getAttribute('aria-invalid'),'true');
+ await page.selectOption('#scenario-gender','E');
+ await page.fill('#scenario-birth','1980-01-01');
+ await page.fill('#scenario-start','1999-09-08');
+ await page.fill('#scenario-days','6500');
+ await submitScenario();
+ await inView('#emadder-scenario-form [role=alert]');
+ assert.match(await page.innerText('#emadder-scenario-form [role=alert]'),/9 Eylül 1999/);
+ await page.fill('#scenario-start','2006-01-01');
+ await submitScenario();
+ await inView('#emadder-scenario-result');
+ await page.waitForFunction(()=>Math.abs(document.querySelector('#emadder-scenario-result').getBoundingClientRect().top-96)<4);
+ assert.match(await page.innerText('#emadder-scenario-result'),/Yürürlükteki.*EMADDER.*yasalaşmadı/s);
+ await page.locator('[data-result-actions] button').nth(1).click();
+ assert.match(await page.evaluate(()=>window.__testCopied),/EMADDER/);
+ const [download]=await Promise.all([page.waitForEvent('download',{timeout:12000}),page.locator('[data-result-actions] button').first().click()]);
+ assert.equal(await download.failure(),null);
+ assert.equal((await readFile(await download.path())).subarray(0,5).toString(),'%PDF-');
+ await page.fill('#scenario-days','');
+ assert.ok(await page.isHidden('#emadder-scenario-result'));
+ await submitScenario();
+ await inView('#emadder-scenario-form [role=alert]');
+ assert.equal(await page.locator('[data-result-actions]').count(),0);
+ assert.deepEqual(errors,[]);
+ console.log('Kademeli emeklilik mobile validation, result scroll, copy and PDF passed.');
  await context.close();
 
  // Real generated loaders run in Chromium; intercept third-party scripts locally so CI

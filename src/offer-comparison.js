@@ -1,3 +1,4 @@
+import { attachActions } from './result-actions.js';
 import {
   calculatePayrollYear,
   solveMonthlyGrossForFixedNet,
@@ -6,6 +7,7 @@ import {
   kurusToTl
 } from './payroll-engine.js';
 
+import { benefitBreakdown } from './benefit-engine.js';
 import { carryWarning } from './annual-planning.js';
 const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const STORAGE_KEY = 'maasim-offer-comparison-v1';
@@ -19,6 +21,10 @@ function getValue(id) {
 
 function readPackage(prefix) {
   return {
+    food: tlToKurus(parseMoney(getValue(`${prefix}-food`))),
+    travel: tlToKurus(parseMoney(getValue(`${prefix}-road`))),
+    days: Number(getValue(`${prefix}-days`)),
+    early: Number(getValue(`${prefix}-early`)),
     bonus: parseMoney(getValue(`${prefix}-bonus`)),
     month: Number(getValue(`${prefix}-month`)),
     taxable: parseMoney(getValue(`${prefix}-taxable`)),
@@ -57,13 +63,20 @@ function calculateScenario({ currentPackage, offerPackage = null, startMonth = 0
     return tlToKurus(benefitTl);
   }).reduce((sum, value) => sum + value, 0);
 
-  const rows = calculatePayrollYear({ baseGrossKurusByMonth, extraGrossKurusByMonth, employerScheme: 'other' });
+  const cashAllowances = Array.from({length:12},(_,month)=>{
+    const {food, travel, days, early}=active(month);
+    if(days>28) throw new Error('Aylık gün sayısı 28’i aşamaz.');
+    const split=food ? early : Math.min(days,16);
+    return benefitBreakdown({month,food,travel,days,early:split});
+  });
+  const rows = calculatePayrollYear({ baseGrossKurusByMonth, extraGrossKurusByMonth, cashAllowances, employerScheme: 'other' });
   const summary = summarizePayroll(rows);
 
   return {
     rows,
     summary,
     annualBenefitsKurus,
+    cashAllowances,
     totalPackageKurus: summary.annualNetKurus + annualBenefitsKurus,
     first27Month: firstBracketMonth(rows, 270000),
     first35Month: firstBracketMonth(rows, 350000)
@@ -81,6 +94,16 @@ function signedMoney(valueKurus) {
 }
 
 function render() {
+  const panel=document.querySelector('.compare-results');
+  panel.hidden=false;
+  try { update(); attachActions(panel); }
+  catch(error){
+    panel.hidden=true;
+    panel.nextElementSibling?.matches('[data-result-actions]') && panel.nextElementSibling.remove();
+    setText('offer-warning',error.message);
+  }
+}
+function update() {
   const startMonth = Number(getValue('offer-start-month') || 0);
   const currentPackage = readPackage('current');
   const offerPackage = readPackage('offer');
@@ -105,6 +128,14 @@ function render() {
   setText('current-first-35', current.first35Month);
   setText('offer-first-35', offer.first35Month);
 
+  for(const [key,scenario] of [['current',current],['offer',offer]]){
+    const total=field=>scenario.cashAllowances.reduce((sum,a)=>sum+a[field],0);
+    setText(key+'-cash',money(total('cash')));
+    setText(key+'-gv',money(total('exemptTax')));
+    setText(key+'-sgk',money(total('exemptSgk')));
+    setText(key+'-other',money(scenario.annualBenefitsKurus));
+    setText(key+'-package',money(scenario.totalPackageKurus));
+  }
   const verdict = annualNetDiff > 0
     ? `Yeni teklif yıllık net gelirde ${money(annualNetDiff)} avantaj sağlıyor.`
     : annualNetDiff < 0
@@ -116,12 +147,12 @@ function render() {
     carryWarning(current.rows) || carryWarning(offer.rows)
   ].filter(Boolean).join(' '));
 
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({
     extras: Object.fromEntries([...document.querySelectorAll('#comparison-form details [data-compare-input]')].map(el => [el.id,el.value])),
     currentMode: getValue('current-mode'), currentSalary: getValue('current-salary'), currentExtra: getValue('current-extra'), currentBenefit: getValue('current-benefit'),
     offerMode: getValue('offer-mode'), offerSalary: getValue('offer-salary'), offerExtra: getValue('offer-extra'), offerBenefit: getValue('offer-benefit'),
     offerStartMonth: getValue('offer-start-month')
-  }));
+  })); } catch { /* Session-only when local storage is unavailable. */ }
 }
 
 function restore() {
@@ -139,12 +170,12 @@ function restore() {
       if (element && value !== undefined && value !== null) element.value = value;
     });
   } catch {
-    localStorage.removeItem(STORAGE_KEY);
+    // Ignore blocked storage or an invalid saved comparison.
   }
 }
 
 function reset() {
-  localStorage.removeItem(STORAGE_KEY);
+  try { localStorage.removeItem(STORAGE_KEY); } catch { /* Optional storage */ }
   document.getElementById('comparison-form')?.reset();
   render();
 }

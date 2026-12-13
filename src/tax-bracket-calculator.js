@@ -1,3 +1,4 @@
+import { bindCalculator } from './result-feedback.js';
 import {forecastTaxBrackets,MONTHS_TR} from './tax-bracket-engine.js';
 const form=document.getElementById('tax-bracket-form');
 const el=id=>document.getElementById(id);
@@ -25,6 +26,7 @@ if(form){
       error.hidden=true;results.hidden=false;summary.hidden=false;
     }catch(e){error.textContent=e.message;error.hidden=false;results.hidden=true;summary.hidden=true;}
   }
+  bindCalculator(form,results,error);
   form.addEventListener('submit',e=>{e.preventDefault();render();});
   form.addEventListener('input',render);
   el('tax-start-month').addEventListener('change',()=>{if(el('tax-start-month').value==='1')el('tax-prior').value='0';render();});

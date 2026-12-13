@@ -94,6 +94,7 @@ export function calculateProgressiveTaxKurus(
 export function calculatePayrollYear({
   baseGrossKurusByMonth,
   extraGrossKurusByMonth = Array(MONTH_COUNT).fill(0),
+  cashAllowances = null,
   retired = false,
   disabilityDegree = 0,
   employerScheme = EMPLOYER_SCHEMES.OTHER,
@@ -128,9 +129,18 @@ export function calculatePayrollYear({
 
   return baseGrossKurusByMonth.map((baseGrossKurus, month) => {
     const extraGrossKurus = extraGrossKurusByMonth[month];
-    const grossKurus = baseGrossKurus + extraGrossKurus;
+    // Only eligible cash meals and cash commuting payments. Ordinary callers pass no allowances.
+    const allowance = cashAllowances?.[month];
+    const cash = allowance?.cash ?? 0;
+    const exempt = allowance?.exemptTax ?? 0;
+    const excluded = allowance?.exemptSgk ?? 0;
+    if(cashAllowances){
+      if(cashAllowances.length!==12 || !allowance || ![cash,exempt,excluded].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=cash))
+        throw new RangeError('Nakit yan hak tutarları veya ay sayısı geçersiz.');
+    }
+    const grossKurus = baseGrossKurus + extraGrossKurus + cash;
     const ceilingKurus = parameters.sgkCeilingKurus;
-    const currentSgkBaseKurus = Math.min(grossKurus, ceilingKurus);
+    const currentSgkBaseKurus = Math.min(grossKurus - excluded, ceilingKurus);
     let roomKurus = baseGrossKurus > 0 ? ceilingKurus - currentSgkBaseKurus : 0;
     let sgkCarryAppliedKurus = 0;
     for (const carry of pendingExtra) {
@@ -140,7 +150,7 @@ export function calculatePayrollYear({
       sgkCarryAppliedKurus += usedKurus;
     }
     pendingExtra = pendingExtra.filter(carry => carry.remainingKurus > 0 && month < carry.lastMonth);
-    const extraOverflowKurus = extraGrossKurus - Math.min(extraGrossKurus, Math.max(0, ceilingKurus - baseGrossKurus));
+    const extraOverflowKurus = extraGrossKurus - Math.min(extraGrossKurus, Math.max(0, ceilingKurus - baseGrossKurus - cash + excluded));
     if (extraOverflowKurus > 0) {
       pendingExtra.push({ remainingKurus: extraOverflowKurus, lastMonth: month + 2 });
     }
@@ -156,7 +166,7 @@ export function calculatePayrollYear({
 
     const incomeTaxBaseKurus = Math.max(
       0,
-      grossKurus - employeeSgkOrSgdpKurus - employeeUnemploymentKurus - disabilityDeductionKurus
+      grossKurus - exempt - employeeSgkOrSgdpKurus - employeeUnemploymentKurus - disabilityDeductionKurus
     );
     cumulativeTaxBaseKurus += incomeTaxBaseKurus;
     const incomeTaxRatesPpm = getApplicableIncomeTaxRatesPpm(
@@ -183,7 +193,7 @@ export function calculatePayrollYear({
     );
 
     const calculatedStampTaxKurus = multiplyRateRoundedKurus(
-      grossKurus,
+      grossKurus - exempt,
       parameters.stampTaxRatePpm
     );
     const payableStampTaxKurus = Math.max(

@@ -11,6 +11,34 @@
     return true;
   };
 
+  const measure = (event,params={})=>sendEvent(event,{...params,page_location:location.origin+location.pathname});
+  document.addEventListener('maasim-result',()=>measure('result_shown'));
+  document.addEventListener('maasim-validation',()=>measure('validation_error'));
+  document.addEventListener('maasim-export',event=>{
+    if(['pdf','copy','share'].includes(event.detail))measure('result_export',{method:event.detail});
+  });
+  let measuring=false;
+  async function observeVitals(){
+    if(measuring||!hasStatisticsConsent())return;
+    measuring=true;
+    try{
+      const {onLCP,onINP,onCLS}=await import('./web-vitals.js');
+      if(!hasStatisticsConsent()){measuring=false;return;}
+      const report=({name,rating,value})=>measure('web_vital',{
+        metric_name:name,metric_rating:rating,value:Math.round(value*(name==='CLS'?1000:1))
+      });
+      onLCP(report);
+      onINP(report);
+      onCLS(report);
+      const host=document.referrer?new URL(document.referrer).hostname:'';
+      if(['chatgpt.com','www.perplexity.ai','perplexity.ai','gemini.google.com','claude.ai'].includes(host))
+        measure('ai_referral',{source_host:host});
+    }catch{measuring=false;}
+  }
+  window.addEventListener('CookiebotOnAccept',observeVitals);
+  window.addEventListener('CookiebotOnConsentReady',observeVitals);
+  observeVitals();
+
   const hadStatisticsConsentAtLoad = hasStatisticsConsent();
   window.addEventListener('CookiebotOnAccept', () => {
     if (hadStatisticsConsentAtLoad || !hasStatisticsConsent()) return;

@@ -1,3 +1,4 @@
+import { bindCalculator } from './result-feedback.js';
 import { calculateSalaryRaise } from './salary-raise-engine.js';
 import { formatTurkishMoney, parseTurkishMoney } from './money-input.js';
 
@@ -143,6 +144,7 @@ if (typeof document !== 'undefined') {
     const rateInput = form.elements.namedItem('rate');
     rateInput?.addEventListener('input', () => { if (!rateInput.readOnly) tryLiveRender(root); });
 
+    bindCalculator(form,root.querySelector('[data-calculator-results]'),root.querySelector('[data-calculator-error]'));
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       try {

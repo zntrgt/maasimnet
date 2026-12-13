@@ -1,3 +1,4 @@
+import { bindCalculator } from './result-feedback.js';
 import { minPensionOutlook } from './min-pension-engine.js';
 import { parseTurkishMoney } from './money-input.js';
 
@@ -47,6 +48,7 @@ if (typeof document !== 'undefined') {
     scenario?.addEventListener('change', sync);
     floorMode?.addEventListener('change', sync);
     sync();
+    bindCalculator(form,root.querySelector('[data-calculator-results]'),root.querySelector('[data-calculator-error]'));
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const results = root.querySelector('[data-calculator-results]');

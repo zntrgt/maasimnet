@@ -33,7 +33,7 @@ test('Regular annual benefit enters monthly dressed gross once',()=>{
   assert.equal(r.dressedGrossKurus,7000000);
 });
 test('New URLs are unique and salary examples cover both sides of ceiling',()=>{
-  assert.equal(new Set(decisionPaths).size,20);
+  assert.equal(new Set(decisionPaths).size,23);
   for(const n of salaries){
     const rows=calculatePayrollYear({baseGrossKurusByMonth:Array(12).fill(n*100)});
     assert.equal(rows.length,12);
