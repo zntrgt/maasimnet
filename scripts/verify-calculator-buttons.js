@@ -38,7 +38,7 @@ export async function verifyCalculatorButtons(context,origin,dist){
     for(const path of await readdir(dist,{recursive:true})){
       if(!path.endsWith('index.html'))continue;
       const html=await readFile(join(dist,path),'utf8');
-      if(!html.includes('type="submit"')||html.includes('id="contact-form"'))continue;
+      if(!/<button\b[^>]*\btype=["']submit["']/i.test(html)||html.includes('id="contact-form"'))continue;
       const url=origin+'/'+path.slice(0,-10);
       await page.goto(url);
       await page.evaluate(fillExample);
