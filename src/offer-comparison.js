@@ -1,3 +1,4 @@
+import { reveal } from './calculator-actions.js';
 import { attachActions } from './result-actions.js';
 import {
   calculatePayrollYear,
@@ -89,11 +90,12 @@ function setText(id, value) {
 }
 
 function signedMoney(valueKurus) {
-  const sign = valueKurus > 0 ? '+' : '';
-  return sign + money(valueKurus);
+  const sign = valueKurus > 0 ? '+' : valueKurus < 0 ? '-' : '';
+  return sign + money(Math.abs(valueKurus));
 }
 
 function render() {
+  setText('comparison-status','');
   const panel=document.querySelector('.compare-results');
   panel.hidden=false;
   try { update(); attachActions(panel); }
@@ -176,8 +178,11 @@ function restore() {
 
 function reset() {
   try { localStorage.removeItem(STORAGE_KEY); } catch { /* Optional storage */ }
-  document.getElementById('comparison-form')?.reset();
+  const form=document.getElementById('comparison-form');
+  form.reset();
   render();
+  setText('comparison-status','Örnek tutarlar geri yüklendi.');
+  reveal(document.getElementById('comparison-status'));
 }
 
 restore();

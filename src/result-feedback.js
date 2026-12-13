@@ -1,14 +1,5 @@
 import { attachActions } from './result-actions.js';
-// The message is inside the form, near the invalid control even when it is off screen.
-function reveal(node,position){
-  const motion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  node.style.scrollMarginTop='96px';
-  node.focus({preventScroll:true});
-  requestAnimationFrame(()=>{
-    if(node.isConnected && node.getClientRects().length)
-      node.scrollIntoView({behavior:motion?'instant':'smooth',block:position});
-  });
-}
+import { reveal } from './calculator-actions.js';
 
 export function formFeedback(form,result){
   const error=document.createElement('div');

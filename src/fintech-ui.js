@@ -232,8 +232,11 @@ async function copySummary() {
     area.style.opacity = '0';
     document.body.appendChild(area);
     area.select();
-    document.execCommand('copy');
-    area.remove();
+    let copied=false;
+    try { copied=document.execCommand('copy'); }
+    catch { copied=false; }
+    finally { area.remove(); }
+    if(!copied) return showToast('Kopyalanamadı. Panoya erişim iznini kontrol et.');
   }
   showToast('Özet kopyalandı');
 }

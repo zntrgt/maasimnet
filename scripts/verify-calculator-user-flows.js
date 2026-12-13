@@ -28,7 +28,7 @@ const initializer = app.slice(initializerStart, initializerEnd);
 assert(initializer.includes("salaryInput.value = ''"), 'İlk yüklemede maaş inputu boşaltılmıyor.');
 assert(initializer.includes('payrollRowsKurus = []'), 'İlk yüklemede sonuç state’i boşaltılmıyor.');
 assert(!/\bcalculate\s*\(/.test(initializer), 'Parametresiz ilk yüklemede otomatik maaş hesaplaması çalışıyor.');
-assert(initializer.includes('if(incoming.state)')&&initializer.includes('if(calculateAndShowPayroll())focusCalculationResult'), 'Yalnız geçerli URL ile otomatik hesaplama ve sonuç odağı');
+assert(initializer.includes('if(incoming.state)')&&initializer.includes('calculateAndShowPayroll();') && app.includes("summaryElement: document.querySelector('.metric-hero')"), 'Yalnız geçerli URL ile otomatik hesaplama ve sonuç odağı');
 assert(!/100000/.test(initializer), 'İlk yüklemede 100.000 TL örnek maaş hâlâ başlangıç fonksiyonunda var.');
 
 assert(!analytics.includes("input.value = ''"), 'Lazy analitik modülü kullanıcı maaş girdisini temizliyor.');

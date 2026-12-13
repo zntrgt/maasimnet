@@ -32,7 +32,7 @@ const page = `<!doctype html>
 <main class="compare-shell">
 <section class="compare-hero"><span>İŞ DEĞİŞİKLİĞİ KARAR ARACI</span><h1>Maaş tekliflerini gerçek yıllık net gelirle karşılaştır</h1><p>Mevcut maaşınla yeni teklifini aynı bordro motorunda karşılaştır; aylık ortalama net, yıllık toplam net, yan haklar, işveren maliyeti ve vergi dilimine giriş ayını birlikte gör.</p><div class="compare-notice">Hesaplama 2026 parametreleriyle yapılır. Maaş tutarların yalnızca bu cihazın tarayıcısında saklanır ve sunucuya gönderilmez.</div></section>
 <p class="privacy-note">Dönem: Ocak–Aralık 2026. Yeni teklif başlangıcına kadar mevcut ücret kullanılır; kümülatif vergi matrahı yıl boyunca devam eder. İşveren değişiminde matrahın sıfırlanması ve yıllık beyanname ayrıca değerlendirilmelidir. <a href="/blog/is-teklifinin-yillik-degeri/">Başlangıç ayı ve yıllık fark rehberi</a></p>
-<form id="comparison-form">
+<div id="comparison-status" role="status"></div><form id="comparison-form">
 <div class="compare-grid">
 <section class="compare-card"><h2>Mevcut paket</h2>
 <div class="compare-field"><label for="current-mode">Maaş türü</label><select id="current-mode" data-compare-input><option value="gross">Brüt</option><option value="net">Net</option></select></div>
@@ -48,7 +48,7 @@ ${details('current')}
 <div class="compare-field"><label for="offer-benefit">Aylık yan hak değeri</label><input id="offer-benefit" data-compare-input inputmode="decimal" value="0"></div>
 ${details('offer')}
 <div class="compare-field"><label for="offer-start-month">Teklifin başlangıç ayı</label><select id="offer-start-month" data-compare-input><option value="0">Ocak</option><option value="1">Şubat</option><option value="2">Mart</option><option value="3">Nisan</option><option value="4">Mayıs</option><option value="5">Haziran</option><option value="6">Temmuz</option><option value="7">Ağustos</option><option value="8">Eylül</option><option value="9">Ekim</option><option value="10">Kasım</option><option value="11">Aralık</option></select></div>
-</section></div></form><p role="status" id="offer-warning"></p><p><a href="/blog/yan-haklar-ve-vergi/#bes-oks">BES ve OKS katkısını hesapla</a> · <a href="/prim-ikramiye-maas-hesaplama/#prim-net">Primin aylık net etkisini gör</a></p>
+</section></div></form><div class="compare-actions"><button type="button" id="comparison-reset">Verileri sıfırla</button></div><p role="status" id="offer-warning"></p><p><a href="/blog/yan-haklar-ve-vergi/#bes-oks">BES ve OKS katkısını hesapla</a> · <a href="/prim-ikramiye-maas-hesaplama/#prim-net">Primin aylık net etkisini gör</a></p>
 <section class="compare-results" aria-live="polite"><div class="compare-metrics">
 <div class="compare-metric"><small>Yıllık net fark</small><strong id="compare-annual-net-diff">—</strong></div>
 <div class="compare-metric"><small>Aylık ortalama net fark</small><strong id="compare-average-net-diff">—</strong></div>
@@ -65,7 +65,7 @@ ${details('offer')}
 <tr><th>Aylık ortalama net</th><td id="current-average-net">—</td><td id="offer-average-net">—</td></tr>
 <tr><th>%27 vergi dilimine giriş</th><td id="current-first-27">—</td><td id="offer-first-27">—</td></tr>
 <tr><th>%35 vergi dilimine giriş</th><td id="current-first-35">—</td><td id="offer-first-35">—</td></tr>
-</tbody></table><div class="compare-actions"><button type="button" id="comparison-reset">Verileri sıfırla</button></div><p class="privacy-note">Bu araç bilgilendirme amaçlıdır. Diğer net haklar pakete eklenir ve bordro maliyetinin dışında kalır. Tamamen vergi ve SGK’ya tabi nakit haklar için ayrıntılardaki brüt alanını kullanın. Net maaş seçeneğinde ek ödemeler, temel netin brüte çevrilmesinden sonra eklenir.</p></div></section>
+</tbody></table><p class="privacy-note">Bu araç bilgilendirme amaçlıdır. Diğer net haklar pakete eklenir ve bordro maliyetinin dışında kalır. Tamamen vergi ve SGK’ya tabi nakit haklar için ayrıntılardaki brüt alanını kullanın. Net maaş seçeneğinde ek ödemeler, temel netin brüte çevrilmesinden sonra eklenir.</p></div></section>
 </main>
 <script type="module" src="/assets/offer-comparison.js"></script>
 </body></html>`;
