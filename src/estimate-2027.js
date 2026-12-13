@@ -1,3 +1,4 @@
+import { reveal } from './calculator-actions.js';
 import { incomingCalculation, calculationShareUrl, bindCalculationCopy, focusCalculationResult } from './calculation-link.js';
 import {
   calculatePayrollYear,
@@ -126,6 +127,9 @@ export function renderEstimateMonthlyRows(rows) {
 }
 
 function render() {
+  const salaryField=document.getElementById('estimate-salary');
+  document.getElementById('estimate-salary-feedback')?.remove();
+  salaryField.removeAttribute('aria-invalid');
   const errorBox = document.getElementById('estimate-error');
   errorBox.hidden = true;
   const share=document.getElementById('estimate-share-link');
@@ -268,14 +272,31 @@ function selectRaise(rate){
 }
 document.querySelectorAll('[data-estimate-raise]').forEach(b=>b.addEventListener('click',()=>selectRaise(b.dataset.estimateRaise)));
 document.getElementById('estimate-custom-rate')?.addEventListener('input',e=>selectRaise(e.target.value.trim()===''?'30':'custom'));
-document.querySelectorAll('[data-estimate-preset]').forEach(button=>button.addEventListener('click',()=>applyPreset(button.dataset.estimatePreset)));
+document.querySelectorAll('[data-estimate-preset]').forEach(button=>button.addEventListener('click',()=>{
+ applyPreset(button.dataset.estimatePreset);
+ showEstimate();
+}));
 document.querySelectorAll('[data-estimate-preset-link]').forEach(button=>button.addEventListener('click',()=>{
  applyPreset(button.dataset.estimatePresetLink);
- document.querySelector('.estimate-grid')?.scrollIntoView({behavior:'smooth',block:'start'});
+ showEstimate();
 }));
+function showEstimate(){
+ const error=document.getElementById('estimate-error');
+ const salary=document.getElementById('estimate-salary');
+ if(!salary.value.trim()){
+   const message=document.createElement('p');
+   message.id='estimate-salary-feedback';
+   message.className='estimate-error';
+   message.setAttribute('role','alert');
+   message.textContent='Senaryoyu hesaplamak için maaşını gir.';
+   salary.after(message);
+   salary.setAttribute('aria-invalid','true');
+   reveal(salary,'center');
+ }else reveal(error.hidden?document.querySelector('.estimate-result-hero'):error);
+}
 document.getElementById('estimate-mode-gross')?.addEventListener('click', () => setMode('gross'));
 document.getElementById('estimate-mode-net')?.addEventListener('click', () => setMode('net'));
-document.getElementById('estimate-reset')?.addEventListener('click', () => applyPreset('middle'));
+document.getElementById('estimate-reset')?.addEventListener('click', () => { applyPreset('middle'); showEstimate(); });
 const incoming=incomingCalculation(2027);
 const share=document.getElementById('estimate-share-link');
 bindCalculationCopy(share,document.getElementById('estimate-share-status'),()=>{

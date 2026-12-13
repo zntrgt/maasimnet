@@ -7,7 +7,7 @@ import {
   kurusToTl
 } from './payroll-engine.js';
 import { renderMobilePayrollRows } from './mobile-payroll-view.js';
-import { runCalculationAndFocusPayroll } from './calculator-actions.js';
+import { reveal, runCalculationAndFocusPayroll } from './calculator-actions.js';
 import {
   formatMoneyInputElement as applyMoneyInputFormat,
   formatTurkishMoney,
@@ -176,6 +176,9 @@ function togglePayrollDetail(monthIndex) {
   if (openPayrollDetails.has(monthIndex)) openPayrollDetails.delete(monthIndex);
   else openPayrollDetails.add(monthIndex);
   updateUI();
+  const button = [...document.querySelectorAll('[aria-controls="payroll-detail-'+monthIndex+'"],[aria-controls="mobile-payroll-detail-'+monthIndex+'"]')].find(node=>node.getClientRects().length);
+  if (button && openPayrollDetails.has(monthIndex)) reveal(button);
+  else button?.focus({preventScroll:true});
 }
 
 function renderPayrollDetail(row) {
@@ -379,12 +382,7 @@ function updateUI() {
 }
 
 function calculateAndShowPayroll() {
-  runCalculationAndFocusPayroll({
-    calculate,
-    payrollElement: document.getElementById('payroll-results-shell'),
-    viewportWidth: window.innerWidth,
-    mobileBreakpoint: 768
-  });
+  runCalculationAndFocusPayroll({calculate, summaryElement: document.querySelector('.metric-hero')});
 }
 
 function downloadCSV() {

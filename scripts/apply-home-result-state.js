@@ -63,14 +63,26 @@ function patchApp(source) {
     return false;
   }
 
-  runCalculationAndFocusPayroll({
-    calculate,
-    payrollElement: document.getElementById('payroll-results-shell'),
-    viewportWidth: window.innerWidth,
-    mobileBreakpoint: 768
+  salaryInput?.blur();
+  const shown = runCalculationAndFocusPayroll({
+    summaryElement: document.querySelector('.metric-hero'),
+    calculate() {
+      try {
+        calculate();
+      } catch {
+        hasValidResult = false;
+      }
+      setCommittedResultState(hasValidResult);
+      return hasValidResult;
+    }
   });
-
-  setCommittedResultState(true);
+  if (!shown) {
+    const error = document.getElementById('human-salary-feedback');
+    if (error) error.textContent = 'Sonuç hesaplanamadı. Maaş tutarını ve bordro ayarlarını kontrol et.';
+    salaryInput?.setAttribute('aria-invalid','true');
+    reveal(salaryInput,'center');
+    return false;
+  }
   return true;
 }`,
     'CTA sonrası kesin sonuç state'
@@ -87,7 +99,7 @@ function patchApp(source) {
     'function setCommittedResultState(committed)',
     "document.body.dataset.calculationCommitted = String(valid)",
     "hero?.classList.toggle('has-human-result', valid)",
-    'setCommittedResultState(true);'
+    'setCommittedResultState(hasValidResult);'
   ]) {
     if (!app.includes(token)) throw new Error(`App-owned state doğrulaması eksik: ${token}`);
   }

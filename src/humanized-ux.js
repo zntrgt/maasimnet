@@ -636,8 +636,7 @@ function initializeTerminationUx() {
       const results = qs('[data-calculator-results]', root);
       if (results && !results.hidden) {
         movePrimaryTerminationResults(root);
-        const primary = qs('.termination-result--primary', results) || results;
-        if (window.matchMedia(MOBILE_QUERY).matches) smoothScrollTo(primary, 'center');
+
       }
     }, 0);
   });

@@ -54,6 +54,7 @@ body[data-humanized-ux="v1"] .enterprise-personal-settings .enterprise-exception
 body[data-humanized-ux="v1"].enterprise-input-active [data-human-home-sticky]{display:none!important}
 @media(max-width:700px){body[data-humanized-ux="v1"] .enterprise-hero{padding:16px 2px 12px}body[data-humanized-ux="v1"] .enterprise-hero__meta{display:none}body[data-humanized-ux="v1"] .enterprise-trust-strip{margin-bottom:12px}body[data-humanized-ux="v1"] .enterprise-form-heading{display:none}.human-quick-amounts{grid-template-columns:repeat(4,minmax(0,1fr))}body[data-humanized-ux="v1"] .enterprise-advanced>summary{min-height:44px}body[data-humanized-ux="v1"] .enterprise-advanced>summary small{display:none}}
 [data-human-home-sticky][hidden]{display:none!important}
+body:not([data-calculation-committed="true"]) #payroll-results-shell + [data-result-actions]{display:none!important}
 
 /* A4: Tek baskın sonuç, hesaplama yönüne göre değişir. */
 body[data-humanized-ux="v1"] #representative-gross{display:none!important}

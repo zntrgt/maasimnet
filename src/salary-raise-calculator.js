@@ -119,7 +119,13 @@ async function copyResult(root) {
       button.textContent = 'Kopyalandı';
       setTimeout(() => { button.textContent = original; }, 1400);
     }
-  } catch {}
+  } catch {
+    const button = root.querySelector('[data-copy-result]');
+    if (button) {
+      button.textContent = 'Kopyalanamadı, tekrar dene';
+      setTimeout(() => { button.textContent = 'Sonucu kopyala'; }, 2200);
+    }
+  }
 }
 
 function normalizeMoneyInput(input) {

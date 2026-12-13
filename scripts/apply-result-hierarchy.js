@@ -120,6 +120,7 @@ function patchApp(appSource) {
     `function toggleNetGrossTable() {
   netGrossTableExpanded = !netGrossTableExpanded;
   updateResultVisibility();
+  if (netGrossTableExpanded) reveal(document.getElementById('payroll-results-shell'));
 }
 
 function updateResultVisibility() {

@@ -9,10 +9,9 @@ export const captureScript='<script data-calculation-link-capture="v1" data-cook
 const button=(id,status)=>'<div class="calculation-share"><button type="button" id="'+id+'" class="calculation-share__button" disabled>Bu hesabın bağlantısını kopyala</button><p class="calculation-share__note">Bağlantı, maaş tutarını ve hesap ayarlarını içerir. Yalnızca paylaşmak istediğin kişilerle gönder. Sonuç, yürürlükteki parametreler değişirse güncellenebilir.</p><p id="'+status+'" class="calculation-share__status" role="status" aria-live="polite"></p></div>';
 const css='<style data-calculation-link-css="v1">.calculation-share{margin:14px 0;min-width:0}.calculation-share__button{font:inherit;font-size:14px;font-weight:700;padding:11px 15px;border:1px solid #94a3b8;border-radius:10px;background:#fff;color:#222222;cursor:pointer}.calculation-share__button:disabled{opacity:.55;cursor:not-allowed}.calculation-share__note,.calculation-share__status{font-size:12px;line-height:1.5;overflow-wrap:anywhere;margin:6px 0}.calculation-share__note{color:inherit}.calculation-share__status{user-select:text}</style>';
 export function patchHomeApp(app){
- app="import { incomingCalculation, calculationShareUrl, bindCalculationCopy, focusCalculationResult } from './calculation-link.js';\n"+app;
+ app="import { incomingCalculation, calculationShareUrl, bindCalculationCopy } from './calculation-link.js';\n"+app;
  app=replaceRequired(app,"  if(csv){csv.disabled=!valid;csv.setAttribute('aria-disabled',String(!valid));}","  if(csv){csv.disabled=!valid;csv.setAttribute('aria-disabled',String(!valid));}\n  const share=document.getElementById('home-share-link');\n  if(share)share.disabled=!valid;",'committed share state');
  app=replaceRequired(app,"  csvButton.disabled = !hasValidResult;\n  csvButton.setAttribute('aria-disabled', String(!hasValidResult));","  const share=document.getElementById('home-share-link');\n  const committed=document.body.dataset.calculationCommitted==='true'&&hasValidResult;\n  csvButton.disabled = !committed;\n  csvButton.setAttribute('aria-disabled', String(!committed));\n  if(share)share.disabled=!committed;",'result update state');
- app=replaceRequired(app,"  setCommittedResultState(true);\n  return true;","  setCommittedResultState(hasValidResult);\n  return hasValidResult;",'commit valid result only');
  app=replaceRequired(app,"  payrolls = [];\n}\n\nObject.assign(window,",[
  "  payrolls = [];",
  "  const share=document.getElementById('home-share-link');",
@@ -33,7 +32,7 @@ export function patchHomeApp(app){
  "    salaryInput.dataset.rawValue=String(state.salary);",
  "    handleMainSalaryInput({currentTarget:salaryInput});",
  "    if(state.mode==='gross'){if(state.base)monthlyBaseGrossKurus=state.base.map(tlToKurus);if(state.extra)monthlyExtraGrossKurus=state.extra.map(tlToKurus);}",
- "    if(calculateAndShowPayroll())focusCalculationResult(document.querySelector('.metric-hero'));",
+ "    calculateAndShowPayroll();",
  "  }","}","","Object.assign(window,"
  ].join('\n'),'home initializer');
  return app;

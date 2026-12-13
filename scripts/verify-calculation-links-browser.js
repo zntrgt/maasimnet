@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { verifyCalculatorButtons } from './verify-calculator-buttons.js';
 import { createServer } from 'node:http';
 import { readFile,stat } from 'node:fs/promises';
 import { join,resolve,extname } from 'node:path';
@@ -37,6 +38,18 @@ try{
  const homeCommitted=()=>page.waitForFunction(()=>document.body.dataset.calculationCommitted==='true'&&!document.querySelector('#home-share-link').disabled);
  const copy=async id=>{await page.locator('#'+id).click();await page.waitForFunction(()=>typeof window.__testCopied==='string');return page.evaluate(()=>window.__testCopied);};
  const expected=summarizePayroll(calculatePayrollYear({baseGrossKurusByMonth:Array(12).fill(10000000)}));
+ // Verify the amount itself after layout settles, not just a nonempty DOM value.
+ const visibleAmount=async selector=>{
+   await page.waitForFunction(sel=>{
+     const amount=document.querySelector(sel);
+     const rect=amount?.getBoundingClientRect();
+     return document.activeElement?.matches('.metric-hero') && rect?.height>0 &&
+       rect.top>=65 && rect.bottom<innerHeight-70 && amount.innerText.includes('₺');
+   },selector,{timeout:3500});
+   await page.waitForTimeout(470);
+   const box=await page.locator(selector).boundingBox();
+   assert.ok(box?.y>65 && box.y+box.height<page.viewportSize().height-70,selector);
+ };
  const sticky=page.locator('[data-human-home-cta]');
  const returnToSalary=async label=>{
    await page.evaluate(()=>window.scrollTo({top:document.body.scrollHeight-1600,behavior:'instant'}));
@@ -64,10 +77,30 @@ try{
  await page.fill('#input-salary','80000');
  await page.click('.cta-button--calculate');
  await homeCommitted();
+ await visibleAmount('#stat-hero-gross');
+ await page.click('#toggle-net-gross-table');
+ await page.waitForFunction(()=>Math.abs(document.querySelector('#payroll-results-shell').getBoundingClientRect().top-96)<4,null,{timeout:3000});
+ await page.click('#toggle-net-gross-table');
  await returnToSalary('Net maaşını değiştir');
  assert.equal(await page.inputValue('#input-salary'),'80.000');
  assert.equal(await page.textContent('#human-salary-feedback'),'');
  console.log('Homepage sticky CTA reveals salary mode, label and input before typing and after calculation.');
+ await page.goto(origin+'/');
+ await homeReady();
+ await page.fill('#input-salary','100000');
+ await page.setViewportSize({width:390,height:385});
+ await page.click('.cta-button--calculate');
+ await page.setViewportSize({width:390,height:844});
+ await homeCommitted();
+ await visibleAmount('#stat-avg-net');
+ assert.equal(await homeValue(),money(expected.averageNetKurus));
+ await page.goto(origin+'/maas-teklifi-karsilastirma/');
+ await page.fill('#offer-salary','100000');
+ assert.match(await page.innerText('#compare-annual-net-diff'),/^-/);
+ await page.click('#comparison-reset');
+ await page.waitForFunction(()=>document.activeElement?.id==='comparison-status' && document.activeElement.getBoundingClientRect().top>=60);
+ assert.equal(await page.inputValue('#offer-salary'),'200000');
+ console.log('Mobile result positions, payroll toggle, negative offer and reset passed.');
  await page.goto(origin+'/100000-brut-maas-hesaplama/');
  const cta=page.locator('a[data-calculation-cta="v1"]').first();
  assert.equal(await cta.getAttribute('href'),'/?brut=100000#hesaplayici');
@@ -178,6 +211,7 @@ try{
  });
  await page.waitForFunction(()=>window.__closed && window.__renewals===1 && !document.getElementById('CybotCookiebotDialog').hidden,null,{timeout:3000});
  assert.deepEqual(errors,[]);
+ await verifyCalculatorButtons(context,origin,dist);
  await context.close();
 
  // Real generated loaders run in Chromium; intercept third-party scripts locally so CI
