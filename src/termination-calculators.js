@@ -1,3 +1,4 @@
+import { formFeedback } from './result-feedback.js';
 import {
   calculateNotice,
   calculateSeverance,
@@ -177,6 +178,7 @@ if (typeof document !== 'undefined') {
     const type = root.getAttribute('data-termination-calculator');
     const form = root.querySelector('form');
     if (!form) continue;
+    const feedback=formFeedback(form,root.querySelector('[data-calculator-results]'));
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -220,9 +222,10 @@ if (typeof document !== 'undefined') {
         }
 
         revealResults(root);
+        feedback.show();
         sendTerminationCalculatorEvent(type);
       } catch (error) {
-        showError(root, error instanceof Error ? error.message : 'Hesaplama sırasında bir hata oluştu.');
+        feedback.fail(error instanceof Error ? error.message : 'Hesaplama sırasında bir hata oluştu.');
       }
     });
   }

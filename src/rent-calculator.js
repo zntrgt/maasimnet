@@ -1,3 +1,4 @@
+import { bindCalculator } from './result-feedback.js';
 import { calculateRent } from './rent-engine.js';
 import { parseTurkishMoney } from './money-input.js';
 
@@ -28,6 +29,7 @@ if (typeof document !== 'undefined') {
     const renewalSelect = form.elements.namedItem('renewal');
     const customField = root.querySelector('[data-custom-cap]');
     renewalSelect?.addEventListener('change', () => { if (customField) customField.hidden = renewalSelect.value !== 'custom'; });
+    bindCalculator(form,root.querySelector('[data-calculator-results]'),root.querySelector('[data-calculator-error]'));
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const results = root.querySelector('[data-calculator-results]');

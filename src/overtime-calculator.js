@@ -1,3 +1,4 @@
+import { bindCalculator } from './result-feedback.js';
 import { calculateOvertimePay } from './overtime-engine.js';
 
 const moneyFormatter = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -83,6 +84,7 @@ if (typeof document !== 'undefined') {
   for (const root of document.querySelectorAll('[data-overtime-calculator]')) {
     const form = root.querySelector('form');
     if (!form) continue;
+    bindCalculator(form,root.querySelector('[data-calculator-results]'),root.querySelector('[data-calculator-error]'));
     form.addEventListener('submit', (event) => {
       event.preventDefault(); clearError(root);
       try {

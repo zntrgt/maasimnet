@@ -1,9 +1,11 @@
+import { formFeedback } from './result-feedback.js';
 import { months, pensionSupport, bonusComparison, carryWarning } from './annual-planning.js';
 
 const money = n => (n / 100).toLocaleString('tr-TR', {style:'currency', currency:'TRY'});
 const form = document.querySelector('[data-planning]');
 if (form) {
   const result = form.querySelector('output');
+  const feedback=formFeedback(form,result);
   const amount = key => Math.round(form.elements.namedItem(key).valueAsNumber * 100);
   form.addEventListener('input', () => { result.textContent = ''; });
   form.addEventListener('submit', event => {
@@ -27,6 +29,7 @@ if (form) {
           return `${key} • Yıl toplamı ${money(r.total)}\nTahmini devlet katkısı ${money(r.support)}\nLimite kalan kişisel ödeme ${money(r.remaining)}`;
         }).join('\n\n');
       }
-    } catch (error) { result.textContent = error.message; }
+    feedback.show();
+    } catch (error) { feedback.fail(error.message); }
   });
 }

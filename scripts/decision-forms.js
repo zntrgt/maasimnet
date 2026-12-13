@@ -7,7 +7,9 @@ const month=(key,label,index)=>`<label>${label}<select name="${key}">${months.ma
 const amounts=field('gross','Son aylık brüt ücret',0,0.01)+field('meal','Aylık düzenli yemek')+field('road','Aylık düzenli yol')+field('annual','Son 12 ayda toplam düzenli prim')+field('other','Diğer aylık düzenli menfaatler');
 const budget=field('savings','Kullanılabilir net birikim')+field('expense','Aylık gider')+field('income','Aylık sabit net gelir')+field('inflation','Yıllık gider artışı (%)',0,0,100)+field('yieldRate','Yıllık net birikim getirisi (%)',0,0,100);
 const form=(mode,fields,cta)=>`<form class="plan-tool" data-decision="${mode}"><p>Tutarları TL olarak, binlik ayırıcı kullanmadan girin. Hesap bu cihazda yapılır.</p><div class="decision-grid">${fields}</div><button type="submit">${cta}</button><output aria-live="polite"></output><noscript>Hesap için JavaScript’i etkinleştirin.</noscript></form>`;
+import { benefitForms } from './benefit-forms.js';
 export const forms = {
+  ...benefitForms,
   'prim-net-hesaplama':form('bonus',field('gross','Aylık brüt maaş',100000,pay.minimumGrossKurus/100)+field('extra','Tek seferlik brüt prim',50000)+month('monthA','İlk ödeme seçeneği',0)+month('monthB','İkinci ödeme seçeneği',5),'İki ödeme ayını karşılaştır'),
   'bes-hesaplama':pension,
   'giydirilmis-brut-ucret-hesaplama':form('dressed',amounts,'Giydirilmiş brütü hesapla'),

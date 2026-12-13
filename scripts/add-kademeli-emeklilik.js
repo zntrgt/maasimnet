@@ -210,7 +210,11 @@ const page = `<!doctype html>
   .ke-scenario-fields label { display:grid; align-content:end; gap:.35rem; }
   .ke-scenario-fields input, .ke-scenario-fields select, #emadder-scenario-form button { font:inherit; padding:.6rem; border:1px solid #6a6a6a; border-radius:.4rem; }
   #emadder-scenario-form button { color:#fff; background:#1e3a5f; cursor:pointer; }
-  #emadder-scenario-result { margin-top:1.25rem; }
+  #emadder-scenario-result { margin-top:1.25rem; scroll-margin-top:96px; }
+  #emadder-scenario-result[hidden], #emadder-scenario-form [hidden] { display:none!important; }
+  #emadder-scenario-form [aria-invalid="true"] { outline:2px solid #ae3626; outline-offset:2px; }
+  #emadder-scenario-form [role="alert"] { grid-column:1/-1; }
+  #emadder-scenario-form button:disabled { opacity:.65; cursor:wait; }
   .ke-result-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
   .ke-result-card { padding:1rem; border:1px solid #ccd5e1; border-radius:.75rem; background:#fff; color:#222222; }
   .ke-result-card--proposal { border-color:#86bbb3; background:#eef8f6; }
@@ -257,6 +261,7 @@ const page = `<!doctype html>
               <label>Bundan sonra yılda ödenecek prim günü <input id="scenario-rate" type="number" min="0" max="360" step="1" value="360" required></label>
             </div>
             <button type="submit" disabled>Emeklilik tarihlerini karşılaştır</button>
+            <p data-scenario-loading role="status">Hesaplayıcı yükleniyor. Bu mesaj kalırsa sayfayı yenileyin veya JavaScript ayarlarını kontrol edin.</p>
             <noscript>Hesaplama için JavaScript’i etkinleştirin.</noscript>
           </form>
           <div id="emadder-scenario-result" class="ke-scenario-results" role="status" aria-live="polite" aria-atomic="true" hidden></div>

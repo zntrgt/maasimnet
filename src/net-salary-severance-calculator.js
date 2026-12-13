@@ -1,3 +1,4 @@
+import { bindCalculator } from './result-feedback.js';
 import { calculateNetSalarySeverance } from './net-salary-severance-engine.js';
 const form=document.getElementById('ns-form');
 const el=id=>document.getElementById(id);
@@ -11,6 +12,7 @@ function read(id,optional=false){
  return n;
 }
 if(form){
+ bindCalculator(form,el('ns-results'),el('ns-error'));
  form.addEventListener('submit',e=>{
   e.preventDefault();el('ns-results').hidden=true;el('ns-error').hidden=true;
   try{

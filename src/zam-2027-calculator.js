@@ -1,3 +1,4 @@
+import { bindCalculator } from './result-feedback.js';
 import { emekliZam, memurZam, KNOWN_MONTHS } from './zam-2027-engine.js';
 import { parseTurkishMoney } from './money-input.js';
 
@@ -36,6 +37,7 @@ if (typeof document !== 'undefined') {
     const scenario = form.elements.namedItem('scenario');
     const custom = root.querySelector('[data-custom-field]');
     scenario?.addEventListener('change', () => { if (custom) custom.hidden = scenario.value !== 'custom'; });
+    bindCalculator(form,root.querySelector('[data-calculator-results]'),root.querySelector('[data-calculator-error]'));
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const results = root.querySelector('[data-calculator-results]');

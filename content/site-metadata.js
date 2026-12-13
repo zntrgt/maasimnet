@@ -1,4 +1,4 @@
-import { decisionPaths } from './decision-pages.js';
+import { decisionPaths, extraTools } from './decision-pages.js';
 import { DATA_2027, PARAMETERS_2027 } from '../src/data-2027.js';
 import { DATA_2026 } from '../src/data-2026.js';
 import { HISTORICAL_PAYROLL_CHECKED_AT } from '../src/historical-payroll-data.js';
@@ -44,7 +44,8 @@ const PAGE_OVERRIDES = Object.freeze({
   '/blog/2026-sgk-tavani/': Object.freeze({ modifiedAt: '2026-10-10' }),
   '/blog/2026-yemek-karti-istisnasi/': Object.freeze({ modifiedAt: '2026-10-18', reviewedAt: '2026-10-18' }),
   '/blog/is-teklifinin-yillik-degeri/': Object.freeze({ modifiedAt: '2026-10-10' }),
-  '/maas-teklifi-karsilastirma/': Object.freeze({ modifiedAt: '2026-12-12' }),
+  ...Object.fromEntries(Object.keys(extraTools).map(key => ['/'+key+'/', Object.freeze({publishedAt:'2026-12-13',modifiedAt:'2026-12-13'})])),
+  '/maas-teklifi-karsilastirma/': Object.freeze({ modifiedAt: '2026-12-13' }),
   '/prim-ikramiye-maas-hesaplama/': Object.freeze({ modifiedAt: '2026-12-12' }),
   '/blog/prim-ikramiye-net-maasi-neden-dusurur/': Object.freeze({ modifiedAt: '2026-10-10' }),
   '/100000-brut-maas-hesaplama/': Object.freeze({ modifiedAt: '2026-12-12' }),

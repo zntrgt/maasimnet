@@ -1,3 +1,4 @@
+import { bindCalculator } from './result-feedback.js';
 import { calculateBorrowing } from './borrowing-engine.js';
 import { parseTurkishMoney } from './money-input.js';
 
@@ -51,6 +52,7 @@ if (typeof document !== 'undefined') {
     form.elements.namedItem('children')?.addEventListener('change', sync);
     before.addEventListener('change', sync);
     sync();
+    bindCalculator(form,root.querySelector('[data-calculator-results]'),root.querySelector('[data-calculator-error]'));
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const results = root.querySelector('[data-calculator-results]');

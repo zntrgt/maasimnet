@@ -107,7 +107,7 @@ await mkdir(assetsDir, { recursive: true });
 for (const file of [
   'app.js','result-breakdown.js','data-2026.js','parameters-2026.js','payroll-engine.js','mobile-payroll-view.js',
   'calculator-actions.js','calculation-link.js','calculator-analytics.js','money-input.js','payroll-change-reasons.js','contact-form.js',
-  'tax-bracket-engine.js','tax-bracket-calculator.js','employer-cost-engine.js','employer-cost-calculator.js','estimate-2027.js','data-2027.js','decision-ui.js','bridge-engine.js','annual-planning.js','planning-ui.js','offer-comparison.js','daily-wage-engine.js','daily-wage-calculator.js','temporary-benefit-engine.js','temporary-benefit-calculator.js','net-salary-severance-engine.js','net-salary-severance-calculator.js','termination-engine.js','termination-calculators.js','termination-calculators.css',
+  'tax-bracket-engine.js','tax-bracket-calculator.js','employer-cost-engine.js','employer-cost-calculator.js','estimate-2027.js','data-2027.js','result-feedback.js','result-actions.js','result-pdf.js','benefit-engine.js','decision-ui.js','bridge-engine.js','annual-planning.js','planning-ui.js','offer-comparison.js','daily-wage-engine.js','daily-wage-calculator.js','temporary-benefit-engine.js','temporary-benefit-calculator.js','net-salary-severance-engine.js','net-salary-severance-calculator.js','termination-engine.js','termination-calculators.js','termination-calculators.css',
   'unemployment-engine.js','unemployment-calculator.js','unemployment-calculator.css',
   'retirement-engine.js','emadder-scenario.js','retirement-calculator.js','retirement-calculator.css',
   'retired-worker-engine.js','rw-calculator.js','rw-calculator.css',
@@ -214,6 +214,17 @@ await applyToolResultsV3(distDir);
 await addPlanningTools(distDir);
 await addDecisionLinks(distDir);
 await applyDesignTokens(distDir);
+await cp(join(root,'node_modules/web-vitals/dist/web-vitals.js'),join(assetsDir,'web-vitals.js'));
+const vendor=join(distDir,'vendor');
+await mkdir(vendor,{recursive:true});
+for(const [file,name] of [
+  ['pdf-lib/dist/pdf-lib.min.js','pdf-lib-1.17.1.js'],
+  ['@pdf-lib/fontkit/dist/fontkit.umd.min.js','fontkit-1.1.1.js'],
+  ['dejavu-fonts-ttf/ttf/DejaVuSans.ttf','DejaVuSans.ttf'],
+  ['dejavu-fonts-ttf/LICENSE','font-license.txt'],
+  ['pdf-lib/LICENSE.md','pdf-lib-license.txt'],
+  ['web-vitals/LICENSE','web-vitals-license.txt']
+]) await cp(join(root,'node_modules',file),join(vendor,name));
 const assetRevision = await applyAssetRevision(distDir);
 const proprietaryDataBlogs = originalDataResult.enhanced + secondaryOriginalDataResult.enhanced;
 

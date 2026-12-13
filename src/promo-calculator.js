@@ -1,3 +1,4 @@
+import { bindCalculator } from './result-feedback.js';
 import { applyPromoExpiry, comparePromos, refundEstimate } from './promo-engine.js';
 import { parseTurkishMoney } from './money-input.js';
 import { PROMO_SOURCES } from './promo-data.js';
@@ -25,6 +26,7 @@ if (typeof document !== 'undefined') {
   for (const root of document.querySelectorAll('[data-promo-calculator]')) {
     const form = root.querySelector('form');
     if (!form) continue;
+    bindCalculator(form,root.querySelector('[data-calculator-results]'),root.querySelector('[data-calculator-error]'));
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const results = root.querySelector('[data-calculator-results]');

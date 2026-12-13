@@ -1,3 +1,4 @@
+import { formFeedback } from './result-feedback.js';
 import { calculateRetirement } from './retirement-engine.js';
 
 const form = document.querySelector('#emadder-scenario-form');
@@ -46,7 +47,7 @@ function resultCard(title, option, currentDays, hypothetical = false) {
   return card;
 }
 
-form.querySelector('button').disabled = false;
+const feedback = formFeedback(form,result);
 
 form.addEventListener('input', () => {
   result.textContent = '';
@@ -55,12 +56,10 @@ form.addEventListener('input', () => {
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  if (!form.reportValidity()) return;
+
 
   try {
-    const today = new Date();
-    const asOf = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()))
-      .toISOString().slice(0, 10);
+    const asOf = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul'}).format(new Date());
     const currentDays = Number(value('#scenario-days'));
     const { proposal, earliest, options } = calculateRetirement({
       status: '4a',
@@ -86,7 +85,10 @@ form.addEventListener('submit', (event) => {
       cards
     );
   } catch (error) {
-    result.textContent = error.message;
+    feedback.fail(error.message, /giriş|başlangıç/i.test(error.message) ? form.querySelector('#scenario-start') : null);
+    return;
   }
-  result.hidden = false;
+  feedback.show();
 });
+form.querySelector('[data-scenario-loading]')?.remove();
+form.querySelector('button').disabled=false;

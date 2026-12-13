@@ -1,3 +1,6 @@
+import { formFeedback } from './result-feedback.js';
+import { benefitBreakdown, besExit } from './benefit-engine.js';
+import { PAYROLL_PARAMETERS_2026 as params } from './parameters-2026.js';
 import { bridge, monthsUntil, compareExit } from './bridge-engine.js';
 import { buildDressedGross, calculateSeverance } from './termination-engine.js';
 import { calculateRetirement } from './retirement-engine.js';
@@ -9,6 +12,7 @@ const form = document.querySelector('[data-decision]');
 if (form) {
   const mode = form.dataset.decision;
   const result = form.querySelector('output');
+  const feedback=formFeedback(form,result);
   const input = key => form.elements.namedItem(key);
   const num = key => input(key).valueAsNumber;
   const val = key => input(key).value;
@@ -30,6 +34,39 @@ if (form) {
     regularOtherKurus: money('other'), annualRegularBenefitsKurus: money('annual')
   });
   function evaluate() {
+    if (mode==='exitBes'){
+      const r=besExit({years:num('years'),reason:val('reason'),paid:money('paid'),balance:money('balance'),statePaid:money('statePaid'),stateBalance:money('stateBalance')});
+      return `Tahmini net ödeme ${tl(r.net)}
+Devlet hesabı hak edişi %${r.vested} · ${tl(r.state)}
+Kesinti öncesi toplam ${tl(r.gross)}
+Vergiye tabi getiri ${tl(r.gain)}
+Stopaj %${r.rate} · ${tl(r.tax)}
+Diğer sözleşme kesintileri hariç.`;
+    }
+    if (mode==='benefits'){
+      const r=benefitBreakdown({month:Number(val('month')),days:num('days'),early:val('month')==='3'?num('early'):0,
+        food:money('food'),travel:money('travel'),card:val('travelMode')==='card',health:money('health'),employerBes:money('employerBes')});
+      return `Yemek ve yol · aylık
+Yemek gelir vergisi istisnası ${tl(r.foodGv)}
+Yemek SGK istisnası ${tl(r.foodSgk)}
+Yol gelir vergisi istisnası ${tl(r.travelGv)}
+Yemek ve yolun vergiye tabi kısmı ${tl(r.taxable)}
+Yemek ve yolun SGK’ya tabi kısmı ${tl(r.sgkBase)}
+
+İşveren BES ve özel sağlık · aylık
+Ortak SGK sınırı ${tl(r.combinedCap)}
+Uygulanan istisna ${tl(r.insuranceExempt)}
+SGK’ya tabi aşım ${tl(r.insuranceExcess)}
+Tavan öncesi toplam ilave SGK matrahı ${tl(r.sgkBase+r.insuranceExcess)}`;
+    }
+    if (mode==='ceiling'){
+      const i=Number(val('month'));
+      const {after}=bonusComparison(money('gross'),money('bonus'),i);
+      const lines=after.slice(i,i+3).map(r=>`${months[r.month]} · ${tl(r.sgkBaseKurus)} · ${tl(r.sgkCarryAppliedKurus)}`);
+      const excess=after[i].pendingBonusKurus;
+      const unused=excess-after.reduce((sum,r)=>sum+r.sgkCarryAppliedKurus,0);
+      return [`Aylık tavan ${tl(params.sgkCeilingKurus)}`,`Aşan prim ${tl(excess)}`,'Ay · SGK matrahı · Kullanılan devir',...lines,`Dönemde kullanılamayan ${tl(unused)}`,carryWarning(after)].join('\n');
+    }
     if (mode === 'bonus') {
       const run = key => {
         const i=Number(val(key));
@@ -83,13 +120,17 @@ if (form) {
   const optional=form.querySelector('fieldset');
   function sync(){
     result.textContent='';
+    if(mode==='benefits'){
+      const april=form.querySelector('[data-april]');
+      april.hidden=input('early').disabled=val('month')!=='3';
+    }
     if(optional) optional.hidden=optional.disabled=!input('include').checked;
   }
   sync();
   form.addEventListener('input',sync);
   form.addEventListener('submit',event=>{
     event.preventDefault();
-    try {result.textContent=evaluate();} catch(err) {result.textContent=err.message;}
-    result.scrollIntoView({block:'nearest'});
+    try { result.textContent=evaluate(); feedback.show(); }
+    catch(err) { feedback.fail(err.message); }
   });
 }

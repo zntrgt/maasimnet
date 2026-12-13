@@ -1,3 +1,4 @@
+import { bindCalculator } from './result-feedback.js';
 import {
   calculatePublicHolidayPay,
   calculateWeeklyRestPay,
@@ -39,6 +40,8 @@ export function sendWorktimeCalculatorEvent(type) {
 }
 
 function argsFromForm(root) {
+  const amount=root.querySelector('[name="monthly_gross"],[name="full_time_gross"],[name="pek"]');
+  if(amount && !(moneyToKurus(amount.value)>0))throw new Error('Brüt ücret veya prime esas kazanç sıfırdan büyük olmalı.');
   const type = root.dataset.type;
   if (type === 'holiday') {
     const days = numberValue(root.querySelector('[name="worked_days"]')?.value);
@@ -183,6 +186,9 @@ if (typeof document !== 'undefined') {
   for (const root of document.querySelectorAll('[data-worktime-calculator]')) {
     const form = root.querySelector('form');
     if (!form) continue;
+    const gross=form.querySelector('[name="monthly_gross"],[name="full_time_gross"],[name="pek"]');
+    if(gross)gross.required=true;
+    bindCalculator(form,root.querySelector('[data-calculator-results]'),root.querySelector('[data-calculator-error]'));
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       try {

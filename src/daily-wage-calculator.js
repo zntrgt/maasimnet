@@ -1,6 +1,8 @@
+import { bindCalculator } from './result-feedback.js';
 import {dailyWage} from './daily-wage-engine.js';
 const el=id=>document.getElementById(id);
 const fmt=k=>(k/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
+bindCalculator(el('dw-form'),el('dw-result'),el('dw-error'));
 el('dw-form')?.addEventListener('submit',e=>{
  e.preventDefault();el('dw-result').hidden=true;el('dw-error').hidden=true;
  try{

@@ -1,3 +1,4 @@
+import { bindCalculator } from './result-feedback.js';
 import { parseTurkishMoney, formatMoneyInputElement } from './money-input.js';
 import {
   buildHistoricalHalfYearValues,
@@ -123,6 +124,7 @@ function init(root) {
     form.requestSubmit();
     if(exampleNote)exampleNote.textContent='Başlangıçta örnek brüt ücret ile hesaplanan 12 aylık bordro gösterilir. Kendi ücretinizi girip hesaplayabilirsiniz.';
   }
+  bindCalculator(form,results,error);
 }
 
 document.querySelectorAll('[data-historical-payroll-calculator]').forEach(init);

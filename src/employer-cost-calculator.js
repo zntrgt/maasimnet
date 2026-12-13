@@ -1,3 +1,4 @@
+import { bindCalculator } from './result-feedback.js';
 import { employerCost, EMPLOYER_OPTIONS } from './employer-cost-engine.js';
 
 const form = document.getElementById('employer-cost-form');
@@ -24,6 +25,7 @@ if (form) {
       error.hidden=true; results.hidden=false;
     } catch(e) { error.textContent=e.message; error.hidden=false; results.hidden=true; }
   }
+  bindCalculator(form,results,error);
   form.addEventListener('submit', e=>{e.preventDefault();calculate();});
   form.addEventListener('input',calculate);
   calculate();

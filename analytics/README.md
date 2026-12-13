@@ -202,3 +202,11 @@ Looker Studio ve native AI raporlarının canlı hale gelmesi için raporu yöne
 - Looker Studio'da veri kaynağı oluşturma yetkisi
 
 Repo, event sözlüğünü, birleşim seviyesini, AI görünürlük guardrail'lerini, calculated field'ları, sayfa düzenini ve veri kalite kurallarını tanımlar. Hesap yetkilendirmesi repository veya deployment üzerinden yapılamaz; rapor sahibinin oturumunda tamamlanmalıdır.
+
+## Mobil hesaplama ve performans
+
+İstatistik izni verildiğinde ve gtag kullanılabilirken sonuç gösterimi (result_shown), doğrulama hatası (validation_error) ve dışa aktarma (result_export, method = pdf / copy / share) olayları gönderilir. Yeni olaylar yalnızca ortak sonuç bileşenini kullanan akışları ölçer. Otomatik teklif ve ana bordro hesaplarının gösterimini bu orana katmayın. Aynı oturumda yeniden hesaplama birden çok olay üretebilir. Paylaşım menüsünün kapanması iletinin teslimini doğrulamaz.
+
+web_vital için metric_name, metric_rating ve value kullanılır. LCP ve INP milisaniye, CLS değeri 1000 ile çarpılıp yuvarlanmıştır. Sayfa ve cihaz bazında p75 hesaplayın. İzin verilmeden önceki etkileşimler eksik kalabilir. ai_referral yalnızca tarayıcının yönlendiren alan adını bildirdiği izin listesindeki ziyaretleri sayar. Atıf ve Google AI Overview ölçümü için kullanmayın.
+
+Yeni olaylara kullanıcı tutarı, doğum tarihi, hata metni, sonuç içeriği veya sorgu parametreleri eklenmez. Gerçek raporlama için GA4 DebugView üzerinden olayları doğrulayın, olay kapsamlı boyutları tanımlayın ve onay geri çekildiğinde gönderim durduğunu kontrol edin.

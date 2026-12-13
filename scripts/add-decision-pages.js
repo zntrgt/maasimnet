@@ -19,7 +19,9 @@ const budgetNote='Gider ve birikim yıllık oranlardan aylık bileşik olarak he
 const conditions='9 Eylül 1999 – 30 Nisan 2008 arasında ilk kez sigortalı olan standart 4/a çalışanları için kadınlarda 58, erkeklerde 60 yaş aranır. Bu yaşlara ek olarak 7.000 gün veya 25 yıl sigortalılık ve 4.500 gün gerekir.';
 const warning='EMADDER bir dernek önerisidir. Önerilen tarihler kesinleşmiş hak doğurmaz. Karma hizmet, borçlanma ve özel koşullarda SGK kaydınızı doğrulayın.';
 const guideTable=table('İlk girişe göre 4/a kuralları ve dernek önerisi',['Giriş','Yürürlükteki yaş kadın / erkek','Öneri yaşı kadın / erkek','Öneri günü'],EMADDER_PROPOSAL.map(r=>[r.fromYear===1999?'09.09.1999–2000':r.fromYear===2008?'01.01–30.04.2008':r.fromYear,'58 / 60',r.women+' / '+r.men,whole(r.days)]));
+import { benefitCopy } from './benefit-forms.js';
 const details={
+ ...benefitCopy,
  'prim-net-hesaplama':[
  'Aynı brüt primi iki farklı ayda alırsanız ödeme ayı ve yıl toplamı nasıl değişir? İki seçenek de primsiz 2026 bordrosuyla ayrı ayrı karşılaştırılır.',
  'Ödeme ayı neden önemli?', 'Sabit brüt, 12 tam ay, tek işveren ve sıfır başlangıç matrahı kullanılır. İki prim birlikte ödenmez. Gelir vergisi dilimi sonraki ayların netini de değiştirebilir.',
@@ -110,7 +112,9 @@ function generate(key,n){
   const [intro,q1,a1,q2,a2]=details[key]||[];
   const item=n?salary(n):{name:tools[key]||guides[key],intro,faq:[[q1,a1],[q2,a2]],body:forms[key]||''};
   const {name,faq}=item;
-  const sources=n||key==='prim-net-hesaplama'?payrollSources:key==='bes-hesaplama'?pensionSources:key.startsWith('giydirilmis')?compensation:[...retirementSources,...compensation];
+  const sources=key==='bes-stopaj-hesaplama' ? [['https://www.egm.org.tr/katilimcilar/katilimci-bilgilendirme-rehberi/','EGM hak ediş ve stopaj'],...pensionSources]
+    : key==='yan-haklar-hesaplama' ? [...payrollSources,[data.sources.mealSgk.url,'2026/12 Genelgesi · metin kopyası'],['https://intvrg.gib.gov.tr/hazirbeyan/assets/pdf/DUYURU_UNIVERSAL_2026_2026_Ucret_Geliri.pdf','GİB ücret rehberi']]
+    : key==='sgk-tavani-hesaplama' ? payrollSources : n||key==='prim-net-hesaplama'?payrollSources:key==='bes-hesaplama'?pensionSources:key.startsWith('giydirilmis')?compensation:[...retirementSources,...compensation];
   const graph=[
     {'@type':'WebPage','@id':url+'#page',name,url,description:item.intro,inLanguage:'tr-TR'},
     {'@type':'FAQPage','@id':url+'#faq',mainEntity:faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))},
@@ -128,11 +132,13 @@ function generate(key,n){
   ${key==='kademeli-emeklilik-maliyeti'||key==='2000-2008-emeklilik-tablosu'?`<p><strong>${warning}</strong></p>`:''}
   ${key==='emeklilige-kadar-param-yeter-mi'?'<p><a href="/emeklilik-hesaplama/">Önce emeklilik tarihimi hesaplayıp buraya aktar</a></p>':''}
   ${key==='emekli-olmak-mi-calismak-mi'?'<p><a href="/kidem-tazminati-hesaplama/">İki çıkış için kıdem tutarlarını bul</a> · <a href="/emekli-calisan-maas-hesaplama/">Emeklilikte net ücretini hesapla</a></p>':''}
+  ${key==='bes-stopaj-hesaplama'?'<p>Şirket dökümünüzdeki ana paraları ve bakiyeleri ayrı girin. Tahmin, kısmi çekim yapılmamış gönüllü BES sözleşmesi içindir.</p>':''}
   ${item.body}${key==='2000-2008-emeklilik-tablosu'?guideTable:''}
   ${faq.map(([q,a])=>`<h2>${q}</h2><p>${a}</p>`).join('')}
   <h2>İlgili hesaplar</h2><p>${related}</p>
   <p>${link('emeklilik-hesaplama','Emeklilik tarihini bul')} · ${link('kidem-tazminati-hesaplama','Net kıdem ve iki çıkış tarihi')} · ${link('kademeli-emeklilik','Kademeli emeklilikte son gelişmeler')}</p>
   ${guides[key]?`<p>${links(Object.keys(guides).filter(k=>k!==key))}</p>`:''}
+  ${benefitCopy[key]?`<h2>Kontrol kapsamı</h2><p>Maaşım.net · 2026. Otomatik testlerde ${key==='bes-stopaj-hesaplama'?'3, 6 ve 10 yıl eşikleri ile zararda stopaj':key==='yan-haklar-hesaplama'?'nisan ayı dönem ayrımı ve nakit yol ile ulaşım kartı farkı':'prim tavanı ve sonraki aya devir'} kontrol edilir. Bağımsız uzman onayı bulunmuyor. <a href="/iletisim/">Hesaplama hatası bildir</a></p>`:''}
   <h2>Hesaplama dayanakları</h2><p>${sources.map(([href,label])=>`<a href="${href.replaceAll('&','&amp;')}">${label}</a>`).join(' · ')} · ${link('hesaplama-metodolojisi','Yöntem ve sınırlar')}</p>
   <p>Bu çalışma bilgilendirme amaçlıdır. Örnekler kişisel hak veya ödeme garantisi vermez.</p></main></body></html>`;
 }
@@ -145,13 +151,14 @@ export async function addDecisionPages(dist) {
 }
 export async function addDecisionLinks(dist) {
   for(const [key,content] of Object.entries({
+    'maas-teklifi-karsilastirma':links(['yan-haklar-hesaplama','sgk-tavani-hesaplama','bes-stopaj-hesaplama']),
     'hesaplama-araclari':links(Object.keys(tools))+'<br>'+salaryLinks+'<br>'+links(Object.keys(guides)),
     '100000-brut-maas-hesaplama':salaryLinks,
     'kademeli-emeklilik':link('kademeli-emeklilik-maliyeti')+' · '+links(Object.keys(guides)),
     'emeklilik-hesaplama':links(Object.keys(tools).slice(3)),
     'kidem-tazminati-hesaplama':links(Object.keys(tools).slice(2,5)),
     'prim-ikramiye-maas-hesaplama':link('prim-net-hesaplama','Aynı primi iki ödeme ayında karşılaştır'),
-    'blog/yan-haklar-ve-vergi':link('bes-hesaplama','BES ve OKS limitlerini ayrı hesapla')
+    'blog/yan-haklar-ve-vergi':link('yan-haklar-hesaplama')+' · '+link('bes-hesaplama','BES ve OKS limitlerini ayrı hesapla')
   })){
     const file=join(dist,key,'index.html'), html=await readFile(file,'utf8');
     if(!html.includes('</main>')) throw new Error(key+' main eksik');

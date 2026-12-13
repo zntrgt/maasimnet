@@ -1,3 +1,4 @@
+import { attachActions } from './result-actions.js';
 import {
   calculatePayrollYear,
   solveMonthlyGrossForFixedNet,
@@ -317,6 +318,11 @@ function updateUI() {
     }
     warning.textContent = carryWarning(payrollRowsKurus);
     warning.hidden = !warning.textContent;
+    attachActions(shell,()=>[
+      'Ay | Brüt | Net',
+      ...payrollRowsKurus.map(row=>[MONTHS[row.month],formatCurrency(kurusToTl(row.grossKurus)),formatCurrency(kurusToTl(row.netKurus))].join(' | ')),
+      'Yıllık net '+formatCurrency(kurusToTl(summary.annualNetKurus)),warning.textContent
+    ].join('\n'));
   }
   const changeReasons = getPayrollChangeReasons(payrollRowsKurus);
   const averageNet = kurusToTl(summary.averageNetKurus);

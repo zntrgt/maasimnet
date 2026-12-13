@@ -1,3 +1,4 @@
+import { bindCalculator } from './result-feedback.js';
 import { DATA_2027 } from './data-2027.js';
 import { calculateMinimumWage2026, calculateMinimumWage2027 } from './minimum-wage-engine.js';
 
@@ -35,6 +36,7 @@ if (typeof document !== 'undefined') {
     const calculate = root.dataset.wageYear==='2027' ? options=>calculateMinimumWage2027(DATA_2027.minimumWage,options) : calculateMinimumWage2026;
     const form = root.querySelector('form');
     if (!form) continue;
+    bindCalculator(form,root.querySelector('[data-calculator-results]'),root.querySelector('[data-calculator-error]'));
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const months = Number(form.elements.namedItem('months')?.value || 1);
