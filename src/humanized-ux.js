@@ -131,7 +131,13 @@ function setSalaryModeCopy() {
       : 'Her ay eline geçmesini hedeflediğin net maaşı yaz.';
   }
   if (primary) primary.textContent = copy.cta;
-  if (stickyButton) stickyButton.textContent = hasUsableHomeResult() ? 'Tutarı değiştir' : copy.cta;
+  if (stickyButton) {
+    const amount = isGrossMode() ? 'Brüt maaşını' : 'Net maaşını';
+    const enter = currentSalaryValue() <= 0;
+    const edit = hasUsableHomeResult();
+    stickyButton.textContent = enter ? amount + ' gir' : edit ? amount + ' değiştir' : copy.cta;
+    stickyButton.setAttribute('aria-controls', enter || edit ? 'input-salary' : 'payroll-results-shell');
+  }
 }
 
 function ensureSalaryFeedback() {
@@ -157,6 +163,35 @@ function clearSalaryError() {
   if (feedback) feedback.textContent = '';
 }
 
+// Mobile Safari may open its keyboard without scrolling a preventScroll focus.
+// Move the mode switch, label and field into view in the same tap, before focus.
+function showSalaryField(input) {
+  if (!input) return;
+  if (!window.matchMedia(MOBILE_QUERY).matches) {
+    input.focus();
+    return;
+  }
+  const viewport = window.visualViewport;
+  const position = () => {
+    const height = viewport?.height || window.innerHeight;
+    const y = input.getBoundingClientRect().top - (viewport?.offsetTop || 0);
+    const target = Math.min(212, Math.max(104, height - 126));
+    window.scrollBy({ top: y - target, behavior: 'instant' });
+  };
+  position();
+  if (document.activeElement === input) return;
+  input.focus({ preventScroll: true });
+  if (!viewport || document.activeElement !== input) return;
+  const adjust = () => {
+    if (document.activeElement !== input) return;
+    const rect = input.getBoundingClientRect();
+    const y = rect.top - viewport.offsetTop;
+    if (y < 120 || y + rect.height + 44 > viewport.height) position();
+  };
+  viewport.addEventListener('resize', adjust);
+  input.addEventListener('blur', () => viewport.removeEventListener('resize', adjust), { once: true });
+}
+
 function validateSalary({ focus = true } = {}) {
   const input = qs('#input-salary');
   const feedback = qs('#human-salary-feedback');
@@ -169,8 +204,8 @@ function validateSalary({ focus = true } = {}) {
 
   input.classList.add('human-input-error');
   input.setAttribute('aria-invalid', 'true');
-  if (feedback) feedback.textContent = 'Maaşını yazmadan hesaplayamam.';
-  if (focus) input.focus({ preventScroll: true });
+  if (feedback) feedback.textContent = isGrossMode() ? 'Sıfırdan büyük bir brüt maaş gir.' : 'Sıfırdan büyük bir net maaş gir.';
+  if (focus) showSalaryField(input);
   return false;
 }
 
@@ -393,7 +428,38 @@ function setupHomeMobileCta() {
   const button = qs('[data-human-home-cta]', sticky);
   if (!button || button.dataset.bound === 'true') return;
   button.dataset.bound = 'true';
-  button.addEventListener('click', () => qs('.cta-button--calculate')?.click());
+  let primaryVisible = false;
+  let fieldVisible = true;
+  new IntersectionObserver(([entry]) => {
+    fieldVisible = entry.isIntersecting;
+    refreshSticky();
+  }).observe(qs('#input-salary'));
+  sticky.hidden = true;
+  const refreshSticky = () => {
+    sticky.hidden = primaryVisible || fieldVisible || document.activeElement === qs('#input-salary');
+  };
+  const primary = qs('.cta-button--calculate');
+  if (primary) new IntersectionObserver((entries) => {
+    primaryVisible = entries.some((entry) => entry.isIntersecting);
+    refreshSticky();
+  }).observe(primary);
+  document.addEventListener('focusin', refreshSticky);
+  document.addEventListener('focusout', () => window.setTimeout(refreshSticky, 0));
+  button.addEventListener('click', () => {
+    if (currentSalaryValue() <= 0 || hasUsableHomeResult()) {
+      showSalaryField(qs('#input-salary'));
+      return;
+    }
+    if (!validateSalary()) return;
+    qs('#input-salary')?.blur();
+    if (typeof window.calculateAndShowPayroll === 'function') {
+      window.calculateAndShowPayroll();
+      homeResultCommitted = true;
+      refreshHomeState();
+      return;
+    }
+    qs('.cta-button--calculate')?.click();
+  });
 }
 
 function refreshHomeState() {
@@ -430,6 +496,7 @@ function initializeHomeUx() {
 
   ['#btn-mode-gross', '#btn-mode-net'].forEach((selector) => {
     qs(selector)?.addEventListener('click', () => window.setTimeout(() => {
+      clearSalaryError();
       setSalaryModeCopy();
       refreshHomeState();
     }, 0));
