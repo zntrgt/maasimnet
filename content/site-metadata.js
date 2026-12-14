@@ -22,7 +22,7 @@ export const SITE_METADATA = Object.freeze({
 // Tarih politikası: metin, tablo veya parametre değişikliğinde ilgili sayfanın modifiedAt kaydını güncelle.
 // Stil, footer, ortak bileşen ve build tarihi tek başına modifiedAt değişikliğine neden olmaz.
 const PAGE_OVERRIDES = Object.freeze({
-  ...Object.fromEntries(decisionPaths.map(path => [path, Object.freeze({publishedAt:'2026-12-12',modifiedAt:'2026-12-12'})])),
+  ...Object.fromEntries(decisionPaths.map(path => [path, Object.freeze({publishedAt:'2026-12-12',modifiedAt:path.endsWith('-brut-maas-hesaplama/')?'2026-12-14':'2026-12-12'})])),
   '/senaryolar/': Object.freeze({ modifiedAt: '2026-11-25' }),
   '/temmuz-zam-senaryosu/': Object.freeze({ modifiedAt: '2026-11-25' }),
   '/gunluk-ucret-hesaplama/': Object.freeze({ publishedAt: '2026-11-25', modifiedAt: '2026-11-25', reviewedAt: '2026-11-25' }),
@@ -59,7 +59,8 @@ const PAGE_OVERRIDES = Object.freeze({
   '/hesaplama-metodolojisi/': Object.freeze({ publishedAt: '2026-07-29', modifiedAt: '2026-12-07' }),
   '/test-raporu/': Object.freeze({ publishedAt: '2026-08-01', modifiedAt: '2026-08-01' }),
   '/iletisim/': Object.freeze({ modifiedAt: '2026-12-06' }),
-  '/cerez-politikasi/': Object.freeze({ modifiedAt: '2026-07-30' }),
+  '/gizlilik/': Object.freeze({ modifiedAt: '2026-12-14' }),
+  '/cerez-politikasi/': Object.freeze({ modifiedAt: '2026-12-14' }),
   '/hakkimizda/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-06' }),
   '/editoryal-politika/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-06' }),
   '/kaynak-politikasi/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-11-25' }),

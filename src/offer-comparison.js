@@ -94,11 +94,15 @@ function signedMoney(valueKurus) {
   return sign + money(Math.abs(valueKurus));
 }
 
-function render() {
+function render(event) {
   setText('comparison-status','');
   const panel=document.querySelector('.compare-results');
   panel.hidden=false;
-  try { update(); attachActions(panel); }
+  try {
+    update();
+    attachActions(panel);
+    if (event?.type === 'input') document.dispatchEvent(new Event('maasim-ad-eligible'));
+  }
   catch(error){
     panel.hidden=true;
     panel.nextElementSibling?.matches('[data-result-actions]') && panel.nextElementSibling.remove();

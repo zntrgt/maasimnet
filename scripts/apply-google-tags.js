@@ -40,8 +40,12 @@ const googleTagLoader = `<script data-cookieconsent="ignore" ${GOOGLE_TAG_MARKER
     loadExternalScript('maasim-ga4-script', 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId));
   };
 
+  let resultReady = false;
   const enableAds = () => {
     if (adsLoaded || window.Cookiebot?.consent?.marketing !== true) return;
+    // Wait for parsed placement markup even when consent was already saved.
+    if (document.readyState === 'loading' || !document.querySelector('aside[data-ad-slot-name]')) return;
+    if (!resultReady && document.querySelector('[data-ad-slot-name="toolResult"]')) return;
     adsLoaded = true;
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function gtag() { window.dataLayer.push(arguments); };
@@ -62,12 +66,16 @@ const googleTagLoader = `<script data-cookieconsent="ignore" ${GOOGLE_TAG_MARKER
         (window.adsbygoogle = window.adsbygoogle || []).push({});
       });
     };
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initializeSlots, { once: true });
-    } else {
-      initializeSlots();
-    }
+    initializeSlots();
   };
+
+  const onResult = () => {
+    resultReady = true;
+    enableAds();
+  };
+  document.addEventListener('maasim-result', onResult);
+  document.addEventListener('maasim-ad-eligible', onResult);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enableAds, {once:true});
 
   let reloadPending = false;
   const enforceRevocation = () => {

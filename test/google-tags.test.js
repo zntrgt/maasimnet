@@ -86,6 +86,8 @@ test('AdSense slots initialize once only after marketing consent', async () => {
     const document = {
       documentElement: { dataset: {} },
       readyState: 'complete',
+      addEventListener: (key,fn) => listeners.set(key,fn),
+      querySelector: () => ({}),
       head: { appendChild: (script) => scripts.push(script) },
       getElementById: (id) => scripts.find((script) => script.id === id),
       createElement: () => ({ setAttribute(name, value) { this[name] = value; } }),
@@ -98,6 +100,9 @@ test('AdSense slots initialize once only after marketing consent', async () => {
 
     window.Cookiebot.consent.marketing = true;
     listeners.get('CookiebotOnAccept')();
+    assert.equal(scripts.length, 0);
+    listeners.get('maasim-result')();
+    listeners.get('maasim-result')();
     assert.equal(scripts.filter((script) => script.id === 'maasim-adsense-script').length, 1);
     assert.equal(document.documentElement.dataset.ads, 'on');
     assert.equal(window.adsbygoogle.length, 2);

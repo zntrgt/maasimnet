@@ -43,6 +43,9 @@ gtag('set', 'url_passthrough', false);
 
 const cookieDeclarationScript = `<script id="CookieDeclaration" src="https://consent.cookiebot.com/${COOKIEBOT_ID}/cd.js" data-culture="TR" type="text/javascript" async></script>`;
 
+const advertisingNotice = `<p>Reklam izni verdiğinizde Google dahil üçüncü taraf sağlayıcılar, Maaşım.net’e veya diğer internet sitelerine yaptığınız önceki ziyaretlere göre reklam sunmak için çerez kullanabilir. Bu çerezler Google ve iş ortaklarının size kişiselleştirilmiş reklamlar göstermesine olanak tanır.</p>
+<p>Kişiselleştirilmiş reklamları <a href="https://myadcenter.google.com/">Google Reklam Merkezim</a> üzerinden kapatabilirsiniz. Bu sitedeki reklam izninizi sayfanın altındaki Çerez Tercihleri bağlantısından geri alabilirsiniz.</p>`;
+
 const policyHtml = `<!doctype html>
 <html lang="tr">
 <head>
@@ -64,6 +67,7 @@ const policyHtml = `<!doctype html>
     <h2>1. Çerez kategorileri</h2>
     <table><thead><tr><th>Kategori</th><th>Amaç</th><th>Varsayılan durum</th></tr></thead><tbody><tr><td>Gerekli</td><td>Sitenin güvenli ve doğru çalışması ile izin tercihlerinin saklanması.</td><td>Her zaman etkin</td></tr><tr><td>İşlevsel</td><td>Dil, görünüm ve benzeri site tercihlerinin hatırlanması.</td><td>İzin verilene kadar kapalı</td></tr><tr><td>Analitik</td><td>Site kullanımını toplu olarak anlamak ve deneyimi geliştirmek.</td><td>İzin verilene kadar kapalı</td></tr><tr><td>Reklamlar</td><td>Reklam gösterimi, performans ölçümü, sıklık yönetimi ve geçersiz trafikle mücadele.</td><td>İzin verilene kadar kapalı</td></tr></tbody></table>
 
+    ${advertisingNotice}
     <h2 id="cookie-declaration">2. Kullanılan çerezler ve izleyiciler</h2>
     <p>Aşağıdaki liste Cookiebot taramasıyla otomatik olarak güncellenir. Çerezin adı, sağlayıcısı, amacı, türü ve saklama süresi burada gösterilir.</p>
     <div class="declaration-shell">${cookieDeclarationScript}</div>
@@ -156,6 +160,11 @@ export async function applyConsentManagement(dist) {
   const files = await walkHtml(dist);
   for (const path of files) {
     let html = await readFile(path, 'utf8');
+    if (path === join(dist, 'gizlilik', 'index.html') && !html.includes('myadcenter.google.com')) {
+      html = html.replace('<h2>2. Trafik ölçümü</h2>', '<p><strong>Maaş teklifi karşılaştırması.</strong> Son geçerli karşılaştırmadaki maaşlar, ek ödemeler, yan haklar ve başlangıç ayı bu tarayıcının yerel depolama alanına kaydedilir. Otomatik süre sonu yoktur. Ortak cihazlarda ayrılmadan önce karşılaştırma ekranında “Verileri sıfırla”yı seçin veya tarayıcınızdan site verilerini silin.</p>$&')
+        .replace('<h2>4. Çerezler</h2>', advertisingNotice + '$&')
+        .replaceAll('29 Temmuz 2026','14 Aralık 2026');
+    }
     html = injectCookiebot(html);
     html = injectFooterControls(html);
     await writeFile(path, html);

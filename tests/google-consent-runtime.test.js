@@ -13,11 +13,11 @@ try{
  await applyGoogleTags(dir);
  loader=(await readFile(join(dir,'index.html'),'utf8')).match(/<script\b[^>]*data-maasim-google-tag[^>]*>([\s\S]*?)<\/script>/)[1];
 }finally{await rm(dir,{recursive:true,force:true});}
-function setup(statistics=false,marketing=false){
+function setup(statistics=false,marketing=false,placement='article'){
  const events=new Map(),scripts=new Map(),slots=[{dataset:{}}];
  let reloads=0;
  const window={Cookiebot:{consent:{statistics,marketing}},addEventListener:(n,fn)=>events.set(n,fn),location:{reload(){reloads++;}}};
- const document={readyState:'complete',documentElement:{dataset:{}},getElementById:id=>scripts.get(id),createElement:()=>({setAttribute(k,v){this[k]=v;}}),head:{appendChild(s){scripts.set(s.id,s);}},querySelectorAll:()=>slots.filter(s=>!s.dataset.maasimAdRequested)};
+ const document={addEventListener:window.addEventListener,querySelector:selector=>placement && (selector.startsWith('aside')||placement==='tool') ? slots[0] : null,readyState:'complete',documentElement:{dataset:{}},getElementById:id=>scripts.get(id),createElement:()=>({setAttribute(k,v){this[k]=v;}}),head:{appendChild(s){scripts.set(s.id,s);}},querySelectorAll:()=>slots.filter(s=>!s.dataset.maasimAdRequested)};
  runInNewContext(loader,{window,document});
  return {window,document,scripts,fire:n=>events.get(n)(),reloads:()=>reloads};
 }
@@ -45,4 +45,18 @@ test('Google integration: marketing withdrawal hides ads and reloads once',()=>{
  s.fire('CookiebotOnAccept');s.fire('CookiebotOnDecline');
  assert.equal(s.reloads(),1);
  assert.equal(s.document.documentElement.dataset.ads,'off');
+});
+test('No placement means no advertising script even after consent and a result',()=>{
+ const s=setup(false,true,null);
+ s.fire('maasim-result');
+ assert.equal(s.scripts.size,0);
+});
+test('A valid result before marketing consent does not request ads until opt-in',()=>{
+ const s=setup(false,false,'tool');
+ s.fire('maasim-ad-eligible');
+ assert.equal(s.scripts.size,0);
+ s.window.Cookiebot.consent.marketing=true;
+ s.fire('CookiebotOnAccept');
+ s.fire('maasim-result');
+ assert.equal(s.window.adsbygoogle.length,1);
 });
