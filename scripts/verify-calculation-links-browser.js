@@ -234,6 +234,21 @@ try{
  });
  const consentPage=await consentContext.newPage(),consentErrors=[];
  consentPage.on('pageerror',e=>consentErrors.push(e.message));
+ for(const path of ['/','/2027-maas-hesaplama/','/maas-teklifi-karsilastirma/','/gizlilik/','/iletisim/','/cerez-politikasi/','/kullanim-kosullari/','/150000-brut-maas-hesaplama/']){
+   await consentPage.goto(origin+path);
+   await consentPage.evaluate(()=>{
+     window.Cookiebot.consent.marketing=true;
+     window.dispatchEvent(new Event('CookiebotOnAccept'));
+   });
+   assert.equal(await consentPage.locator('#maasim-adsense-script').count(),0,path);
+   if(path==='/'){
+     await consentPage.fill('#input-salary','100000');
+     await consentPage.click('.cta-button--calculate');
+   }else if(path==='/2027-maas-hesaplama/')await consentPage.fill('#estimate-salary','100000');
+   else if(path==='/maas-teklifi-karsilastirma/')await consentPage.fill('#current-salary','100000');
+   else continue;
+   await consentPage.waitForFunction(()=>window.__testAdsLoaded===true,null,{timeout:3500});
+ }
  for(const [path,expectedPath,expectedSalary] of [
    ['/?brut=100000','/','100.000'],
    ['/?brut=100000#hesaplayici','/','100.000'],

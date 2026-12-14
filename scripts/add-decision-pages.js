@@ -68,6 +68,65 @@ const details={
  'Son iki yılda hangi hesaplar değişir?', '24 ay kala bugün ve daha sonra ayrılma senaryolarını aynı dönemde kıyaslayın. Son 12 ayda güncel tavanı, çıkış nedenini ve ilk aylığa kadar nakit ihtiyacını yeniden kontrol edin. Örneğin sabit 10.000 TL aylık açık 60 ayda getirisiz 600.000 TL kaynak gerektirir.']
 };
 
+// Each case uses the same payroll engine and assumptions as the monthly table.
+function salaryCase(n,rows,sum,ceiling){
+  const tl=k=>fmt(k)+' TL';
+  const net=i=>rows[i].netKurus;
+  const base=n*100;
+  const section=(heading,copy,href,label)=>
+    `<section data-salary-case="${n}"><h2>${heading}</h2><p>${copy}</p><p>${link(href,label)}</p></section>`;
+  if(n===75000){
+    const gap=rows.reduce((total,r)=>total+net(0)-r.netKurus,0);
+    return section('Ocak netini 12 ile çarparsam bütçem ne kadar şaşar?',
+      `Ocak bordrosunu bütün yıla yaymak geliri ${tl(gap)} fazla gösterir. Martta iki oran aynı bordroda yer alır. Şubattan marta net fark ${tl(net(1)-net(2))}, hazirandan temmuza düşüş ise ${tl(net(5)-net(6))} olur. Aylık sabit giderleri planlarken en düşük net olan ${tl(sum.lowestNetRow.netKurus)} ile ocak tutarını ayrı ayrı deneyin.`,
+      'vergi-dilimi-hesaplama','Vergi dilimi geçişlerimi incele');
+  }
+  if(n===125000){
+    const first=rows.slice(0,3).reduce((t,r)=>t+r.netKurus,0);
+    return section('İlk üç ayın ortalaması nisanda bütçeyi karşılar mı?',
+      `İlk çeyrekte toplam ${tl(first)} alırsınız. Şubatta %20, nisanda %27 dilimine giren ücret parçaları oluşur. Nisan neti ${tl(net(3))} ile ilk üç ayın aylık ortalamasının ${tl(Math.round(first/3)-net(3))} altında kalır. Nisan ayında başlayacak bir kira veya kredi ödemesini bu farkı düşerek değerlendirebilirsiniz.`,
+      'vergi-dilimi-hesaplama','Başlangıç matrahının etkisini hesapla');
+  }
+  if(n===150000){
+    const p=bonusComparison(base,base,2);
+    return section('Martta bir brüt maaş ikramiye alırsam sonraki bordrom değişir mi?',
+      `Martta 150.000 TL ek brüt ödeme, o ay elinize geçen parayı ${tl(p.changes[2])} artırır. Ücret ve ikramiye toplamı SGK tavanını ${tl(2*base-ceiling)} aşar. Modelde nisana taşınan ek SGK matrahı ${tl(p.after[3].sgkBaseKurus-rows[3].sgkBaseKurus)} olur. Yıl sonuna kadar toplam net kazanç farkı ${tl(p.annual)} düzeyindedir.`,
+      'prim-net-hesaplama','İkramiye ayını değiştir');
+  }
+  if(n===200000){
+    const early=bonusComparison(base,8000000,0),late=bonusComparison(base,8000000,10);
+    return section('80.000 TL performans primi ocakta mı kasımda mı daha çok nakit sağlar?',
+      `Aynı brüt prim ocakta ödenirse o ayın netine ${tl(early.changes[0])}, kasımda ödenirse ${tl(late.changes[10])} eklenir. Daha erken ödeme sonraki vergi matrahlarını da değiştirir. Yıl toplamına katkılar sırasıyla ${tl(early.annual)} ve ${tl(late.annual)} olur. Ödeme ayındaki farkın tamamını kalıcı gelir artışı saymayın.`,
+      'prim-net-hesaplama','İki ödeme ayını karşılaştır');
+  }
+  if(n===250000){
+    const p=bonusComparison(base,6000000,5);
+    return section('Hazirandaki 60.000 TL primin ne kadarı temmuza taşınır?',
+      `Normal aylık ücret tavanın ${tl(ceiling-base)} altında kalır. Haziran priminin bu boşluğu aşan ${tl(base+6000000-ceiling)} kısmı için model temmuzdaki boşluğu kullanır. Temmuzda yeni prim ödenmese de SGK matrahı ${tl(p.after[6].sgkBaseKurus)} olur. Devreden tutar ikinci bir nakit ödeme değildir.`,
+      'sgk-tavani-hesaplama','Farklı primle tavan boşluğunu ölç');
+  }
+  const compare=gross=>summarizePayroll(calculatePayrollYear({baseGrossKurusByMonth:Array(12).fill(gross*100)})).annualNetKurus;
+  if(n===300000)return section('Tavanı geçen 300.000 TL ücrette 10.000 TL zam nasıl görünür?',
+    `Sabit brütün ${tl(base-ceiling)} kısmı SGK tavanını aşıyor. Tüm yıl boyunca 310.000 TL brüt alırsanız da aylık SGK matrahı ${tl(ceiling)} kalır. İki teklif arasındaki 120.000 TL yıllık brüt farkın ${tl(compare(310000)-sum.annualNetKurus)} kadarı net ücretinize yansır. SGK matrahının sabit kalması gelir vergisini sabitlemez.`,
+    'sgk-tavani-hesaplama','Tavan üstü ücreti karşılaştır');
+  if(n===350000){
+    const p=bonusComparison(32500000,30000000,11);
+    return section('350.000 TL sabit ücret mi, 325.000 TL ve yıl sonu primi mi?',
+      `İkinci teklif aralıkta 300.000 TL brüt prim içerirse iki paketin yıllık brütü eşitlenir. İlk 11 ayda sabit teklif toplam ${tl(rows.slice(0,11).reduce((t,r,i)=>t+r.netKurus-p.after[i].netKurus,0))} daha çok net nakit sağlar. Prim hiç ödenmezse ikinci paketin yıllık neti ${tl(compare(325000))} olur. Teklifte primin garanti koşulunu kontrol edin.`,
+      'maas-teklifi-karsilastirma','İki paketi yan haklarla karşılaştır');
+  }
+  if(n===400000){
+    const raised=summarizePayroll(calculatePayrollYear({baseGrossKurusByMonth:rows.map((_,i)=>i<6?base:44000000)}));
+    return section('Temmuzda %10 zam, yıllık bütçeme ne kadar ekler?',
+      `İlk altı ay 400.000 TL, son altı ay 440.000 TL brüt varsayımında yıllık net ${tl(raised.annualNetKurus)} olur. Zamsız seçeneğe göre fark ${tl(raised.annualNetKurus-sum.annualNetKurus)} olur. Aynı artış ocakta başlasaydı yıllık net ${tl(compare(440000))} olacaktı. Zam teklifini değerlendirirken yürürlük ayını da yazılı isteyin.`,
+      'maas-zam-hesaplama','Başka bir zam oranını dene');
+  }
+  if(n===500000)return section('6 milyon TL yıllık brüt paketin ne kadarı sabit gelir?',
+    `Her ay 500.000 TL brüt yerine 450.000 TL sabit ve 600.000 TL hedef prim teklif edilirse yıllık brütün %10’u performansa bağlanır. Prim gerçekleşmezse yıllık net ${tl(compare(450000))} seviyesine iner. Sabit pakete göre ${tl(sum.annualNetKurus-compare(450000))} net gelir riske girer. Hedef primin ödeme tarihini ve işten ayrılma koşullarını karşılaştırmaya ekleyin.`,
+    'maas-teklifi-karsilastirma','Garantili ücreti ve hedef primi ayır');
+  throw new Error('Eksik maaş örneği: '+n);
+}
+
 function salary(n){
   const base=n*100;
   const rows=calculatePayrollYear({baseGrossKurusByMonth:Array(12).fill(base)});
@@ -82,6 +141,7 @@ function salary(n){
   const transitions=rows.filter((r,i)=>i && r.incomeTaxRatesPpm.at(-1)>rows[i-1].incomeTaxRatesPpm.at(-1)).map(r=>months[r.month]+' %'+r.incomeTaxRatesPpm.at(-1)/10000);
   const body=`<p>Tek işveren, 12 tam ay, standart çalışan, sıfır başlangıç matrahı, ek ödemesiz ve indirimsiz 2026 bordrosu. Ortalama aylık net <strong>${fmt(sum.averageNetKurus)} TL</strong>.</p>
   <a class="decision-action" data-calculation-cta="v1" href="/?brut=${n}#hesaplayici">${whole(n)} TL ile bordroyu aç</a>
+  ${salaryCase(n,rows,sum,ceiling)}
   ${table('2026 aylık bordro (TL)',['Ay','Net ücret','SGK matrahı','Kümülatif vergi matrahı','Gelir vergisi','Dilim'],rows.map(r=>[months[r.month],fmt(r.netKurus),fmt(r.sgkBaseKurus),fmt(r.cumulativeTaxBaseKurus),fmt(r.payableIncomeTaxKurus),bracket(r)]))}
   <h2>Hangi aylarda üst dilime geçilir?</h2><p>${transitions.join(', ')}. Yüksek oran yalnız o dilime giren kısma uygulanır. Aylık vergi istisnası da net tutarı etkiler.</p>
   <h2>Haziranda 50.000 TL prim alırsam ne olur?</h2><p>Haziran neti ${fmt(example.after[5].netKurus)} TL olur. Ödeme ayındaki net fark ${fmt(example.changes[5])} TL, yıl toplamındaki fark ${fmt(example.annual)} TL’dir. ${link('prim-net-hesaplama','Başka bir ödeme ayını dene')}</p>`;

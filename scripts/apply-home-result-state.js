@@ -20,6 +20,7 @@ function patchApp(source) {
   const helper = `function setCommittedResultState(committed) {
   const valid = Boolean(committed);
   document.body.dataset.calculationCommitted = String(valid);
+  if (valid) document.dispatchEvent(new Event('maasim-ad-eligible'));
   const csv = document.getElementById('download-csv-button');
   if(csv){csv.disabled=!valid;csv.setAttribute('aria-disabled',String(!valid));}
   const hero = document.querySelector('.metric-hero');

@@ -41,6 +41,12 @@ export async function verifyCalculatorButtons(context,origin,dist){
       if(!/<button\b[^>]*\btype=["']submit["']/i.test(html)||html.includes('id="contact-form"'))continue;
       const url=origin+'/'+path.slice(0,-10);
       await page.goto(url);
+      await page.evaluate(()=>{
+        window.Cookiebot={consent:{statistics:false,marketing:true}};
+        window.dispatchEvent(new Event('CookiebotOnAccept'));
+      });
+      const articleAds=await page.locator('aside[data-ad-slot-name]:not([data-ad-slot-name=toolResult])').count();
+      assert.equal(await page.locator('#maasim-adsense-script').count(),Number(articleAds>0),'Initial ad state '+url);
       await page.evaluate(fillExample);
       await page.evaluate(()=>document.addEventListener('maasim-result',e=>{window.resultPanel=e.detail;},{once:true}));
       const button=page.locator('form button[type=submit]');
@@ -51,6 +57,9 @@ export async function verifyCalculatorButtons(context,origin,dist){
         const rect=node?.getBoundingClientRect();
         return node?.innerText.trim() && rect.height>0 && rect.top>=60 && rect.top<innerHeight-100;
       },null,{timeout:3500}).catch(()=>assert.fail('Sonuç mobil ekranda görünmüyor '+url));
+      const expected=articleAds+await page.locator('[data-ad-slot-name="toolResult"]').count();
+      assert.equal(await page.locator('[data-maasim-ad-requested]').count(),expected,url);
+      assert.equal(await page.locator('#maasim-adsense-script').count(),Number(expected>0),url);
       count++;
     }
     assert.ok(count>=44,'Eksik hesaplama formu');

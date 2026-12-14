@@ -126,6 +126,7 @@ export function renderEstimateMonthlyRows(rows) {
       </tr>`).join('');
 }
 
+let initialExample=true;
 function render() {
   const salaryField=document.getElementById('estimate-salary');
   document.getElementById('estimate-salary-feedback')?.remove();
@@ -198,6 +199,7 @@ function render() {
     document.getElementById('estimate-assumption-summary').textContent =
       `${currentMode === 'net' ? money(target) + ' hedef net' : money(target) + ' brüt'}; ${money(parameters.minimumGrossKurus/100)} ${officialValue('asgari_ucret_brut')!==null?'resmî':publishedValue('asgari_ucret_brut')!==null?'duyurulan (Resmî Gazete bekleniyor)':'tahmini'} asgari brüt ve ${money(parameters.sgkCeilingKurus/100)} ${officialValue('sgk_tavan')!==null?'resmî':'tahmini'} SGK tavanıyla hesaplandı.`;
     if(share)share.disabled=false;
+    if(!initialExample) document.dispatchEvent(new Event('maasim-ad-eligible'));
   } catch (error) {
     for(const id of ['estimate-primary-value','estimate-metric-one','estimate-employer-cost','estimate-effective-rate'])document.getElementById(id).textContent='—';
     for(const id of ['estimate-compare-body','estimate-table-body'])document.getElementById(id).innerHTML='';
@@ -298,6 +300,7 @@ document.getElementById('estimate-mode-gross')?.addEventListener('click', () => 
 document.getElementById('estimate-mode-net')?.addEventListener('click', () => setMode('net'));
 document.getElementById('estimate-reset')?.addEventListener('click', () => { applyPreset('middle'); showEstimate(); });
 const incoming=incomingCalculation(2027);
+initialExample=!incoming;
 const share=document.getElementById('estimate-share-link');
 bindCalculationCopy(share,document.getElementById('estimate-share-status'),()=>{
   if(share.disabled)return null;
@@ -334,4 +337,5 @@ if(incoming.requested){
     if(!share?.disabled)focusCalculationResult(document.querySelector('.estimate-result-hero'));
   }
 }else updateEntry();
+initialExample=false;
 }
