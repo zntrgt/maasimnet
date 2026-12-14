@@ -300,7 +300,7 @@ document.getElementById('estimate-mode-gross')?.addEventListener('click', () => 
 document.getElementById('estimate-mode-net')?.addEventListener('click', () => setMode('net'));
 document.getElementById('estimate-reset')?.addEventListener('click', () => { applyPreset('middle'); showEstimate(); });
 const incoming=incomingCalculation(2027);
-initialExample=!incoming;
+initialExample=!incoming.requested;
 const share=document.getElementById('estimate-share-link');
 bindCalculationCopy(share,document.getElementById('estimate-share-status'),()=>{
   if(share.disabled)return null;
