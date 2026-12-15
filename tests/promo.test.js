@@ -63,12 +63,12 @@ test('kampanya bitişi Türkiye saatine göre son gün dahil değerlendirilir', 
 test('süresi geçen kampanya sayfada "son günü" olarak gösterilmez, süresi doldu notu görünür', async () => {
   const { html } = await import('../scripts/add-promo-page.js');
   const live = html('2026-12-07');
-  assert.match(live, /data-promo-until="2026-12-31"> Albaraka Türk, Akbank, Garanti BBVA ve Yapı Kredi kampanyalarının son günü 31 Aralık 2026\./);
-  assert.equal((live.match(/data-promo-expired-after="2026-12-31" hidden>/g) || []).length, 4);
+  assert.match(live, /data-promo-until="2026-12-31"> Albaraka Türk, Akbank, Garanti BBVA, Yapı Kredi ve Vakıf Katılım kampanyalarının son günü 31 Aralık 2026\./);
+  assert.equal((live.match(/data-promo-expired-after="2026-12-31" hidden>/g) || []).length, 5);
   assert.doesNotMatch(live, /Kasım kampanyası 30 Kasım/);
   const after = html('2027-01-01');
   assert.doesNotMatch(after, /data-promo-until=|son günü 31 Aralık/);
-  assert.equal((after.match(/data-promo-expired-after="2026-12-31"><strong>Kampanya süresi doldu/g) || []).length, 4);
+  assert.equal((after.match(/data-promo-expired-after="2026-12-31"><strong>Kampanya süresi doldu/g) || []).length, 5);
 });
 
 test('tarayıcı tarafı: tarih geçince yaklaşan kampanya ifadesi kalkar, not görünür', async () => {
