@@ -27,7 +27,7 @@ test('dilim sınırları: 20.000 TL ve üzeri en üst dilim, alt sınırlar dahi
 });
 
 test('karşılaştırma: önce kesin dilimler, belirsiz koşulsuz tutarlar en sonda', () => {
-  const rows = comparePromos(23_552);
+  const rows = comparePromos(23_552, PROMOS, PROMO_CHECKED_AT);
   assert.ok(rows.slice(0, 4).every((r) => r.exact));
   assert.ok(rows.slice(-2).every((r) => r.uncertain));
   assert.match(amountText(rows.at(-1)), /koşullu olabilir/);
@@ -37,7 +37,7 @@ test('karşılaştırma: önce kesin dilimler, belirsiz koşulsuz tutarlar en so
   // ING'nin dilimleri Kasım 2026'da iki kaynakta açıklandı; dilimsiz satır biçimi sentetik satırla korunur.
   assert.equal(amountText(rows.find((r) => r.key === 'ing')), '15.000 TL');
   assert.match(amountText({ amount: 12_000, exact: false, uncertain: false }), /En fazla .*dilim sınırları açıklanmadı/);
-  assert.match(amountText(comparePromos(9_000).find((r) => r.key === 'halkbank')), /açıklanmadı/);
+  assert.match(amountText(comparePromos(9_000, PROMOS, PROMO_CHECKED_AT).find((r) => r.key === 'halkbank')), /açıklanmadı/);
   assert.throws(() => comparePromos(0), /maaş/);
 });
 
@@ -63,12 +63,16 @@ test('kampanya bitişi Türkiye saatine göre son gün dahil değerlendirilir', 
 test('süresi geçen kampanya sayfada "son günü" olarak gösterilmez, süresi doldu notu görünür', async () => {
   const { html } = await import('../scripts/add-promo-page.js');
   const live = html('2026-12-07');
-  assert.match(live, /data-promo-until="2026-12-31"> Albaraka Türk, Akbank, Garanti BBVA, Yapı Kredi ve Vakıf Katılım kampanyalarının son günü 31 Aralık 2026\./);
-  assert.equal((live.match(/data-promo-expired-after="2026-12-31" hidden>/g) || []).length, 5);
+  const upcoming = live.match(/data-promo-until="2026-12-31">[^<]+/)?.[0] ?? '';
+  for (const bank of ['Albaraka Türk', 'Akbank', 'Garanti BBVA', 'Yapı Kredi', 'Vakıf Katılım', 'İş Bankası', 'DenizBank']) assert.ok(upcoming.includes(bank), bank);
+  assert.equal((live.match(/data-promo-expired-after="2026-12-31" hidden>/g) || []).length, 7);
   assert.doesNotMatch(live, /Kasım kampanyası 30 Kasım/);
   const after = html('2027-01-01');
+  assert.match(after, /15 Aralık 2026 tarihli kontrolde <strong>koşulsuz nakitte/);
+  const schema = JSON.parse(after.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+  assert.match(schema['@graph'].find((x) => x['@type'] === 'FAQPage').mainEntity[0].acceptedAnswer.text, /^15 Aralık 2026 tarihli kontrolde/);
   assert.doesNotMatch(after, /data-promo-until=|son günü 31 Aralık/);
-  assert.equal((after.match(/data-promo-expired-after="2026-12-31"><strong>Kampanya süresi doldu/g) || []).length, 5);
+  assert.equal((after.match(/data-promo-expired-after="2026-12-31"><strong>Kampanya süresi doldu/g) || []).length, 7);
 });
 
 test('tarayıcı tarafı: tarih geçince yaklaşan kampanya ifadesi kalkar, not görünür', async () => {
@@ -81,4 +85,15 @@ test('tarayıcı tarafı: tarih geçince yaklaşan kampanya ifadesi kalkar, not 
   assert.equal(until.removed, false); assert.equal(note.hidden, true);
   applyPromoExpiry(root, '2027-01-01');
   assert.equal(until.removed, true); assert.equal(note.hidden, false);
+});
+
+
+test('hesaplayıcı son günü dahil eder, ertesi gün süresi dolanları sıralamaz', () => {
+  const before = comparePromos(23_552, PROMOS, '2026-12-31');
+  const after = comparePromos(23_552, PROMOS, '2027-01-01');
+  assert.equal(before.length - after.length, 7);
+  for (const key of ['albaraka', 'vakifkatilim', 'isbank', 'denizbank']) assert.ok(before.some((row) => row.key === key), key);
+  assert.equal(after[0].key, 'qnb');
+  assert.ok(!after.some((p) => p.until && p.until < '2027-01-01'));
+  assert.deepEqual(comparePromos(23_552, before.filter((p) => p.until), '2027-01-01'), []);
 });

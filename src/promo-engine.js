@@ -26,10 +26,11 @@ export function applyPromoExpiry(root, today = istanbulToday()) {
 
 const rank = (row) => (row.exact && row.amount != null ? 0 : row.uncertain ? 2 : 1);
 
-export function comparePromos(pensionTl, promos = PROMOS) {
+export function comparePromos(pensionTl, promos = PROMOS, today = istanbulToday()) {
   const value = Number(pensionTl);
   if (!Number.isFinite(value) || value <= 0 || value > 1_000_000) throw new Error('Aylık emekli maaşınızı girin.');
   return promos
+    .filter((p) => !isCampaignExpired(p, today))
     .map((p) => ({ ...p, ...promoForPension(p, value) }))
     // Önce dilimi kesin bilinenler, sonra yalnız aralığı bilinenler, en sonda koşulsuz kısmı belirsiz olanlar.
     .sort((a, b) => (rank(a) - rank(b)) || ((b.amount ?? -1) - (a.amount ?? -1)) || ((b.totalMax ?? 0) - (a.totalMax ?? 0)));

@@ -34,12 +34,15 @@ if (typeof document !== 'undefined') {
       const table = root.querySelector('[data-result="table"]');
       const val = (n) => form.elements.namedItem(n)?.value ?? '';
       try {
+        applyPromoExpiry(document);
         const rows = comparePromos(parseTurkishMoney(val('pension')));
-        if (table) table.innerHTML = rowsHtml(rows);
+        if (table) table.innerHTML = rows.length ? rowsHtml(rows) : '<tr><td colspan="4">Son başvuru tarihi geçmemiş kayıt kalmadı. Yeni kampanyaları bankalardan kontrol edin.</td></tr>';
         const best = rows.find((r) => r.exact);
-        setText(root, 'best', best ? `${best.bank}: ${tl(best.amount)}` : '—');
+        setText(root, 'best', best ? `${best.bank}: ${tl(best.amount)}` : 'Karşılaştırılabilir kayıt yok');
         const stayed = val('stayed').trim();
-        if (stayed !== '') {
+        if (stayed !== '' && val('received').trim() === '' && !best) {
+          setText(root, 'refund', 'İade hesabı için aldığınız promosyonu girin');
+        } else if (stayed !== '') {
           const promo = val('received').trim() === '' ? (best?.amount ?? NaN) : parseTurkishMoney(val('received'));
           const r = refundEstimate({ promoTl: promo, monthsStayed: Number(stayed) });
           setText(root, 'refund', r.remainingMonths === 0 ? 'İade yok (taahhüt dolmuş)' : `${tl(r.refundTl)} (${r.remainingMonths} ay kaldı)`);
