@@ -6,14 +6,17 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/retirement-review.cjs'
       - 'scripts/watch-retirement-sources.js'
       - '.github/workflows/retirement-watch.yml'
+concurrency: retirement-source-watch
 permissions:
+  issues: write
   contents: read
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,4 +24,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/watch-retirement-sources.js
+      - id: watch
+        run: node scripts/watch-retirement-sources.js
+      - name: Record new proposal IDs once
+        if: ${{ !cancelled() && steps.watch.outputs.candidates != '' && github.ref == 'refs/heads/main' }}
+        uses: actions/github-script@v7
+        env:
+          CANDIDATES: ${{ steps.watch.outputs.candidates }}
+        with:
+          script: |
+            await require('./scripts/retirement-review.cjs')({github, context, core})
