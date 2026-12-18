@@ -67,7 +67,7 @@ test('Clarity requires statistics consent and is loaded once',()=>{
  assert.ok(!s.scripts.has('maasim-clarity-script'));
  s.window.Cookiebot.consent.statistics=true;
  s.fire('CookiebotOnAccept');s.fire('CookiebotOnConsentReady');
- assert.match(s.scripts.get('maasim-clarity-script').src,/clarity\\.ms\\/tag\\/zv3ytko0b3/);
+ assert.ok(s.scripts.get('maasim-clarity-script').src.includes('https://www.clarity.ms/tag/zv3ytko0b3'));
  assert.equal([...s.scripts.keys()].filter(x=>x==='maasim-clarity-script').length,1);
  s.window.Cookiebot.consent.statistics=false;
  s.fire('CookiebotOnDecline');
