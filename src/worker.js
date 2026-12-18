@@ -216,24 +216,6 @@ export default {
     if (redirectPath) return Response.redirect(`https://maasim.net${redirectPath}`, 301);
 
     const assetResponse = await env.ASSETS.fetch(request);
-    const response = withSecurityHeaders(withStaticCacheHeaders(assetResponse, url.pathname));
-    if (!response.ok || !(response.headers.get('content-type') || '').toLowerCase().includes('text/html')) {
-      return response;
-    }
-
-    // Inject Microsoft Clarity into the head of every HTML page.
-    return new HTMLRewriter()
-      .on('head', {
-        element(element) {
-          element.append(`<script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "zv3ytko0b3");
-</script>`, { html: true });
-        }
-      })
-      .transform(response);
+    return withSecurityHeaders(withStaticCacheHeaders(assetResponse, url.pathname));
   }
 };

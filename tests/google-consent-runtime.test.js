@@ -25,10 +25,11 @@ test('Google integration: no external tags before consent, separate categories a
  const s=setup();
  assert.equal(s.scripts.size,0);
  s.window.Cookiebot.consent.statistics=true;s.fire('CookiebotOnAccept');
- assert.equal(s.scripts.size,1);
+ assert.equal(s.scripts.size,2);
+ assert.match(s.scripts.get('maasim-clarity-script').src,/zv3ytko0b3/);
  assert.match(s.scripts.get('maasim-ga4-script').src,/G-988BB5B64E/);
  s.window.Cookiebot.consent.marketing=true;s.fire('CookiebotOnAccept');s.fire('CookiebotOnConsentReady');
- assert.equal(s.scripts.size,2);
+ assert.equal(s.scripts.size,3);
  assert.equal(s.window.adsbygoogle.length,1);
  assert.equal(s.reloads(),0);
 });
@@ -36,7 +37,7 @@ test('Google integration: partial withdrawal on accept reloads without loading n
  const s=setup(true,false);
  s.window.Cookiebot.consent.statistics=false;s.window.Cookiebot.consent.marketing=true;
  s.fire('CookiebotOnAccept');s.fire('CookiebotOnConsentReady');
- assert.equal(s.reloads(),1);assert.equal(s.scripts.size,1);
+ assert.equal(s.reloads(),1);assert.equal(s.scripts.size,2);
  assert.ok(!s.scripts.has('maasim-adsense-script'));
 });
 test('Google integration: marketing withdrawal hides ads and reloads once',()=>{
@@ -59,4 +60,16 @@ test('A valid result before marketing consent does not request ads until opt-in'
  s.fire('CookiebotOnAccept');
  s.fire('maasim-result');
  assert.equal(s.window.adsbygoogle.length,1);
+});
+
+test('Clarity requires statistics consent and is loaded once',()=>{
+ const s=setup(false,true);
+ assert.ok(!s.scripts.has('maasim-clarity-script'));
+ s.window.Cookiebot.consent.statistics=true;
+ s.fire('CookiebotOnAccept');s.fire('CookiebotOnConsentReady');
+ assert.ok(s.scripts.get('maasim-clarity-script').src.includes('https://www.clarity.ms/tag/zv3ytko0b3'));
+ assert.equal([...s.scripts.keys()].filter(x=>x==='maasim-clarity-script').length,1);
+ s.window.Cookiebot.consent.statistics=false;
+ s.fire('CookiebotOnDecline');
+ assert.equal(s.reloads(),1);
 });

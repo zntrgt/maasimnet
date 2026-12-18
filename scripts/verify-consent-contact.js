@@ -38,6 +38,11 @@ for (const file of files) {
   assert(!html.includes('<script async src="https://pagead2.googlesyndication.com/pagead/js'), `AdSense izinden önce statik yükleniyor: ${file}`);
   assert(html.includes('Cookiebot?.consent?.statistics'), `GA4 istatistik izni kontrolü eksik: ${file}`);
   assert(html.includes('Cookiebot?.consent?.marketing'), `AdSense pazarlama izni kontrolü eksik: ${file}`);
+  assert(html.includes("'maasim-clarity-script'"), `Clarity consent loader eksik: ${file}`);
+  assert(html.includes('https://www.clarity.ms/tag/zv3ytko0b3'), `Clarity proje kimliği eksik: ${file}`);
+  assert(!html.includes('t.src="https://www.clarity.ms/tag/"+i'), `Clarity izinsiz statik yükleniyor: ${file}`);
+  assert(html.includes('clarityLoaded || window.Cookiebot?.consent?.statistics !== true'), `Clarity istatistik izni kontrolü eksik: ${file}`);
+  assert(html.includes('(analyticsLoaded || clarityLoaded) && statisticsDenied'), `Clarity rıza geri çekme kontrolü eksik: ${file}`);
   assert(html.includes("'maasim-ga4-script'"), `Dinamik GA4 yükleyicisi eksik: ${file}`);
   assert(html.includes("'maasim-adsense-script'"), `Dinamik AdSense yükleyicisi eksik: ${file}`);
   const headEnd = html.indexOf('</head>');
