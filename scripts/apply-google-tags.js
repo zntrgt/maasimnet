@@ -60,13 +60,17 @@ const googleTagLoader = `<script data-cookieconsent="ignore" ${GOOGLE_TAG_MARKER
       { crossorigin: 'anonymous' }
     );
     document.documentElement.dataset.ads = 'on';
+    const desktop = window.matchMedia?.('(min-width:1024px)');
     const initializeSlots = () => {
+      if (window.Cookiebot?.consent?.marketing !== true) return;
       document.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status]):not([data-maasim-ad-requested])').forEach((slot) => {
+        if (slot.closest?.('.ad-slot--sidebar') && !desktop?.matches) return;
         slot.dataset.maasimAdRequested = 'true';
         (window.adsbygoogle = window.adsbygoogle || []).push({});
       });
     };
     initializeSlots();
+    desktop?.addEventListener?.('change', initializeSlots);
   };
 
   const onResult = () => {

@@ -1,7 +1,7 @@
 import { minimumWageRecord2027, parameterStatus2027 } from '../src/data-2027.js';
 const GIB = 'https://gib.gov.tr/vergi-konulari/1/11_ucret_geliri/11/73/327';
 const SGK = 'https://www.sgk.gov.tr/Content/Post/2e0c9e1a-2cfe-4456-af10-49d3de0c58ba/Prime-Esas-Kazanc-Miktarlari-2026-01-14-10-35-39';
-const CSGB = 'https://csgb.gov.tr/tr/istatistikler/calisma-hayati-istatistikleri/kidem-tazminati-tavan-miktari/';
+const CSGB = 'https://www.csgb.gov.tr/%C4%B1statistikler/calisma-hayati-%C4%B1statistikleri/kidem-tazminati-tavan-miktari/';
 const EGM = 'https://www.egm.org.tr/bireysel-emeklilik/devlet-katkisi/';
 const KVKK = 'https://www.kvkk.gov.tr/Icerik/4199/Kisisel-Verilerin-Islenmesinde-Genel-Ilkeler';
 const WHO = 'https://www.who.int/standards/classifications/frequently-asked-questions/burn-out-an-occupational-phenomenon';

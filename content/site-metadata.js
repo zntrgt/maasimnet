@@ -22,7 +22,7 @@ export const SITE_METADATA = Object.freeze({
 // Tarih politikası: metin, tablo veya parametre değişikliğinde ilgili sayfanın modifiedAt kaydını güncelle.
 // Stil, footer, ortak bileşen ve build tarihi tek başına modifiedAt değişikliğine neden olmaz.
 const PAGE_OVERRIDES = Object.freeze({
-  ...Object.fromEntries(decisionPaths.map(path => [path, Object.freeze({publishedAt:'2026-12-12',modifiedAt:path.endsWith('-brut-maas-hesaplama/')?'2026-12-14':'2026-12-12'})])),
+  ...Object.fromEntries(decisionPaths.map(path => [path, Object.freeze({publishedAt:'2026-12-12',modifiedAt: '2026-12-18'})])),
   '/senaryolar/': Object.freeze({ modifiedAt: '2026-11-25' }),
   '/temmuz-zam-senaryosu/': Object.freeze({ modifiedAt: '2026-11-25' }),
   '/gunluk-ucret-hesaplama/': Object.freeze({ publishedAt: '2026-11-25', modifiedAt: '2026-11-25', reviewedAt: '2026-11-25' }),
@@ -45,7 +45,7 @@ const PAGE_OVERRIDES = Object.freeze({
   '/blog/2026-yemek-karti-istisnasi/': Object.freeze({ modifiedAt: '2026-10-18', reviewedAt: '2026-10-18' }),
   '/blog/is-teklifinin-yillik-degeri/': Object.freeze({ modifiedAt: '2026-10-10' }),
   ...Object.fromEntries(Object.keys(extraTools).map(key => ['/'+key+'/', Object.freeze({publishedAt:'2026-12-13',modifiedAt:'2026-12-13'})])),
-  '/maas-teklifi-karsilastirma/': Object.freeze({ modifiedAt: '2026-12-13' }),
+  '/maas-teklifi-karsilastirma/': Object.freeze({ modifiedAt: '2026-12-18'}),
   '/prim-ikramiye-maas-hesaplama/': Object.freeze({ modifiedAt: '2026-12-12' }),
   '/blog/prim-ikramiye-net-maasi-neden-dusurur/': Object.freeze({ modifiedAt: '2026-10-10' }),
   '/100000-brut-maas-hesaplama/': Object.freeze({ modifiedAt: '2026-12-12' }),
@@ -58,8 +58,8 @@ const PAGE_OVERRIDES = Object.freeze({
   '/blog/2027-maas-zammi-beklentileri/': Object.freeze({ modifiedAt: ['2026-12-05',...PARAMETERS_2027.filter(p=>p.status!=='bekleniyor'&&/^(asgari_ucret_|gv_esik_|sgk_tavan)/.test(p.key)).map(p=>p.source_date).filter(Boolean)].sort().at(-1), reviewedAt: '2026-12-03' }),
   '/hesaplama-metodolojisi/': Object.freeze({ publishedAt: '2026-07-29', modifiedAt: '2026-12-07' }),
   '/test-raporu/': Object.freeze({ publishedAt: '2026-08-01', modifiedAt: '2026-08-01' }),
-  '/iletisim/': Object.freeze({ modifiedAt: '2026-12-06' }),
-  '/gizlilik/': Object.freeze({ modifiedAt: '2026-12-14' }),
+  '/iletisim/': Object.freeze({ modifiedAt: '2026-12-18' }),
+  '/gizlilik/': Object.freeze({ modifiedAt: '2026-12-18'}),
   '/cerez-politikasi/': Object.freeze({ modifiedAt: '2026-12-14' }),
   '/hakkimizda/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-06' }),
   '/editoryal-politika/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-06' }),

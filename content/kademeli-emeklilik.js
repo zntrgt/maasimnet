@@ -24,11 +24,11 @@ export const KADEMELI_EMEKLILIK = Object.freeze({
     officialGazetteEyt: 'https://www.resmigazete.gov.tr/eskiler/2023/03/20230303-8.htm',
     proposal2755: 'https://www.tbmm.gov.tr/Yasama/KanunTeklifi/ac4513e4-0434-4882-b725-0193972c74d8',
     proposal4068Withdrawn: 'https://www.tbmm.gov.tr/ihtisas-komisyonlari/HavaleEdilenIsListesi?Ad=plan-ve-butce-komisyonu&Id=f72877d1-b469-037b-e050-007f01005610&Islem=00000000-0000-0000-0000-000000000000&EsasTali=6a47f949-859c-4a8b-81c1-fd034314c732',
-    proposal4068List: 'https://tbmm.gov.tr/ihtisas-komisyonlari/HavaleEdilenIsListesi?Ad=plan-ve-butce-komisyonu&Id=f72877d1-b469-037b-e050-007f01005610&Islem=f23daffa-eb3d-4289-adae-0ba21309580d&EsasTali=00000000-0000-0000-0000-000000000000',
-    proposal3988: 'https://tbmm.gov.tr/Yasama/KanunTeklifi/03ad5e7d-4edb-48f6-aeca-01a17c1f731c',
+    proposal4068List: 'https://www.tbmm.gov.tr/ihtisas-komisyonlari/HavaleEdilenIsListesi?Ad=plan-ve-butce-komisyonu&Id=f72877d1-b469-037b-e050-007f01005610&Islem=f23daffa-eb3d-4289-adae-0ba21309580d&EsasTali=00000000-0000-0000-0000-000000000000',
+    proposal3988: 'https://www.tbmm.gov.tr/Yasama/KanunTeklifi/03ad5e7d-4edb-48f6-aeca-01a17c1f731c',
     proposal2959: 'https://www.tbmm.gov.tr/Yasama/KanunTeklifi/7867990f-266c-4a18-a4b1-01955ffff04a',
     question37366: 'https://www.tbmm.gov.tr/Denetim/Yazili-Soru-Onergesi-Detay/2af485ac-131a-4ada-8f59-019afd1c62cd',
-    question45214: 'https://tbmm.gov.tr/Denetim/Yazili-Soru-Onergesi-Detay/55739033-1d8d-4756-9ee0-019e8d8562e2',
+    question45214: 'https://www.tbmm.gov.tr/Denetim/Yazili-Soru-Onergesi-Detay/55739033-1d8d-4756-9ee0-019e8d8562e2',
     question48458: 'https://www.tbmm.gov.tr/Denetim/Yazili-Soru-Onergesi-Detay/d0adc0ec-626b-4e78-b951-01a07ab9e70e',
     emadderMinistry: 'https://emadder.org.tr/detay.php?id=137',
     emadderHayatiYazici: 'https://emadder.org.tr/detay.php?id=101',
@@ -48,7 +48,7 @@ export const KADEMELI_EMEKLILIK = Object.freeze({
       label: 'Güncel kontrol',
       text: 'TBMM kayıtlarında 2/2755, 2/2959 ve 2/3988 sayılı teklifler hâlâ komisyonda (Plan ve Bütçe esas, Sağlık, Aile, Çalışma ve Sosyal İşler tali); hiçbirinde komisyon kararı yok. 2/4068 sayılı teklif Plan ve Bütçe Komisyonu listesinde “Geri Alındığı İçin İade – GERİ ALINDI” durumunda. 7/48458 sayılı soru önergesinin durumu “Cevaplanmadığı Gelen Kağıtlarda İlan Edildi”; bakanlık yanıtı yok. TBMM’de kabul edilmiş yeni bir kademeli emeklilik düzenlemesi bulunmuyor.',
       kind: 'verification',
-      sourceUrl: 'https://tbmm.gov.tr/Yasama/KanunTeklifi/03ad5e7d-4edb-48f6-aeca-01a17c1f731c',
+      sourceUrl: 'https://www.tbmm.gov.tr/Yasama/KanunTeklifi/03ad5e7d-4edb-48f6-aeca-01a17c1f731c',
       sourceLabel: '2/3988 sayılı teklifin TBMM kaydı'
     }),
     Object.freeze({
@@ -66,7 +66,7 @@ export const KADEMELI_EMEKLILIK = Object.freeze({
       label: 'YENİ Parti / Kanun teklifi',
       text: 'Basına yansıyan haberlere göre YENİ Parti Burdur Milletvekili İzzet Akbulut, 5510 sayılı Kanun’a “Geçici Madde 113” eklenmesini öngören bir kanun teklifini 16 Kasım 2026’da TBMM Başkanlığına sundu; teklifin 18 Kasım’da Plan ve Bütçe ile Sağlık, Aile, Çalışma ve Sosyal İşler komisyonlarına havale edildiği bildirildi. Haberlere göre teklif, 9 Eylül 1999-30 Nisan 2008 arasında ilk kez sigortalı olanlar için sigortalılık başlangıç tarihine göre kadın ve erkekte ayrı, yıllık kademeli yaş şartı öngörüyor; prim günü ve sigortalılık süresi şartları değişmiyor. Haberlerde yaş rakamları verilmedi. TBMM Plan ve Bütçe Komisyonunun havale edilen işler listesinde 2/4068 esas numaralı “Sosyal Sigortalar ve Genel Sağlık Sigortası Kanununda Değişiklik Yapılmasına Dair Kanun Teklifi” 18 Kasım 2026 havale tarihiyle esas komisyon olarak ve “Komisyonda” durumuyla görünüyordu; teklif daha sonra geri alındı (bkz. 24 Kasım kaydı). Bu bir kanun teklifiydi; yasalaşmış bir düzenleme değildir.',
       kind: 'proposal',
-      sourceUrl: 'https://tbmm.gov.tr/ihtisas-komisyonlari/HavaleEdilenIsListesi?Ad=plan-ve-butce-komisyonu&Id=f72877d1-b469-037b-e050-007f01005610&Islem=f23daffa-eb3d-4289-adae-0ba21309580d&EsasTali=00000000-0000-0000-0000-000000000000',
+      sourceUrl: 'https://www.tbmm.gov.tr/ihtisas-komisyonlari/HavaleEdilenIsListesi?Ad=plan-ve-butce-komisyonu&Id=f72877d1-b469-037b-e050-007f01005610&Islem=f23daffa-eb3d-4289-adae-0ba21309580d&EsasTali=00000000-0000-0000-0000-000000000000',
       sourceLabel: 'TBMM Plan ve Bütçe Komisyonu iş listesi (2/4068)',
       reportUrl: 'https://www.ankaramasasi.com.tr/haber/2230497/yeni-parti-den-emeklilik-hamlesi-kademeli-emeklilik-teklifi-meclis-te',
       reportLabel: 'Teklif haberi (Ankara Masası)'
@@ -94,7 +94,7 @@ export const KADEMELI_EMEKLILIK = Object.freeze({
       label: 'DEM Parti teklifi / Komisyona sevk',
       text: '2/3988 sayılı teklif Plan ve Bütçe Komisyonuna esas, Sağlık, Aile, Çalışma ve Sosyal İşler Komisyonuna tali olarak havale edildi.',
       kind: 'proposal',
-      sourceUrl: 'https://tbmm.gov.tr/Yasama/KanunTeklifi/03ad5e7d-4edb-48f6-aeca-01a17c1f731c',
+      sourceUrl: 'https://www.tbmm.gov.tr/Yasama/KanunTeklifi/03ad5e7d-4edb-48f6-aeca-01a17c1f731c',
       sourceLabel: '2/3988 sayılı teklifin TBMM kaydı'
     }),
     Object.freeze({
@@ -110,7 +110,7 @@ export const KADEMELI_EMEKLILIK = Object.freeze({
       label: 'DEM Parti / Kanun teklifi',
       text: 'DEM Parti Grup Başkanvekilleri Gülistan Kılıç Koçyiğit ve Sezai Temelli, 5510 sayılı Kanun’a “Geçici Madde 113” eklenmesini öngören bir kanun teklifini TBMM Başkanlığına sundu. Teklif metnine göre 8 Eylül 1999 sonrası sigortalı olup sigortalılık süresi ve prim günü şartlarını sağlayan ancak yaş şartını karşılayamayanlar, Kuruma yazılı başvuruyla yaşlılık aylığı bağlatabilecek; gerekçede kapsam 8 Eylül 1999-30 Nisan 2008 arası olarak tarif ediliyor. Bu bir kanun teklifidir; yasalaşmış bir düzenleme değildir. Teklifin TBMM esas numarası 2/3988.',
       kind: 'proposal',
-      sourceUrl: 'https://tbmm.gov.tr/Yasama/KanunTeklifi/03ad5e7d-4edb-48f6-aeca-01a17c1f731c',
+      sourceUrl: 'https://www.tbmm.gov.tr/Yasama/KanunTeklifi/03ad5e7d-4edb-48f6-aeca-01a17c1f731c',
       sourceLabel: '2/3988 sayılı teklifin TBMM kaydı'
     }),
     Object.freeze({

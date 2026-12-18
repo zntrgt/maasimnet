@@ -6,6 +6,7 @@ import {DATA_2026 as data} from '../src/data-2026.js';
 import {EMADDER_PROPOSAL} from '../src/retirement-engine.js';
 import {months,bonusComparison} from '../src/annual-planning.js';
 import {calculatePayrollYear,summarizePayroll} from '../src/payroll-engine.js';
+import {decisionExample} from '../content/decision-examples.js';
 import {forms} from './decision-forms.js';
 import {style} from './add-planning-tools.js';
 
@@ -132,6 +133,9 @@ function salary(n){
   const rows=calculatePayrollYear({baseGrossKurusByMonth:Array(12).fill(base)});
   const sum=summarizePayroll(rows);
   const lowest=sum.lowestNetRow;
+  const firstHalf=rows.slice(0,6).reduce((total,row)=>total+row.netKurus,0);
+  const secondHalf=sum.annualNetKurus-firstHalf;
+  const monthlyGap=Math.round((firstHalf-secondHalf)/6);
   const name=whole(n)+' TL Brüt Maaş 2026’da Ne Kadar Net?';
   const intro=`${whole(n)} TL aylık brütün ocak neti ${fmt(rows[0].netKurus)} TL, aralık neti ${fmt(rows[11].netKurus)} TL ve yıllık net toplamı ${fmt(sum.annualNetKurus)} TL’dir.`;
   const bracket=row=>row.incomeTaxRatesPpm.map(v=>'%'+v/10000).join(' / ');
@@ -142,6 +146,9 @@ function salary(n){
   const body=`<p>Tek işveren, 12 tam ay, standart çalışan, sıfır başlangıç matrahı, ek ödemesiz ve indirimsiz 2026 bordrosu. Ortalama aylık net <strong>${fmt(sum.averageNetKurus)} TL</strong>.</p>
   <a class="decision-action" data-calculation-cta="v1" href="/?brut=${n}#hesaplayici">${whole(n)} TL ile bordroyu aç</a>
   ${salaryCase(n,rows,sum,ceiling)}
+  <h2>${whole(n)} TL brütle ilk altı ayın bütçesi yıl sonuna yeter mi?</h2>
+  <p>Ocak–haziran net toplamı ${fmt(firstHalf)} TL, temmuz–aralık toplamı ${fmt(secondHalf)} TL. İlk altı ayın ortalama neti kadar harcarsanız ikinci yarıda ayda ortalama ${fmt(Math.abs(monthlyGap))} TL ${monthlyGap>0?'açık oluşur':'fazla kalır'}. Bu karşılaştırma fiyat artışı veya ara zam içermez.</p>
+  <p>Yıllık ortalamayı harcama sınırı alırsanız ${months[lowest.month]} ayında bu tutarı karşılamak için ${fmt(sum.averageNetKurus-lowest.netKurus)} TL ek kaynak gerekir. Düzenli ödemelerinizi planlarken o ayın satırını ayrıca inceleyin.</p>
   ${table('2026 aylık bordro (TL)',['Ay','Net ücret','SGK matrahı','Kümülatif vergi matrahı','Gelir vergisi','Dilim'],rows.map(r=>[months[r.month],fmt(r.netKurus),fmt(r.sgkBaseKurus),fmt(r.cumulativeTaxBaseKurus),fmt(r.payableIncomeTaxKurus),bracket(r)]))}
   <h2>Hangi aylarda üst dilime geçilir?</h2><p>${transitions.join(', ')}. Yüksek oran yalnız o dilime giren kısma uygulanır. Aylık vergi istisnası da net tutarı etkiler.</p>
   <h2>Haziranda 50.000 TL prim alırsam ne olur?</h2><p>Haziran neti ${fmt(example.after[5].netKurus)} TL olur. Ödeme ayındaki net fark ${fmt(example.changes[5])} TL, yıl toplamındaki fark ${fmt(example.annual)} TL’dir. ${link('prim-net-hesaplama','Başka bir ödeme ayını dene')}</p>`;
@@ -194,6 +201,7 @@ function generate(key,n){
   ${key==='emekli-olmak-mi-calismak-mi'?'<p><a href="/kidem-tazminati-hesaplama/">İki çıkış için kıdem tutarlarını bul</a> · <a href="/emekli-calisan-maas-hesaplama/">Emeklilikte net ücretini hesapla</a></p>':''}
   ${key==='bes-stopaj-hesaplama'?'<p>Şirket dökümünüzdeki ana paraları ve bakiyeleri ayrı girin. Tahmin, kısmi çekim yapılmamış gönüllü BES sözleşmesi içindir.</p>':''}
   ${item.body}${key==='2000-2008-emeklilik-tablosu'?guideTable:''}
+  ${n?'':decisionExample(key)}
   ${faq.map(([q,a])=>`<h2>${q}</h2><p>${a}</p>`).join('')}
   <h2>İlgili hesaplar</h2><p>${related}</p>
   <p>${link('emeklilik-hesaplama','Emeklilik tarihini bul')} · ${link('kidem-tazminati-hesaplama','Net kıdem ve iki çıkış tarihi')} · ${link('kademeli-emeklilik','Kademeli emeklilikte son gelişmeler')}</p>

@@ -72,6 +72,7 @@ assert(styles.length > 0, 'Ortak stil dosyası eksik.');
 assert(home.includes('data-contrast-guard="v1"') && home.includes('.text-white{color:#fff!important}'), 'Kontrast düzeltmeleri eksik.');
 
 const contact = await readFile(join(dist, 'iletisim', 'index.html'), 'utf8');
+assert(contact.includes('method="post" action="/api/contact"') && contact.includes('<noscript>'), 'İletişim formu kişisel bilgileri URL üzerinden göndermemeli.');
 assert(contact.includes('id="contact-form"'), 'İletişim formu eksik.');
 assert(contact.includes('name="privacyConsent"'), 'İletişim formu KVKK/gizlilik onayı eksik.');
 assert(contact.includes('name="company"'), 'İletişim formu honeypot alanı eksik.');

@@ -97,7 +97,17 @@ try{
  await page.goto(origin+'/maas-teklifi-karsilastirma/');
  await page.fill('#offer-salary','100000');
  assert.match(await page.innerText('#compare-annual-net-diff'),/^-/);
+ const savedOffer = () => page.evaluate(() => localStorage.getItem('maasim-offer-comparison-v1'));
+ assert.equal(await savedOffer(),null);
+ await page.check('#comparison-remember');
+ assert.equal(JSON.parse(await savedOffer()).offerSalary,'100000');
+ await page.reload();
+ assert.equal(await page.inputValue('#offer-salary'),'100000');
+ await page.uncheck('#comparison-remember');
+ assert.equal(await savedOffer(),null);
+ await page.check('#comparison-remember');
  await page.click('#comparison-reset');
+ assert.equal(await savedOffer(),null);
  await page.waitForFunction(()=>document.activeElement?.id==='comparison-status' && document.activeElement.getBoundingClientRect().top>=60);
  assert.equal(await page.inputValue('#offer-salary'),'200000');
  console.log('Mobile result positions, payroll toggle, negative offer and reset passed.');
@@ -234,6 +244,22 @@ try{
  });
  const consentPage=await consentContext.newPage(),consentErrors=[];
  consentPage.on('pageerror',e=>consentErrors.push(e.message));
+ await consentPage.setViewportSize({width:320,height:700});
+ await consentPage.goto(origin+'/blog/2026-sgk-tavani/');
+ assert.ok(await consentPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ assert.equal(await consentPage.locator('[data-maasim-ad-requested]').count(),0);
+ await consentPage.evaluate(()=>{
+   window.Cookiebot.consent.marketing=true;
+   window.dispatchEvent(new Event('CookiebotOnAccept'));
+ });
+ const sidebarAd=consentPage.locator('.ad-slot--sidebar [data-maasim-ad-requested]');
+ assert.equal(await sidebarAd.count(),0);
+ assert.ok(await consentPage.locator('[data-maasim-ad-requested]').count()>0);
+ await consentPage.setViewportSize({width:1280,height:800});
+ await sidebarAd.waitFor({state:'attached'});
+ const requests=await consentPage.evaluate(()=>window.adsbygoogle.length);
+ assert.equal(requests,await consentPage.locator('ins.adsbygoogle').count());
+ await consentPage.setViewportSize({width:390,height:844});
  for(const path of ['/','/2027-maas-hesaplama/','/maas-teklifi-karsilastirma/','/gizlilik/','/iletisim/','/cerez-politikasi/','/kullanim-kosullari/','/150000-brut-maas-hesaplama/']){
    await consentPage.goto(origin+path);
    await consentPage.evaluate(()=>{
