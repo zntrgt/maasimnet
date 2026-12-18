@@ -207,13 +207,36 @@ export function permanentRedirectFor(pathname) {
   return consolidatedRedirectFor(pathname);
 }
 
+export function canonicalRedirectFor(requestUrl) {
+  const url = new URL(requestUrl);
+  if (url.pathname === '/api/contact') return null;
+
+  const redirectPath = permanentRedirectFor(url.pathname);
+  const needsCanonicalHost = url.hostname === 'www.maasim.net' || url.protocol !== 'https:';
+  const needsTrailingSlash = url.pathname !== '/' && !url.pathname.endsWith('/') && !url.pathname.split('/').at(-1).includes('.');
+  if (!redirectPath && !needsCanonicalHost && !needsTrailingSlash) return null;
+
+  const target = new URL(url.href);
+  target.protocol = 'https:';
+  target.hostname = 'maasim.net';
+  if (redirectPath) {
+    const destination = new URL(redirectPath, target.origin);
+    target.pathname = destination.pathname;
+    target.hash = destination.hash;
+    target.search = '';
+  } else if (needsTrailingSlash) {
+    target.pathname = `${url.pathname}/`;
+  }
+  return target.href;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/contact') return handleContact(request, env);
 
-    const redirectPath = permanentRedirectFor(url.pathname);
-    if (redirectPath) return Response.redirect(`https://maasim.net${redirectPath}`, 301);
+    const redirectUrl = canonicalRedirectFor(url.href);
+    if (redirectUrl) return Response.redirect(redirectUrl, 301);
 
     const assetResponse = await env.ASSETS.fetch(request);
     return withSecurityHeaders(withStaticCacheHeaders(assetResponse, url.pathname));
