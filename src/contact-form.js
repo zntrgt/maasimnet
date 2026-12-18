@@ -53,3 +53,6 @@ form?.addEventListener('submit', async (event) => {
     button.disabled = false;
   }
 });
+
+// Only show the form once the JSON submit handler is installed.
+if (form) form.hidden = false;

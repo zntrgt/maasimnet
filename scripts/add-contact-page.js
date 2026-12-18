@@ -29,7 +29,9 @@ const page = `<!doctype html>
       </section>
       <section class="contact-card" aria-labelledby="contact-form-title">
         <h2 id="contact-form-title">Mesaj gönder</h2>
-        <form id="contact-form" novalidate>
+        <noscript><p>Formu kullanmak için JavaScript’i açın veya <a href="mailto:iletisim@maasim.net">iletisim@maasim.net</a> adresine yazın.</p></noscript>
+        <form id="contact-form" method="post" action="/api/contact" novalidate hidden>
+          <p>Mesaj, iletişim bilgileriniz ve varsa ülke kodu Google E-Tablolar’a aktarılır. Kimlik numarası veya bordro paylaşmayın. <a href="/gizlilik/">Veri kullanımını inceleyin</a>.</p>
           <input type="hidden" name="startedAt" id="contact-started-at">
           <div class="hp-field" aria-hidden="true"><label for="company">Şirket</label><input id="company" name="company" tabindex="-1" autocomplete="off"></div>
           <div class="form-grid">
