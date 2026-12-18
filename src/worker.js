@@ -223,6 +223,7 @@ export function canonicalRedirectFor(requestUrl) {
     const destination = new URL(redirectPath, target.origin);
     target.pathname = destination.pathname;
     target.hash = destination.hash;
+    target.search = '';
   } else if (needsTrailingSlash) {
     target.pathname = `${url.pathname}/`;
   }
