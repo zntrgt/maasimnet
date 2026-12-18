@@ -5,8 +5,8 @@ const SITE = 'https://maasim.net';
 const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const SOURCES = Object.freeze({
   labourLaw: 'https://www5.tbmm.gov.tr/tutanaklar/KANUNLAR_KARARLAR/kanuntbmmc087/kanuntbmmc087/kanuntbmmc08704857.pdf',
-  csgbHoliday: 'https://www.csgb.gov.tr/Media/llifj34w/dinlenme-hakk%C4%B1-ve-s%C3%BCreleri_22_02_2026-1.pdf',
-  csgbWage: 'https://www.csgb.gov.tr/medias/7972/07-40-soruda-%C4%B0%C5%9F-kanununda-%C3%BCcret.pdf',
+  csgbHoliday: 'https://csgb.gov.tr/Media/jqap5ja0/dinlenme-hakk%C4%B1-ve-s%C3%BCreleri_05_07_2026.pdf',
+  csgbWage: 'https://csgb.gov.tr/Media/cnkjmueq/40-soruda-i%C5%9F-kanunu-nda-%C3%BCcret.pdf',
   sgk: 'https://www.sgk.gov.tr/Content/Post/2e0c9e1a-2cfe-4456-af10-49d3de0c58ba/Prime-Esas-Kazanc-Miktarlari-2026-01-14-10-35-39',
   socialSecurityLaw: 'https://www.resmigazete.gov.tr/eskiler/2006/06/20060616-1.htm'
 });

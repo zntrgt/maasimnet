@@ -32,3 +32,11 @@
 .site-footer__historical{display:grid;gap:10px}
 
 [hidden][data-calculator-results], output[hidden], .compare-results[hidden], #emadder-scenario-result[hidden] {display:none!important}
+
+@media(max-width:400px){
+  .site-header .site-header__inner{gap:5px;padding-inline:8px}
+  .site-header .site-brand{gap:4px;font-size:16px}
+  .site-header .site-brand img{width:30px;height:30px}
+  .site-header .site-header__year-mobile{padding-inline:4px;font-size:11px}
+  .site-header .site-menu-button{flex:0 0 44px;min-height:44px}
+}

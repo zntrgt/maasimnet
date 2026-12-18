@@ -161,9 +161,12 @@ export async function applyConsentManagement(dist) {
   for (const path of files) {
     let html = await readFile(path, 'utf8');
     if (path === join(dist, 'gizlilik', 'index.html') && !html.includes('myadcenter.google.com')) {
-      html = html.replace('<h2>2. Trafik ölçümü</h2>', '<p><strong>Maaş teklifi karşılaştırması.</strong> Son geçerli karşılaştırmadaki maaşlar, ek ödemeler, yan haklar ve başlangıç ayı bu tarayıcının yerel depolama alanına kaydedilir. Otomatik süre sonu yoktur. Ortak cihazlarda ayrılmadan önce karşılaştırma ekranında “Verileri sıfırla”yı seçin veya tarayıcınızdan site verilerini silin.</p>$&')
+      html = html.replace('<h2>2. Trafik ölçümü</h2>', '<p><strong>Maaş teklifi karşılaştırması.</strong> Son geçerli karşılaştırmadaki maaşlar, ek ödemeler, yan haklar ve başlangıç ayı yalnızca cihazda saklamayı seçerseniz bu tarayıcının yerel depolama alanına kaydedilir. Otomatik süre sonu yoktur. Ortak cihazlarda ayrılmadan önce karşılaştırma ekranında “Verileri sıfırla”yı seçin veya tarayıcınızdan site verilerini silin. Önceki sürümün kaydını da aynı şekilde silebilirsiniz.</p><p>Emeklilik aracından diğer hesaplara aktarmayı seçtiğiniz hedef tarih, aynı sekmenin oturum alanında geçici olarak tutulur.</p><p><strong>İletişim formu.</strong> Formu gönderdiğinizde adınız, e-posta adresiniz, konu, mesaj, formun sayfa yolu ve varsa bağlantınızdan belirlenen ülke kodu talebin takibi için Google E-Tablolar hizmetine iletilir. Kötüye kullanımı sınırlamak için IP adresine göre istek kontrolü yapılır. Kimlik belgesi veya bordro göndermeyin. Kaydınızın silinmesini <a href="/iletisim/">iletişim sayfasından</a> isteyebilirsiniz.</p>$&')
         .replace('<h2>4. Çerezler</h2>', advertisingNotice + '$&')
-        .replaceAll('29 Temmuz 2026','14 Aralık 2026');
+        .replaceAll('29 Temmuz 2026','18 Aralık 2026');
+    }
+    if (/<form\b/i.test(html) && !/<noscript\b/i.test(html) && path !== join(dist, 'iletisim', 'index.html')) {
+      html = html.replace(/<\/h1>/i, '$&<noscript><p>Girdilerinize göre yeni sonuç almak için JavaScript’i etkinleştirin. Mevcut örnekler kişisel sonucunuz değildir. <a href="/hesaplama-metodolojisi/">Hesaplama yöntemlerini okuyun</a>.</p></noscript>');
     }
     html = injectCookiebot(html);
     html = injectFooterControls(html);

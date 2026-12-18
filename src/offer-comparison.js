@@ -11,6 +11,7 @@ import {
 import { benefitBreakdown } from './benefit-engine.js';
 import { carryWarning } from './annual-planning.js';
 const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const remember = document.getElementById('comparison-remember');
 const STORAGE_KEY = 'maasim-offer-comparison-v1';
 
 const parseMoney = (value) => Math.max(0, Number(String(value || '').replace(/\./g, '').replace(',', '.')) || 0);
@@ -153,18 +154,30 @@ function update() {
     carryWarning(current.rows) || carryWarning(offer.rows)
   ].filter(Boolean).join(' '));
 
+  if (!remember.checked) return;
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    optedIn: true,
     extras: Object.fromEntries([...document.querySelectorAll('#comparison-form details [data-compare-input]')].map(el => [el.id,el.value])),
     currentMode: getValue('current-mode'), currentSalary: getValue('current-salary'), currentExtra: getValue('current-extra'), currentBenefit: getValue('current-benefit'),
     offerMode: getValue('offer-mode'), offerSalary: getValue('offer-salary'), offerExtra: getValue('offer-extra'), offerBenefit: getValue('offer-benefit'),
     offerStartMonth: getValue('offer-start-month')
-  })); } catch { /* Session-only when local storage is unavailable. */ }
+   }));
+    setText('storage-status','Bu cihazda kayıt açık.');
+  } catch {
+    remember.checked = false;
+    setText('storage-status','Kayıt yapılamadı. Eski kayıt varsa silmek için tarayıcıdaki site verilerini temizleyin.');
+  }
 }
 
 function restore() {
   try {
     const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (!state) return;
+    if (state.optedIn !== true) {
+      setText('storage-status','Eski sürümden bir kayıt var. Üzerine yazmak için kutuyu işaretleyin veya silmek için Verileri sıfırla seçeneğini kullanın.');
+      return;
+    }
+    remember.checked = true;
     const mapping = {
       ...Object.fromEntries([...document.querySelectorAll('#comparison-form details [data-compare-input]')].map(el => [el.id,state.extras?.[el.id]])),
       'current-mode': state.currentMode, 'current-salary': state.currentSalary, 'current-extra': state.currentExtra, 'current-benefit': state.currentBenefit,
@@ -180,8 +193,18 @@ function restore() {
   }
 }
 
+function clearSaved() {
+  remember.checked = false;
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    setText('storage-status','Bu tarayıcıda kayıt kapalı.');
+  } catch {
+    setText('storage-status','Silme doğrulanamadı. Tarayıcıdaki site verilerini temizleyin.');
+  }
+}
+
 function reset() {
-  try { localStorage.removeItem(STORAGE_KEY); } catch { /* Optional storage */ }
+  clearSaved();
   const form=document.getElementById('comparison-form');
   form.reset();
   render();
@@ -189,6 +212,8 @@ function reset() {
   reveal(document.getElementById('comparison-status'));
 }
 
+remember.checked = false;
+remember.addEventListener('change', () => remember.checked ? render() : clearSaved());
 restore();
 document.querySelectorAll('[data-compare-input]').forEach((element) => element.addEventListener('input', render));
 document.getElementById('comparison-reset')?.addEventListener('click', reset);
