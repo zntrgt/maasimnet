@@ -213,7 +213,7 @@ export function canonicalRedirectFor(requestUrl) {
 
   const redirectPath = permanentRedirectFor(url.pathname);
   const needsCanonicalHost = url.hostname === 'www.maasim.net' || url.protocol !== 'https:';
-  const needsTrailingSlash = url.pathname !== '/' && !url.pathname.endsWith('/') && !/\\/[^/]+\\.[^/]+$/.test(url.pathname);
+  const needsTrailingSlash = url.pathname !== '/' && !url.pathname.endsWith('/') && !url.pathname.split('/').at(-1).includes('.');
   if (!redirectPath && !needsCanonicalHost && !needsTrailingSlash) return null;
 
   const target = new URL(url.href);
