@@ -16,6 +16,7 @@ const googleTagLoader = `<script data-cookieconsent="ignore" ${GOOGLE_TAG_MARKER
   const adsenseClient = '${ADSENSE_CLIENT}';
   let analyticsLoaded = false;
   let adsLoaded = false;
+  let clarityLoaded = false;
 
   const loadExternalScript = (id, src, attributes = {}) => {
     if (document.getElementById(id)) return document.getElementById(id);
@@ -28,9 +29,17 @@ const googleTagLoader = `<script data-cookieconsent="ignore" ${GOOGLE_TAG_MARKER
     return script;
   };
 
+  const enableClarity = () => {
+    if (clarityLoaded || window.Cookiebot?.consent?.statistics !== true) return;
+    clarityLoaded = true;
+    // Clarity must never record before statistics consent.
+    loadExternalScript('maasim-clarity-script', 'https://www.clarity.ms/tag/zv3ytko0b3');
+  };
+
   const enableAnalytics = () => {
     if (analyticsLoaded || window.Cookiebot?.consent?.statistics !== true) return;
     analyticsLoaded = true;
+    enableClarity();
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function gtag() { window.dataLayer.push(arguments); };
     window.gtag('consent', 'update', { analytics_storage: 'granted' });
@@ -86,7 +95,7 @@ const googleTagLoader = `<script data-cookieconsent="ignore" ${GOOGLE_TAG_MARKER
     if (reloadPending) return true;
     const statisticsDenied = window.Cookiebot?.consent?.statistics !== true;
     const marketingDenied = window.Cookiebot?.consent?.marketing !== true;
-    if ((analyticsLoaded && statisticsDenied) || (adsLoaded && marketingDenied)) {
+    if (((analyticsLoaded || clarityLoaded) && statisticsDenied) || (adsLoaded && marketingDenied)) {
       reloadPending = true;
       if (marketingDenied) document.documentElement.dataset.ads = 'off';
       window.location.reload();
