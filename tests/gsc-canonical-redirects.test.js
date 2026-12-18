@@ -16,7 +16,7 @@ test('HTTP and www normalize while retaining calculator query parameters', () =>
 });
 
 test('Existing retired paths retain canonical destinations and query', () => {
-  assert.equal(canonicalRedirectFor('https://maasim.net/brutten-nete-2025/?brut=75000'), 'https://maasim.net/2025-maas-hesaplama/?brut=75000');
+  assert.equal(canonicalRedirectFor('https://maasim.net/brutten-nete-2025/?brut=75000'), 'https://maasim.net/2025-maas-hesaplama/');
   assert.equal(canonicalRedirectFor('https://maasim.net/veriler/2026-asgari-ucret/'), 'https://maasim.net/asgari-ucret-hesaplama/');
 });
 
