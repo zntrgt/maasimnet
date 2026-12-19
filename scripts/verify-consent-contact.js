@@ -34,6 +34,7 @@ for (const file of files) {
   assert(cookieBot < consent && consent < google, `İzin/etiket sırası hatalı: ${file}`);
   assert(html.includes("analytics_storage: 'denied'"), `Analitik varsayılan reddi eksik: ${file}`);
   assert(html.includes("ad_storage: 'denied'"), `Reklam varsayılan reddi eksik: ${file}`);
+  assert(html.split('gtm.js?id=GTM-WNGD293X').length === 2 && !/<(?:script|iframe)[^>]+src=["'][^"']*GTM-WNGD293X/i.test(html), `GTM dinamik yükleme hatalı: ${file}`);
   assert(!html.includes('<script async src="https://www.googletagmanager.com/gtag/js'), `GA4 izinden önce statik yükleniyor: ${file}`);
   assert(!html.includes('<script async src="https://pagead2.googlesyndication.com/pagead/js'), `AdSense izinden önce statik yükleniyor: ${file}`);
   assert(html.includes('Cookiebot?.consent?.statistics'), `GA4 istatistik izni kontrolü eksik: ${file}`);

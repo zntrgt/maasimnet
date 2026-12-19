@@ -233,6 +233,9 @@ try{
  await consentContext.route('**/*',async route=>{
    const url=new URL(route.request().url());
    if(url.origin===origin)return route.continue();
+   if(url.href==='https://www.googletagmanager.com/gtm.js?id=GTM-WNGD293X'){
+     return route.fulfill({contentType:'application/javascript',body:'window.__testGtm=(window.__testGtm||0)+1;'});
+   }
    if(url.hostname==='www.googletagmanager.com'&&url.pathname==='/gtag/js'){
      return route.fulfill({contentType:'application/javascript',body:
        'window.__testGaConfig=Array.from(window.dataLayer).map(x=>Array.from(x)).find(x=>x[0]==="config");window.__testGaPageLocation=window.__testGaConfig?.[2]?.page_location??location.href;'});
@@ -259,6 +262,13 @@ try{
  await sidebarAd.waitFor({state:'attached'});
  const requests=await consentPage.evaluate(()=>window.adsbygoogle.length);
  assert.equal(requests,await consentPage.locator('ins.adsbygoogle').count());
+ assert.equal(await consentPage.locator('#maasim-gtm-script').count(),0);
+ await consentPage.evaluate(()=>{
+   window.Cookiebot.consent.statistics=true;
+   for(const name of ['CookiebotOnAccept','CookiebotOnConsentReady'])window.dispatchEvent(new Event(name));
+ });
+ await consentPage.waitForFunction(()=>window.__testGtm===1);
+ assert.equal(await consentPage.evaluate(()=>window.dataLayer.filter(v=>v.event==='gtm.js').length),1);
  await consentPage.setViewportSize({width:390,height:844});
  for(const path of ['/','/2027-maas-hesaplama/','/maas-teklifi-karsilastirma/','/gizlilik/','/iletisim/','/cerez-politikasi/','/kullanim-kosullari/','/150000-brut-maas-hesaplama/']){
    await consentPage.goto(origin+path);

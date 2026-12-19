@@ -25,11 +25,19 @@ test('Google integration: no external tags before consent, separate categories a
  const s=setup();
  assert.equal(s.scripts.size,0);
  s.window.Cookiebot.consent.statistics=true;s.fire('CookiebotOnAccept');
- assert.equal(s.scripts.size,2);
+ assert.equal(s.scripts.size,3);
  assert.match(s.scripts.get('maasim-clarity-script').src,/zv3ytko0b3/);
  assert.match(s.scripts.get('maasim-ga4-script').src,/G-988BB5B64E/);
  s.window.Cookiebot.consent.marketing=true;s.fire('CookiebotOnAccept');s.fire('CookiebotOnConsentReady');
- assert.equal(s.scripts.size,3);
+ assert.equal(s.scripts.size,4);
+ const tag=s.scripts.get('maasim-gtm-script');
+ assert.equal(tag.src,'https://www.googletagmanager.com/gtm.js?id=GTM-WNGD293X');
+ assert.equal(tag['data-cookieconsent'],'statistics');
+ const dl=s.window.dataLayer;
+ assert.equal(dl.filter(v=>v.event==='gtm.js').length,1);
+ assert.ok(dl.find(v=>v.event==='gtm.js')['gtm.start']>0);
+ for(const command of ['js','config'])assert.equal(dl.filter(v=>v[0]===command).length,1);
+ assert.ok(dl.findIndex(v=>v[0]==='consent'&&v[2].analytics_storage==='granted')<dl.findIndex(v=>v.event==='gtm.js'));
  assert.equal(s.window.adsbygoogle.length,1);
  assert.equal(s.reloads(),0);
 });
@@ -37,7 +45,7 @@ test('Google integration: partial withdrawal on accept reloads without loading n
  const s=setup(true,false);
  s.window.Cookiebot.consent.statistics=false;s.window.Cookiebot.consent.marketing=true;
  s.fire('CookiebotOnAccept');s.fire('CookiebotOnConsentReady');
- assert.equal(s.reloads(),1);assert.equal(s.scripts.size,2);
+ assert.equal(s.reloads(),1);assert.equal(s.scripts.size,3);
  assert.ok(!s.scripts.has('maasim-adsense-script'));
 });
 test('Google integration: marketing withdrawal hides ads and reloads once',()=>{
@@ -93,12 +101,13 @@ test('Clarity queues Consent V2 before the project tag, tracks changes and denie
  assert.deepEqual({...q[2][1]},{analytics_Storage:'denied',ad_Storage:'denied'});
  assert.equal(s.reloads(),1);
 });
-test('Clarity skips URLs carrying query or fragment data',()=>{
+test('GTM and Clarity skip URLs carrying query or fragment data',()=>{
  for(const key of ['search','hash']){
   const s=setup();
   s.window.location[key]=key==='hash'?'#input':'?input';
   s.window.Cookiebot.consent.statistics=true;
   s.fire('CookiebotOnAccept');
   assert.ok(!s.scripts.has('maasim-clarity-script'));
+  assert.ok(!s.scripts.has('maasim-gtm-script'));
  }
 });
