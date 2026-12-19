@@ -1,12 +1,12 @@
 export const KADEMELI_EMEKLILIK = Object.freeze({
   path: '/kademeli-emeklilik/',
   publishedAt: '2026-09-18',
-  modifiedAt: '2026-12-12',
-  reviewedAt: '2026-12-06',
-  proposalCheck: '12 Aralık 2026 tarihli TBMM komisyon listesi kontrolünde 2/3988 komisyonda, 2/4068 geri alınmış görünüyor.',
+  modifiedAt: '2026-12-19',
+  reviewedAt: '2026-12-19',
+  proposalCheck: '18 Aralık 2026 tarihli TBMM komisyon listesi kontrolünde 2/2755, 2/2959 ve 2/3988 komisyonda, 2/4068 geri alınmış görünüyor.',
   status: 'Henüz yasalaşmadı',
   statusShort: 'Yürürlükte yeni bir kademeli emeklilik düzenlemesi yok',
-  latestOfficialUpdate: 'YENİ Parti Burdur Milletvekili İzzet Akbulut’a ait olduğu bildirilen 2/4068 esas numaralı kanun teklifi geri alındı: TBMM Plan ve Bütçe Komisyonunun esas olarak havale edilen işler listesinde teklif 6 Aralık 2026 kontrolünde “GERİ ALINDI – Geri Alındığı İçin İade” durumuyla görünüyor; haberler geri alma tarihini 24 Kasım 2026 olarak veriyor. 26 Ekim’de sunulan 2/3988 sayılı DEM Parti teklifi 28 Ekim’den bu yana “Komisyonda”; daha önce sunulan 2/2755 ve 2/2959 sayılı teklifler de komisyonda. 7/48458 sayılı soru önergesinin TBMM durumu “Cevaplanmadığı Gelen Kağıtlarda İlan Edildi”; bakanlık yanıtı yok.',
+  latestOfficialUpdate: 'YENİ Parti Burdur Milletvekili İzzet Akbulut’a ait olduğu bildirilen 2/4068 esas numaralı kanun teklifi geri alındı: TBMM Plan ve Bütçe Komisyonunun esas olarak havale edilen işler listesinde teklif 6 Aralık 2026 kontrolünde “GERİ ALINDI – Geri Alındığı İçin İade” durumuyla görünüyor; haberler geri alma tarihini 24 Kasım 2026 olarak veriyor. 26 Ekim’de sunulan 2/3988 sayılı DEM Parti teklifi 28 Ekim’den bu yana “Komisyonda”; daha önce sunulan 2/2755 ve 2/2959 sayılı teklifler de komisyonda. 7/48458 sayılı soru önergesinin TBMM durumu 6 Aralık 2026 kontrolünde “Cevaplanmadığı Gelen Kağıtlarda İlan Edildi” idi; o tarihte bakanlık yanıtı yoktu.',
   officialTableExists: false,
   emadderProposal: Object.freeze([
     Object.freeze({ start: '9 Eylül 1999–2000', women: 43, men: 45, days: 6400 }),
@@ -43,6 +43,14 @@ export const KADEMELI_EMEKLILIK = Object.freeze({
     desticiReport: 'https://www.pusulahaber.com.tr/kademeli-emeklilik-bekleyenleri-heyecanlandiran-gelisme-1837384h.htm'
   }),
   timeline: Object.freeze([
+    Object.freeze({
+      date: '2026-12-16',
+      label: 'TBMM Genel Kurulu / MHP’li vekilin talebi',
+      text: 'Çalışma ve Sosyal Güvenlik Bakanlığının 2027 bütçesi Genel Kurulda görüşülürken MHP Yozgat Milletvekili İbrahim Ethem Sedef, EYT düzenlemesinin dışında günlerle, aylarla veya yıllarla kalanlar için kademeli emeklilik düzenlemesi gerektiğini söyledi. Bu bir milletvekili talebidir; kanun teklifi, hükümet kararı veya yasalaşmış bir düzenleme değildir.',
+      kind: 'advocacy',
+      sourceUrl: 'https://www.sondakika.com/politika/haber-cumhurbaskanligi-ile-calisma-ve-sosyal-guvenlik-20532411/',
+      sourceLabel: 'Genel Kurul haberi (AA / Son Dakika)'
+    }),
     Object.freeze({
       date: '2026-12-06',
       label: 'Güncel kontrol',
