@@ -144,7 +144,8 @@ if (htmlFiles.length < minimumExpectedHtml) throw new Error(`En az ${minimumExpe
 for (const path of htmlFiles) {
   const html = await readFile(path,'utf8');
   if (!html.includes('id="CookiebotConfiguration"') || !html.includes('id="Cookiebot"') || !html.includes('data-maasim-consent-mode')) throw new Error(`Cookiebot kısıtları, CMP veya Consent Mode eksik: ${path}`);
-  if (/<h1\b[^>]*>/i.test(html) && !html.includes('data-page-update="v1">Son güncelleme:')) throw new Error(`Güncellik bloğu eksik: ${path}`);
+  // 404 içerik sayfası değil; güncellik bloğu yalnızca yayın/mevzuat içeriği için anlamlı.
+  if (path !== join(dist, '404.html') && /<h1\b[^>]*>/i.test(html) && !html.includes('data-page-update="v1">Son güncelleme:')) throw new Error(`Güncellik bloğu eksik: ${path}`);
 }
 
 const scenarioHtml=await readFile(join(dist,'100000-brut-maas-hesaplama','index.html'),'utf8');

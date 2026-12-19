@@ -77,6 +77,8 @@ export async function verifyContentDates(distDir) {
   const files = await walkHtml(distDir);
 
   for (const file of files) {
+    // 404 içerik sayfası değil; yayın/güncelleme tarihi taşımaz.
+    if (file === join(distDir, '404.html')) continue;
     const html = await readFile(file, 'utf8');
     const path = pagePath(html, file, distDir);
     const metadata = getPageMetadata(path);

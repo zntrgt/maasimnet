@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "build": "node scripts/build.js && node scripts/run-home-seo-2026.js && node scripts/run-contextual-links.js --repair && node scripts/run-technical-seo.js --repair && node scripts/run-design-tokens.js",
+    "build": "node scripts/build.js && node scripts/run-home-seo-2026.js && node scripts/run-contextual-links.js --repair && node scripts/run-technical-seo.js --repair && node scripts/add-not-found-page.js && node scripts/run-design-tokens.js && node scripts/run-brand-identity.js",
     "verify:dist": "node scripts/verify-dist-runner.js",
     "verify:ad-slots": "node scripts/verify-ad-slots.js",
     "verify:manifest": "node scripts/verify-blog-manifest.js",

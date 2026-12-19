@@ -4,7 +4,7 @@ export const SITE = 'https://maasim.net';
 export const ORG_ID = `${SITE}/#organization`;
 export const WEBSITE_ID = `${SITE}/#website`;
 export const LOGO_PNG = `${SITE}/assets/logo-512.png`;
-export const DEFAULT_SOCIAL_IMAGE = `${SITE}/assets/og-maasim-2026.png`;
+export const DEFAULT_SOCIAL_IMAGE = `${SITE}/assets/brand/og-maasim.png`;
 
 // Veri derlemeleri kaynak gösterilerek yeniden kullanılabilir (resmî rakamların kaynağı ilgili kurumlardır).
 export const DATASET_LICENSE = 'https://creativecommons.org/licenses/by/4.0/';
