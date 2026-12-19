@@ -7,6 +7,7 @@ import { DATA_2026 } from '../src/data-2026.js';
 import { readPublishedPayrollAudit } from '../content/payroll-audit-report.js';
 import { DATA_2027 } from '../src/data-2027.js';
 import { KADEMELI_EMEKLILIK as RETIREMENT } from '../content/kademeli-emeklilik.js';
+import { HISTORICAL_YEARS, getHistoricalParameterSources } from '../src/historical-payroll-data.js';
 
 export const TRANSPARENCY_ROUTES=Object.freeze([...new Set([
  ...indexableBlogPosts.map(blogRoute),...GEO_CONTENT_ROUTES,
@@ -69,16 +70,29 @@ export const RETIREMENT_SOURCES=Object.freeze([
  {institution:'TBMM',documentTitle:'2/4068 komisyon kaydı',url:RETIREMENT.sources.proposal4068Withdrawn}
 ]);
 const css='<style data-editorial-transparency-style="v1">.editorial-transparency{margin:28px 0;color:inherit;border:1px solid #dddddd;border-radius:12px;padding:16px}.editorial-transparency h2{font-size:18px;margin:0 0 12px}.editorial-transparency p,.editorial-transparency li,.editorial-transparency dd,.editorial-transparency dt{font-size:14px;line-height:1.6;overflow-wrap:anywhere}.editorial-transparency dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.editorial-transparency dt{font-weight:700}.editorial-transparency dd{margin:0}.editorial-transparency summary{cursor:pointer;font-weight:600}.editorial-transparency a{text-decoration:underline;text-underline-offset:2px}@media(max-width:640px){.editorial-transparency dl{grid-template-columns:1fr}}</style>';
+// Tarihsel yıl sayfaları 2026 belgelerine değil, kendi yılının kaynaklarına dayanır.
+export function historicalYearOf(path){
+ const m=/^\/(\d{4})-maas-hesaplama\/$/.exec(path);
+ return m&&HISTORICAL_YEARS.includes(Number(m[1]))?Number(m[1]):null;
+}
+export function historicalTransparency(year){
+ const src=getHistoricalParameterSources(year);
+ const pek=src.pek.map(p=>link(p.url,'SGK '+p.number+' genelgesi')+' (belgenin üçüncü taraf kopyası)');
+ const basis=link(src.wage,'ÇSGB')+', '+link(src.tax,'GİB')+' ve SGK tarafından yayımlanan '+year+' yılı asgari ücret, ücret vergisi tarifesi ve prime esas kazanç belgeleri.';
+ const documents='<ul><li><strong>Çalışma ve Sosyal Güvenlik Bakanlığı</strong> — '+link(src.wage,'Yıllar itibarıyla asgari ücret')+'</li><li><strong>Gelir İdaresi Başkanlığı</strong> — '+link(src.tax,year+' gelir vergisi tarifesi')+'</li>'+pek.map(x=>'<li><strong>Sosyal Güvenlik Kurumu</strong> — '+x+'</li>').join('')+'</ul>';
+ return {basis,documents};
+}
 export function addTransparencyBlock(html,path,audit=readPublishedPayrollAudit()){
  if(html.includes('data-editorial-transparency="v1"'))return html;
  const matches=exactSourceLinks(html);
  const retirement=path===RETIREMENT.path;
  const basis=retirement?link(RETIREMENT.sources.sgk4a,'SGK')+', '+link(RETIREMENT.sources.officialGazetteEyt,'Resmî Gazete')+' ve '+link(RETIREMENT.sources.proposal3988,'TBMM')+' tarafından yayımlanan emeklilik ve yasama belgeleri. '+link(RETIREMENT.sources.emadderPresentation,'EMADDER öneri belgesi')+' ayrı bir sivil toplum kaynağıdır.':basisText(matches,path);
  const control=retirement?'Son kayıtlı içerik / kaynak kontrolü: '+time(RETIREMENT.reviewedAt)+' · '+link('#tbmm-teklifleri','Tekliflerin durumunu inceleyin'):link('/hesaplama-metodolojisi/#test-raporu',audit.passed+'/'+audit.total+' standart 2026 bordro sınır testi')+(audit.executedAt?' · Son kayıtlı başarılı test: '+time(audit.executedAt):'');
- const documents=retirement?sourceRecords(RETIREMENT_SOURCES)+'<p>Sivil toplum kaynağı (yasa değildir): '+link(RETIREMENT.sources.emadderPresentation,'EMADDER öneri belgesi')+'</p>':sourceRecords(matches.length ? matches : GENERAL_PAYROLL_SOURCES);
+ const hist=historicalYearOf(path)&&historicalTransparency(historicalYearOf(path));
+ const documents=hist?hist.documents:retirement?sourceRecords(RETIREMENT_SOURCES)+'<p>Sivil toplum kaynağı (yasa değildir): '+link(RETIREMENT.sources.emadderPresentation,'EMADDER öneri belgesi')+'</p>':sourceRecords(matches.length ? matches : GENERAL_PAYROLL_SOURCES);
  const disclaimer=retirement?'Bu sayfa ve koşullu senaryo resmî SGK emeklilik kararı veya kişisel hak tespiti yerine geçmez.':'Bu araç resmî bordro veya vergi danışmanlığı yerine geçmez.';
  const fields=[
- ['Dayanak',basis],
+ ['Dayanak',hist?hist.basis:basis],
  ['Kontrol',control]
  ];
  const block='<section class="editorial-transparency" id="sayfa-kaynaklari" data-editorial-transparency="v1" aria-label="Yayın ve kaynak şeffaflığı"><h2>Yayın, kaynak ve kontrol bilgileri</h2>'+renderEditorialSignature()+'<dl>'+fields.map(([l,v])=>row(l,v)).join('')+'</dl><details><summary>Kaynak belgeleri</summary>'+documents+'</details><p>'+disclaimer+'</p><p>'+link('/editoryal-politika/','Editoryal politika')+' · '+link('/iletisim/','Hata veya kaynak düzeltmesi bildir')+'</p></section>';

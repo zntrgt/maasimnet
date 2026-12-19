@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { discoverableBlogPosts, hiddenBlogPosts, blogRoute } from '../content/blog-manifest.js';
 import { CONSOLIDATED_REDIRECTS, consolidatedRedirectFor } from '../src/consolidated-redirects.js';
 import { getPageMetadata, INDEXABLE_STATIC_PATHS } from '../content/site-metadata.js';
+import { THIN_NOINDEX_PATHS } from '../content/thin-content.js';
 
 const EXPECTED_HOST = 'maasim.net';
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -54,7 +55,8 @@ export async function normalizeSitemap(distDir) {
 
   const hiddenRoutes = new Set([
     ...hiddenBlogPosts.map((post) => `${SITE_ORIGIN}${blogRoute(post)}`),
-    ...Object.keys(CONSOLIDATED_REDIRECTS).map((path) => `${SITE_ORIGIN}${path}`)
+    ...Object.keys(CONSOLIDATED_REDIRECTS).map((path) => `${SITE_ORIGIN}${path}`),
+    ...[...THIN_NOINDEX_PATHS].map((path) => `${SITE_ORIGIN}${path}`)
   ]);
   xml = xml.replace(/<url>[\s\S]*?<\/url>/gi, (block) => {
     const loc = block.match(/<loc>([^<]+)<\/loc>/i)?.[1]?.trim();
