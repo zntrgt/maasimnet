@@ -1,4 +1,4 @@
-import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, rm, writeFile, readFile as readBuildFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_METADATA } from '../content/site-metadata.js';
@@ -225,6 +225,12 @@ for(const [file,name] of [
   ['pdf-lib/LICENSE.md','pdf-lib-license.txt'],
   ['web-vitals/LICENSE','web-vitals-license.txt']
 ]) await cp(join(root,'node_modules',file),join(vendor,name));
+const {build: bundle} = await import('esbuild');
+const {vars} = JSON.parse(await readBuildFile(join(root,'wrangler.jsonc'),'utf8'));
+await bundle({entryPoints:[join(root,'src/error-client.js')],bundle:true,format:'esm',minify:true,
+  define:{PUBLIC_BROWSER_DSN:JSON.stringify(vars.SENTRY_FRONTEND_DSN),__SENTRY_DEBUG__:'false',__SENTRY_TRACING__:'false'},
+  outfile:join(vendor,'error-client.js')});
+await cp(join(root,'src/error-monitor.js'),join(assetsDir,'error-monitor.js'));
 const assetRevision = await applyAssetRevision(distDir);
 const proprietaryDataBlogs = originalDataResult.enhanced + secondaryOriginalDataResult.enhanced;
 

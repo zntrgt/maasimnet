@@ -77,6 +77,10 @@ jobs:
           test "$(cat "dist/${INDEXNOW_KEY}.txt")" = "$INDEXNOW_KEY"
           echo "IndexNow doğrulama dosyası deploy çıktısına eklendi."
 
+      - name: Install Worker dependencies
+        if: ${{ github.event_name == 'workflow_run' }}
+        run: npm ci
+
       - name: Deploy Worker assets
         id: deploy
         uses: cloudflare/wrangler-action@v3
@@ -84,7 +88,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4"
-          command: deploy --config wrangler.jsonc
+          command: deploy --config wrangler.jsonc --var SENTRY_RELEASE:${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Production smoke test
         id: smoke

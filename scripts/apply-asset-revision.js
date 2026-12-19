@@ -42,6 +42,10 @@ export async function applyAssetRevision(distDir) {
 
   for (const page of pages) {
     let html = await readFile(page, 'utf8');
+    html = html.replace(/<body\b/i, '<body data-clarity-mask="true"');
+    if (html.includes('/assets/site-shell.js') && !html.includes('/assets/error-monitor.js')) {
+      html = html.replace('</head>', '<script src="/assets/error-monitor.js" defer data-cookieconsent="ignore"></script></head>');
+    }
     html = html.replace(/\b(src|href)=(["'])(\/assets\/[^"']+\.(?:js|mjs|css)(?:\?[^"']*)?)\2/gi,
       (match, attr, quote, url) => `${attr}=${quote}${reviseHtmlAssetUrl(url, token)}${quote}`);
     await writeFile(page, html, 'utf8');

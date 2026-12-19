@@ -1,5 +1,7 @@
 import { consolidatedRedirectFor } from './consolidated-redirects.js';
 
+import { reportBrowser, scheduleReport } from './error-reporting.js';
+
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT = 5;
 const rateBuckets = new Map();
@@ -195,8 +197,7 @@ async function handleContact(request, env) {
     await saveToGoogleSheets(env, payload, request);
     recordSuccessfulSubmission(ip);
     return json({ ok: true });
-  } catch (error) {
-    console.error('contact_sheet_save_failed', error?.message || error);
+  } catch {
     return json({ message: 'Mesaj şu anda kaydedilemedi. Lütfen daha sonra tekrar deneyin.' }, 502);
   }
 }
@@ -209,7 +210,7 @@ export function permanentRedirectFor(pathname) {
 
 export function canonicalRedirectFor(requestUrl) {
   const url = new URL(requestUrl);
-  if (url.pathname === '/api/contact') return null;
+  if (url.pathname === '/api/contact' || url.pathname === '/api/runtime-error') return null;
 
   const redirectPath = permanentRedirectFor(url.pathname);
   const needsCanonicalHost = url.hostname === 'www.maasim.net' || url.protocol !== 'https:';
@@ -231,14 +232,30 @@ export function canonicalRedirectFor(requestUrl) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname === '/api/contact') return handleContact(request, env);
+    if (url.pathname === '/api/runtime-error') return reportBrowser(request,env,ctx);
+    if (url.pathname === '/api/contact') {
+      try {
+        const response = await handleContact(request,env);
+        if (response.status === 502) scheduleReport(env,ctx,'ContactStorage');
+        return response;
+      } catch {
+        scheduleReport(env,ctx,'ContactRuntime');
+        return json({message:'İletişim hizmeti şu anda kullanılamıyor.'},500);
+      }
+    }
 
     const redirectUrl = canonicalRedirectFor(url.href);
     if (redirectUrl) return Response.redirect(redirectUrl, 301);
 
-    const assetResponse = await env.ASSETS.fetch(request);
-    return withSecurityHeaders(withStaticCacheHeaders(assetResponse, url.pathname));
+    try {
+      const assetResponse = await env.ASSETS.fetch(request);
+      if (assetResponse.status >= 500) scheduleReport(env,ctx,'AssetUnavailable');
+      return withSecurityHeaders(withStaticCacheHeaders(assetResponse, url.pathname));
+    } catch {
+      scheduleReport(env,ctx,'AssetRuntime');
+      return withSecurityHeaders(new Response('Sayfa şu anda yüklenemiyor.',{status:503}));
+    }
   }
 };
