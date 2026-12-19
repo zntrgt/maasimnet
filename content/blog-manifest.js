@@ -40,6 +40,10 @@ export const sourceBlogPosts = [
   { slug: 'ev-ofis-destegi-vergi', title: 'Ev-Ofis Desteği ve Vergi', cluster: 'benefits-wellbeing', generator: 'benefits', indexable: true },
   { slug: 'mental-saglik-yan-haklari-burnout', title: 'Mental Sağlık Yan Hakları ve Burnout', cluster: 'benefits-wellbeing', generator: 'benefits', indexable: true },
   { slug: 'sirket-destekli-spor-wellness', title: 'Şirket Destekli Spor ve Wellness', cluster: 'benefits-wellbeing', generator: 'benefits', indexable: true },
+  { slug: 'ocak-2027-bordrosu-neler-degisecek', title: 'Ocak 2027 Bordrosunda Ne Değişecek? Satır Satır Rehber', cluster: 'salary-2026', generator: 'deep', indexable: true, publishedAt: '2026-12-19', modifiedAt: '2026-12-19' },
+  { slug: 'asgari-ucret-zammi-brut-maaslara-etkisi', title: 'Asgari Ücret Zammı Brüt Maaşlara Nasıl Yansır?', cluster: 'salary-2026', generator: 'deep', indexable: true, publishedAt: '2026-12-19', modifiedAt: '2026-12-19' },
+  { slug: 'kidem-tazminati-alma-sartlari-istifa', title: 'Kıdem Tazminatı Alma Şartları: İstifa Eden Hangi Durumda Alır?', cluster: 'salary-2026', generator: 'deep', indexable: true, publishedAt: '2026-12-19', modifiedAt: '2026-12-19' },
+  { slug: 'rapor-parasi-ne-zaman-yatar-maastan-kesilir-mi', title: 'Rapor Parası Ne Zaman Yatar, Maaştan Kesilir mi?', cluster: 'salary-2026', generator: 'deep', indexable: true, publishedAt: '2026-12-19', modifiedAt: '2026-12-19' },
   { slug: 'yasam-evresine-gore-yan-haklar', title: 'Yaşam Evresine Göre Yan Haklar', cluster: 'benefits-wellbeing', generator: 'benefits', indexable: true }
 ];
 
