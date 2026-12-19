@@ -23,6 +23,7 @@ const conditions='9 Eylül 1999 – 30 Nisan 2008 arasında ilk kez sigortalı o
 const warning='EMADDER bir dernek önerisidir. Önerilen tarihler kesinleşmiş hak doğurmaz. Karma hizmet, borçlanma ve özel koşullarda SGK kaydınızı doğrulayın.';
 const guideTable=table('İlk girişe göre 4/a kuralları ve dernek önerisi',['Giriş','Yürürlükteki yaş kadın / erkek','Öneri yaşı kadın / erkek','Öneri günü'],EMADDER_PROPOSAL.map(r=>[r.fromYear===1999?'09.09.1999–2000':r.fromYear===2008?'01.01–30.04.2008':r.fromYear,'58 / 60',r.women+' / '+r.men,whole(r.days)]));
 import { benefitCopy } from './benefit-forms.js';
+import { TOOL_EDITORIAL } from '../content/tool-editorial.js';
 const details={
  ...benefitCopy,
  'prim-net-hesaplama':[
@@ -259,6 +260,7 @@ function generate(key,n){
   ${key==='bes-stopaj-hesaplama'?'<p>Şirket dökümünüzdeki ana paraları ve bakiyeleri ayrı girin. Tahmin, kısmi çekim yapılmamış gönüllü BES sözleşmesi içindir.</p>':''}
   ${item.body}${key==='2000-2008-emeklilik-tablosu'?guideTable:''}
   ${n?'':decisionExample(key)}
+  ${TOOL_EDITORIAL[key]?TOOL_EDITORIAL[key]():''}
   ${faq.map(([q,a])=>`<h2>${q}</h2><p>${a}</p>`).join('')}
   <h2>İlgili hesaplar</h2><p>${related}</p>
   <p>${link('emeklilik-hesaplama','Emeklilik tarihini bul')} · ${link('kidem-tazminati-hesaplama','Net kıdem ve iki çıkış tarihi')} · ${link('kademeli-emeklilik','Kademeli emeklilikte son gelişmeler')}</p>

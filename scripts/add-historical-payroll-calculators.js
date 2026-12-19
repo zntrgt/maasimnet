@@ -99,7 +99,7 @@ export function historicalParameterTable(year){
  for(const bracket of data.incomeTaxBrackets){
    const upper=bracket.upToKurus;
    const label=Number.isFinite(upper)?(previous===0?tl(upper)+'’ye kadar':tl(previous)+' üzeri – '+tl(upper)):(tl(previous)+' üzeri');
-   rows.push(['Ücret gelir vergisi: '+label,pct(bracket.ratePpm),dates,link(source.tax,'GİB '+year+' gelir vergisi tarifesi')]);
+   rows.push(['Ücret gelir vergisi: '+label,pct(bracket.ratePpm),dates,link(source.tax,'GİB '+year+' ücret geliri rehberi (tarife)')]);
    previous=upper;
  }
  rows.push(['Ücret damga vergisi (istisna öncesi)','Binde '+(rates.stampTaxPpm/1000).toLocaleString('tr-TR'),dates,link(source.stamp,'GİB Damga Vergisi Kanunu (1) sayılı tablo')]);

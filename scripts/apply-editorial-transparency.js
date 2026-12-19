@@ -79,7 +79,7 @@ export function historicalTransparency(year){
  const src=getHistoricalParameterSources(year);
  const pek=src.pek.map(p=>link(p.url,'SGK '+p.number+' genelgesi')+' (belgenin üçüncü taraf kopyası)');
  const basis=link(src.wage,'ÇSGB')+', '+link(src.tax,'GİB')+' ve SGK tarafından yayımlanan '+year+' yılı asgari ücret, ücret vergisi tarifesi ve prime esas kazanç belgeleri.';
- const documents='<ul><li><strong>Çalışma ve Sosyal Güvenlik Bakanlığı</strong> — '+link(src.wage,'Yıllar itibarıyla asgari ücret')+'</li><li><strong>Gelir İdaresi Başkanlığı</strong> — '+link(src.tax,year+' gelir vergisi tarifesi')+'</li>'+pek.map(x=>'<li><strong>Sosyal Güvenlik Kurumu</strong> — '+x+'</li>').join('')+'</ul>';
+ const documents='<ul><li><strong>Çalışma ve Sosyal Güvenlik Bakanlığı</strong> — '+link(src.wage,'Yıllar itibarıyla asgari ücret')+'</li><li><strong>Gelir İdaresi Başkanlığı</strong> — '+link(src.tax,year+' ücret geliri rehberi ve tarifesi')+'</li>'+pek.map(x=>'<li><strong>Sosyal Güvenlik Kurumu</strong> — '+x+'</li>').join('')+'</ul>';
  return {basis,documents};
 }
 export function addTransparencyBlock(html,path,audit=readPublishedPayrollAudit()){
