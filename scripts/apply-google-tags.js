@@ -68,6 +68,13 @@ const googleTagLoader = `<script data-cookieconsent="ignore" ${GOOGLE_TAG_MARKER
     const pageLocation = window.__maasimCalculationLocation?.pageLocation;
     window.gtag('config', measurementId, { send_page_view: true, ...(pageLocation ? { page_location: pageLocation } : {}) });
     loadExternalScript('maasim-ga4-script', 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId));
+    // Keep GA4 and Clarity site-managed. Never repeat gtag('js') or expose shared inputs.
+    if (window.location.search || window.location.hash) return;
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    loadExternalScript('maasim-gtm-script', 'https://www.googletagmanager.com/gtm.js?id=GTM-WNGD293X', {
+      'data-cookieconsent': 'statistics',
+      referrerpolicy: 'no-referrer'
+    });
   };
 
   let resultReady = false;
