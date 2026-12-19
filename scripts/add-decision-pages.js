@@ -9,11 +9,13 @@ import {calculatePayrollYear,summarizePayroll} from '../src/payroll-engine.js';
 import {decisionExample} from '../content/decision-examples.js';
 import {forms} from './decision-forms.js';
 import {style} from './add-planning-tools.js';
+import {SALARY_EDITORIAL,SALARY_FAQ} from '../content/salary-editorial.js';
 
 const fmt=k=>(k/100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const whole=n=>n.toLocaleString('tr-TR');
 const link=(key,text)=>`<a href="/${key}/">${text||tools[key]||guides[key]}</a>`;
 const links=keys=>keys.map(k=>link(k)).join(' · ');
+const neighborSalaryLinks=n=>{const l=[...salaries,100000].sort((a,b)=>a-b),i=l.indexOf(n);return [l[i-1],l[i+1]].filter(Boolean).map(m=>link(salaryPath(m),whole(m)+' TL brüt')).join(' · ')+' · '+link('hesaplama-araclari','Tüm maaş seviyeleri');};
 const salaryLinks=[...salaries,100000].sort((a,b)=>a-b).map(n=>link(salaryPath(n),whole(n)+' TL')).join(' · ');
 const table=(caption,cols,rows)=>`<div class="decision-scroll" role="region" aria-label="${caption}" tabindex="0"><table><caption>${caption}</caption><thead><tr>${cols.map(c=>`<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${rows.map(([k,...v])=>`<tr><th scope="row">${k}</th>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const budgetNote='Gider ve birikim yıllık oranlardan aylık bileşik olarak hesaplanır. Her ay önce getiri, sonra gelir ve gider işlenir. Gelir sabit kalır. Kısmi ay yukarı yuvarlanır. Karşılanamayan giderler borç faizi olmadan ayrı toplanır. Yalnız kullanılabilir birikimi girin.';
@@ -131,6 +133,36 @@ function salaryCase(n,rows,sum,ceiling){
 // Maaş seviyesine özgü profil: kesinti dağılımı, işveren maliyeti ve bir sonraki seviyeye geçişin nete yansıması.
 const pct1=x=>'%'+(Math.round(x*1000)/10).toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const add=(rows,key)=>rows.reduce((t,r)=>t+r[key],0);
+const tlf=k=>fmt(Math.round(k));
+const MONTHS_TR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+export function salaryContext(n,rows,sum){
+  const P=data.payroll,base=n*100,ceiling=P.sgkCeilingKurus;
+  const sumOf=k=>rows.reduce((t,r)=>t+r[k],0);
+  const tax=sumOf('payableIncomeTaxKurus'),stamp=sumOf('payableStampTaxKurus');
+  const ex=sumOf('minimumWageIncomeTaxExemptionKurus')+sumOf('minimumWageStampTaxExemptionKurus');
+  const sgk=sumOf('employeeSgkKurus')+sumOf('employeeUnemploymentKurus');
+  const extraNet=(month)=>{const extra=Array(12).fill(0);extra[month]=Math.round(base/225*1.5*10);const r2=calculatePayrollYear({baseGrossKurusByMonth:Array(12).fill(base),extraGrossKurusByMonth:extra});return r2[month].netKurus-rows[month].netKurus;};
+  const unempCap=Math.round(P.minimumGrossKurus*data.publishedData.unemployment.monthlyGrossCapRatePpm/1e6);
+  const unempNet=unempCap-Math.round(unempCap*P.stampTaxRatePpm/1e6);
+  const brackets=P.incomeTaxBrackets,beyan=brackets[3].upToKurus,beyan2=brackets[1].upToKurus;
+  const kidem=data.publishedData.severanceCeiling.secondHalfKurus;
+  const oks=Math.round(Math.min(base,ceiling)*0.03);
+  const pctTr=x=>(Math.round(x*10)/10).toLocaleString('tr-TR');
+  return {
+    minGross:tlf(P.minimumGrossKurus),multiple:(base/P.minimumGrossKurus).toLocaleString('tr-TR',{maximumFractionDigits:1}),
+    jan:tlf(rows[0].netKurus),dec:tlf(rows[11].netKurus),janDecGap:tlf(rows[0].netKurus-rows[11].netKurus),
+    avg:tlf(sum.averageNetKurus),low:tlf(sum.lowestNetRow.netKurus),lowMonth:MONTHS_TR[sum.lowestNetRow.month],yr:tlf(sum.annualNetKurus),
+    tax:tlf(tax),taxStamp:tlf(tax+stamp),taxWithoutEx:tlf(tax+stamp+ex),ex:tlf(ex),exMonthly:tlf(ex/12),exShareOfNet:pctTr(ex/sum.annualNetKurus*100),
+    sgk:tlf(sgk),sgkShare:pctTr(sgk/sum.annualGrossKurus*100),emp:tlf(sum.averageEmployerCostKurus),empOver:pctTr((sum.averageEmployerCostKurus/base-1)*100),
+    kidem:tlf(kidem),kidem5:tlf(kidem*5),kidemGap5:tlf(base*5-kidem*5),ihbar8:tlf(base/30*56),
+    unempCap:tlf(unempCap),unempShare:Math.round(unempNet/sum.averageNetKurus*100),unempGap:tlf(sum.averageNetKurus*0.8-unempNet),
+    hour:tlf(base/225),otHour:tlf(base/225*1.5),ot10:tlf(base/225*1.5*10),ot10netLate:tlf(extraNet(10)),ot10netEarly:tlf(extraNet(1)),
+    ceiling:tlf(ceiling),overCeiling:tlf(base-ceiling),sgkSaving:tlf(Math.max(0,base-ceiling)*0.15),
+    oks:tlf(oks),oksYear:tlf(oks*12),avgAfterOks:tlf(sum.averageNetKurus-oks),stateRate:data.publishedData.bes.stateContributionRatePpm/1e4,
+    card2:tlf(sum.averageNetKurus*2),card4:tlf(sum.averageNetKurus*4),cardDiff:tlf((rows[0].netKurus-rows[11].netKurus)*4),
+    beyan:tlf(beyan),beyan2:tlf(beyan2),yearGross:tlf(base*12),beyanRoom:tlf(beyan-base*12)
+  };
+}
 export function salaryProfile(n){
   const ladder=[...salaries,100000].sort((a,b)=>a-b);
   const yearOf=m=>calculatePayrollYear({baseGrossKurusByMonth:Array(12).fill(m*100)});
@@ -153,12 +185,7 @@ export function salaryProfile(n){
   const move=up
     ?`${whole(n)} TL'den ${whole(other)} TL brüte çıkmak yılda ${fmt(grossDiff)} TL ek brüt demektir. Bunun ${fmt(netDiff)} TL'si, yani ${pct1(keep)} kadarı nete yansır.`
     :`${whole(other)} TL'den ${whole(n)} TL brüte çıkmak yılda ${fmt(grossDiff)} TL ek brüt demektir. Bunun ${fmt(netDiff)} TL'si, yani ${pct1(keep)} kadarı nete yansır.`;
-  return `<section data-salary-profile="v1"><h2>${whole(n)} TL brüt maaşın kesinti ve maliyet profili</h2>
-  <p>${whole(n)} TL, 2026 brüt asgari ücretin yaklaşık ${multiple.toLocaleString('tr-TR',{maximumFractionDigits:1})} katıdır. Yıl boyunca brütün ${pct1((gross-sum.annualNetKurus)/gross)} kadarı kesintiye gider. ${lead}${cappedNote}</p>
-  ${table(whole(n)+' TL brüt için yıllık kesinti dağılımı (TL)',['Kalem','Yıllık tutar','Brüte oranı'],[['SGK ve işsizlik primi (çalışan)',fmt(sgk),pct1(sgk/gross)],['Gelir vergisi (istisna sonrası)',fmt(tax),pct1(tax/gross)],['Damga vergisi (istisna sonrası)',fmt(stamp),pct1(stamp/gross)],['Yıllık net',fmt(sum.annualNetKurus),pct1(sum.annualNetKurus/gross)]])}
-  <p>Yıl içinde ulaşılan en yüksek gelir vergisi dilimi %${top/10000}; bu dilime ${months[topMonth.month]} ayında girilir.</p>
-  <h3>İşverene maliyeti</h3><p>2 puan SGK indirimi uygulanan bir işveren için yıllık maliyet ${fmt(sum.annualEmployerCostKurus)} TL, aylık ortalama ${fmt(sum.averageEmployerCostKurus)} TL'dir. Çalışanın eline geçen her 100 TL net için işveren yaklaşık ${per100} TL öder. ${link('isveren-maliyeti-hesaplama','Farklı teşvikle işveren maliyetini hesapla')}</p>
-  <h3>Zam görüşmesi için: ${up?'bir sonraki':'bir önceki'} seviyeyle fark</h3><p>${move} Gerisi gelir vergisi, prim ve damga vergisine gider. Teklif karşılaştırırken brüt farka değil, bu net farka bakın.</p></section>`;
+  return `<section data-salary-profile="v1">${table(whole(n)+' TL brüt için yıllık kesinti dağılımı (TL)',['Kalem','Yıllık tutar','Brüte oranı'],[['SGK ve işsizlik primi (çalışan)',fmt(sgk),pct1(sgk/gross)],['Gelir vergisi (istisna sonrası)',fmt(tax),pct1(tax/gross)],['Damga vergisi (istisna sonrası)',fmt(stamp),pct1(stamp/gross)],['Yıllık net',fmt(sum.annualNetKurus),pct1(sum.annualNetKurus/gross)]])}${SALARY_EDITORIAL[n](salaryContext(n,rows,sum))}</section>`;
 }
 
 function salary(n){
@@ -179,14 +206,10 @@ function salary(n){
   const body=`<p>Tek işveren, 12 tam ay, standart çalışan, sıfır başlangıç matrahı, ek ödemesiz ve indirimsiz 2026 bordrosu. Ortalama aylık net <strong>${fmt(sum.averageNetKurus)} TL</strong>.</p>
   <a class="decision-action" data-calculation-cta="v1" href="/?brut=${n}#hesaplayici">${whole(n)} TL ile bordroyu aç</a>
   ${salaryCase(n,rows,sum,ceiling)}
-  <h2>${whole(n)} TL brütle ilk altı ayın bütçesi yıl sonuna yeter mi?</h2>
-  <p>Ocak–haziran net toplamı ${fmt(firstHalf)} TL, temmuz–aralık toplamı ${fmt(secondHalf)} TL. İlk altı ayın ortalama neti kadar harcarsanız ikinci yarıda ayda ortalama ${fmt(Math.abs(monthlyGap))} TL ${monthlyGap>0?'açık oluşur':'fazla kalır'}. Bu karşılaştırma fiyat artışı veya ara zam içermez.</p>
-  <p>Yıllık ortalamayı harcama sınırı alırsanız ${months[lowest.month]} ayında bu tutarı karşılamak için ${fmt(sum.averageNetKurus-lowest.netKurus)} TL ek kaynak gerekir. Düzenli ödemelerinizi planlarken o ayın satırını ayrıca inceleyin.</p>
   ${salaryProfile(n)}
   ${table('2026 aylık bordro (TL)',['Ay','Net ücret','SGK matrahı','Kümülatif vergi matrahı','Gelir vergisi','Dilim'],rows.map(r=>[months[r.month],fmt(r.netKurus),fmt(r.sgkBaseKurus),fmt(r.cumulativeTaxBaseKurus),fmt(r.payableIncomeTaxKurus),bracket(r)]))}
-  <h2>Hangi aylarda üst dilime geçilir?</h2><p>${transitions.join(', ')}. Yüksek oran yalnız o dilime giren kısma uygulanır. Aylık vergi istisnası da net tutarı etkiler.</p>
-  <h2>Haziranda 50.000 TL prim alırsam ne olur?</h2><p>Haziran neti ${fmt(example.after[5].netKurus)} TL olur. Ödeme ayındaki net fark ${fmt(example.changes[5])} TL, yıl toplamındaki fark ${fmt(example.annual)} TL’dir. ${link('prim-net-hesaplama','Başka bir ödeme ayını dene')}</p>`;
-  return {name,intro,body,faq:[['En düşük net kaç TL?',`${months[lowest.month]} ayında ${fmt(lowest.netKurus)} TL. Eşit tutarlarda ilk ay gösterilir.`],['SGK tavanı aşılır mı?',`Aylık ücret 2026 tavanının ${fmt(delta)} TL ${base>ceiling?'üzerinde':'altında'}. Primsiz aylık SGK matrahı ${fmt(rows[0].sgkBaseKurus)} TL’dir.`]]};
+`;
+  return {name,intro,body,faq:SALARY_FAQ[n](salaryContext(n,rows,sum))};
 }
 const css=`<style>
 .decision{width:min(910px,92%);margin:32px auto 72px;line-height:1.68;font-family:system-ui,sans-serif;overflow-wrap:anywhere}
@@ -223,7 +246,7 @@ function generate(key,n){
   ];
   if(isTool) graph.push({'@type':'WebApplication','@id':url+'#app',name,url,operatingSystem:'Web',applicationCategory:'FinanceApplication',publisher:{'@id':'https://maasim.net/#organization'}});
   const src=key==='bes-hesaplama'?'planning-ui':'decision-ui';
-  const related=n?salaryLinks+'<br>'+link('maas-teklifi-karsilastirma','İki maaş teklifini karşılaştır'):links(Object.keys(tools).filter(k=>k!==key));
+  const related=n?neighborSalaryLinks(n)+'<br>'+link('maas-teklifi-karsilastirma','İki maaş teklifini karşılaştır'):links(Object.keys(tools).filter(k=>k!==key));
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${name} | Maaşım.net</title><meta name="description" content="${item.intro}"><link rel="canonical" href="${url}">
   ${style}${css}<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph})}</script>
