@@ -125,7 +125,11 @@ async function deliver(env, data) {
     }),
     transport: options => createTransport(options,async ({body}) => {
       const res = await fetch(options.url,{method:'POST',body,redirect:'error',
-        headers:{'content-type':'application/x-sentry-envelope'}});
+        headers:{
+          'content-type':'application/x-sentry-envelope',
+          // Explicitly suppress inherited visitor address headers on external subrequests.
+          'cf-connecting-ip':'0.0.0.0','x-real-ip':'0.0.0.0','x-forwarded-for':'0.0.0.0'
+        }});
       return {statusCode:res.status};
     })
   });

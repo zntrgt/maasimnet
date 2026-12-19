@@ -25,7 +25,9 @@ test('only scrubbed issue data reaches the server transport',async t=>{
  const jobs=[],sent=[];
  const env={SENTRY_ENVIRONMENT:'production',SENTRY_RELEASE:'12345678abcd',
    SENTRY_FRONTEND_DSN:'https://abc@example.invalid/1',SENTRY_WORKER_DSN:'https://abc@example.invalid/2'};
- t.mock.method(globalThis,'fetch',async (_,opts)=>{sent.push(String(opts.body));return new Response('{}')});
+ t.mock.method(globalThis,'fetch',async (_,opts)=>{for (const key of ['cf-connecting-ip','x-real-ip','x-forwarded-for']) assert.equal(opts.headers[key],'0.0.0.0');
+   sent.push(String(opts.body));
+   return new Response('{}')});
  const ctx={waitUntil:p=>jobs.push(p)};
  scheduleReport(env,ctx,{...clean,extra:'SECRET',user:{email:'SECRET'}});
  scheduleReport(env,ctx,'ContactStorage');
