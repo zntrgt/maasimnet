@@ -12,3 +12,8 @@ test('Wrangler production config uses a Worker entry point and static assets bin
   assert.equal(config.assets.binding, 'ASSETS');
   assert.match(workerSource, /env\.ASSETS\.fetch\(request\)/);
 });
+
+test('HTML pages run through the Worker so TCF can follow the visitor region', () => {
+  assert.deepEqual(config.assets.run_worker_first, ['/*', '!/assets/*']);
+  assert.match(workerSource, /needsTcf\(request\.cf\?\.country\)/);
+});

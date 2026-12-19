@@ -1,6 +1,7 @@
 import { consolidatedRedirectFor } from './consolidated-redirects.js';
 
 import { reportBrowser, scheduleReport } from './error-reporting.js';
+import { needsTcf, withoutTcf, isHtmlResponse } from './consent-region.js';
 
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT = 5;
@@ -231,6 +232,12 @@ export function canonicalRedirectFor(requestUrl) {
   return target.href;
 }
 
+function isPageRequest(request, url) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return false;
+  if (url.hostname !== 'maasim.net' || url.protocol !== 'https:') return false;
+  return url.pathname === '/' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -243,6 +250,21 @@ export default {
       } catch {
         scheduleReport(env,ctx,'ContactRuntime');
         return json({message:'İletişim hizmeti şu anda kullanılamıyor.'},500);
+      }
+    }
+
+    // HTML pages run through the Worker first (run_worker_first) so the consent
+    // framework can follow the visitor's country. Existing pages keep their
+    // asset-first behaviour; anything else falls through to the original flow.
+    if (isPageRequest(request, url)) {
+      try {
+        const page = await env.ASSETS.fetch(request);
+        if (isHtmlResponse(page)) {
+          const regional = needsTcf(request.cf?.country) ? page : withoutTcf(page);
+          return withSecurityHeaders(withStaticCacheHeaders(regional, url.pathname));
+        }
+      } catch {
+        // fall through to the original flow
       }
     }
 
