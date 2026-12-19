@@ -7,5 +7,23 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS"
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "ratelimits": [
+    {
+      "name": "ERROR_LIMIT",
+      "namespace_id": "8201",
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
+    }
+  ],
+  "vars": {
+    "SENTRY_ENVIRONMENT": "production",
+    "SENTRY_FRONTEND_DSN": "https://5c070cd16ea52110af9caab3a2aa9e78@o4512623876440064.ingest.de.sentry.io/4512623920808016",
+    "SENTRY_WORKER_DSN": "https://ef19441bc05a0b89596cb12e031de3e8@o4512623876440064.ingest.de.sentry.io/4512623920808017"
   }
 }

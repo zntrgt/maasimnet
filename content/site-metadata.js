@@ -59,7 +59,7 @@ const PAGE_OVERRIDES = Object.freeze({
   '/hesaplama-metodolojisi/': Object.freeze({ publishedAt: '2026-07-29', modifiedAt: '2026-12-07' }),
   '/test-raporu/': Object.freeze({ publishedAt: '2026-08-01', modifiedAt: '2026-08-01' }),
   '/iletisim/': Object.freeze({ modifiedAt: '2026-12-18' }),
-  '/gizlilik/': Object.freeze({ modifiedAt: '2026-12-18'}),
+  '/gizlilik/': Object.freeze({ modifiedAt: '2026-12-19'}),
   '/cerez-politikasi/': Object.freeze({ modifiedAt: '2026-12-14' }),
   '/hakkimizda/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-06' }),
   '/editoryal-politika/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-06' }),
