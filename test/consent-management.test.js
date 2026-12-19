@@ -44,6 +44,11 @@ test('Cookiebot vendor restrictions, Turkish culture, TCF, Consent Mode and decl
     assert.match(html, /ads_data_redaction', true/);
     assert.match(html, /href="\/cerez-politikasi\/">Çerez Politikası/);
     assert.match(html, /data-cookiebot-renew>Çerez Tercihleri/);
+    assert.match(html, /<style data-cookiebot-mobile-compact>[\s\S]*@media \(max-width:600px\)/);
+    assert.match(html, /CybotCookiebotDialogPoweredbyCybot/);
+    assert.match(html, /CybotCookiebotDialogBodyEdgeMoreDetails\{display:none!important\}/);
+    assert.match(html, /CybotCookiebotDialogBodyButtonDecline\{order:1\}/);
+    assert.equal(html.match(/data-cookiebot-mobile-compact/g).length, 1);
     assert.doesNotMatch(html, /consent-manager\.(?:js|css)/);
     assert.doesNotMatch(html, /data-maasim-consent-bootstrap/);
 
