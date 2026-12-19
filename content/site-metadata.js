@@ -1,4 +1,4 @@
-import { decisionPaths, extraTools } from './decision-pages.js';
+import { decisionPaths, extraTools, salaries, salaryPath } from './decision-pages.js';
 import { THIN_NOINDEX_PATHS } from './thin-content.js';
 import { DATA_2027, PARAMETERS_2027 } from '../src/data-2027.js';
 import { DATA_2026 } from '../src/data-2026.js';
@@ -24,6 +24,7 @@ export const SITE_METADATA = Object.freeze({
 // Stil, footer, ortak bileşen ve build tarihi tek başına modifiedAt değişikliğine neden olmaz.
 const PAGE_OVERRIDES = Object.freeze({
   ...Object.fromEntries(decisionPaths.map(path => [path, Object.freeze({publishedAt:'2026-12-12',modifiedAt: '2026-12-18'})])),
+  ...Object.fromEntries(salaries.map(n => ['/'+salaryPath(n)+'/', Object.freeze({publishedAt:'2026-12-12',modifiedAt: '2026-12-19'})])),
   '/senaryolar/': Object.freeze({ modifiedAt: '2026-11-25' }),
   '/temmuz-zam-senaryosu/': Object.freeze({ modifiedAt: '2026-11-25' }),
   '/gunluk-ucret-hesaplama/': Object.freeze({ publishedAt: '2026-11-25', modifiedAt: '2026-11-25', reviewedAt: '2026-11-25' }),

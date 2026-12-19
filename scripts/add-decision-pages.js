@@ -128,6 +128,39 @@ function salaryCase(n,rows,sum,ceiling){
   throw new Error('Eksik maaş örneği: '+n);
 }
 
+// Maaş seviyesine özgü profil: kesinti dağılımı, işveren maliyeti ve bir sonraki seviyeye geçişin nete yansıması.
+const pct1=x=>'%'+(Math.round(x*1000)/10).toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const add=(rows,key)=>rows.reduce((t,r)=>t+r[key],0);
+export function salaryProfile(n){
+  const ladder=[...salaries,100000].sort((a,b)=>a-b);
+  const yearOf=m=>calculatePayrollYear({baseGrossKurusByMonth:Array(12).fill(m*100)});
+  const rows=yearOf(n),sum=summarizePayroll(rows);
+  const gross=sum.annualGrossKurus;
+  const sgk=add(rows,'employeeSgkKurus')+add(rows,'employeeUnemploymentKurus');
+  const tax=add(rows,'payableIncomeTaxKurus'),stamp=add(rows,'payableStampTaxKurus');
+  const top=rows.reduce((m,r)=>Math.max(m,r.incomeTaxRatesPpm.at(-1)),0);
+  const topMonth=rows.find(r=>r.incomeTaxRatesPpm.at(-1)===top);
+  const multiple=n*100/data.payroll.minimumGrossKurus;
+  const per100=Math.round(sum.annualEmployerCostKurus/sum.annualNetKurus*100);
+  const i=ladder.indexOf(n),up=i<ladder.length-1,other=up?ladder[i+1]:ladder[i-1];
+  const o=summarizePayroll(yearOf(other));
+  const grossDiff=Math.abs(o.annualGrossKurus-gross),netDiff=Math.abs(o.annualNetKurus-sum.annualNetKurus);
+  const keep=netDiff/grossDiff;
+  const capped=n*100>data.payroll.sgkCeilingKurus;
+  const taxShare=tax/(sgk+tax+stamp);
+  const lead=taxShare>=0.5?'Bu seviyede kesintilerin çoğunu gelir vergisi oluşturur.':'Bu seviyede kesintilerin büyük kısmı SGK ve işsizlik primidir; asgari ücret istisnası gelir vergisinin etkisini sınırlar.';
+  const cappedNote=capped?` Brüt ücret SGK tavanını aştığı için tavanın üzerindeki kısma prim kesilmez; bu yüzden SGK payı ${pct1(sgk/gross)} ile %15'in altında kalır.`:'';
+  const move=up
+    ?`${whole(n)} TL'den ${whole(other)} TL brüte çıkmak yılda ${fmt(grossDiff)} TL ek brüt demektir. Bunun ${fmt(netDiff)} TL'si, yani ${pct1(keep)} kadarı nete yansır.`
+    :`${whole(other)} TL'den ${whole(n)} TL brüte çıkmak yılda ${fmt(grossDiff)} TL ek brüt demektir. Bunun ${fmt(netDiff)} TL'si, yani ${pct1(keep)} kadarı nete yansır.`;
+  return `<section data-salary-profile="v1"><h2>${whole(n)} TL brüt maaşın kesinti ve maliyet profili</h2>
+  <p>${whole(n)} TL, 2026 brüt asgari ücretin yaklaşık ${multiple.toLocaleString('tr-TR',{maximumFractionDigits:1})} katıdır. Yıl boyunca brütün ${pct1((gross-sum.annualNetKurus)/gross)} kadarı kesintiye gider. ${lead}${cappedNote}</p>
+  ${table(whole(n)+' TL brüt için yıllık kesinti dağılımı (TL)',['Kalem','Yıllık tutar','Brüte oranı'],[['SGK ve işsizlik primi (çalışan)',fmt(sgk),pct1(sgk/gross)],['Gelir vergisi (istisna sonrası)',fmt(tax),pct1(tax/gross)],['Damga vergisi (istisna sonrası)',fmt(stamp),pct1(stamp/gross)],['Yıllık net',fmt(sum.annualNetKurus),pct1(sum.annualNetKurus/gross)]])}
+  <p>Yıl içinde ulaşılan en yüksek gelir vergisi dilimi %${top/10000}; bu dilime ${months[topMonth.month]} ayında girilir.</p>
+  <h3>İşverene maliyeti</h3><p>2 puan SGK indirimi uygulanan bir işveren için yıllık maliyet ${fmt(sum.annualEmployerCostKurus)} TL, aylık ortalama ${fmt(sum.averageEmployerCostKurus)} TL'dir. Çalışanın eline geçen her 100 TL net için işveren yaklaşık ${per100} TL öder. ${link('isveren-maliyeti-hesaplama','Farklı teşvikle işveren maliyetini hesapla')}</p>
+  <h3>Zam görüşmesi için: ${up?'bir sonraki':'bir önceki'} seviyeyle fark</h3><p>${move} Gerisi gelir vergisi, prim ve damga vergisine gider. Teklif karşılaştırırken brüt farka değil, bu net farka bakın.</p></section>`;
+}
+
 function salary(n){
   const base=n*100;
   const rows=calculatePayrollYear({baseGrossKurusByMonth:Array(12).fill(base)});
@@ -149,6 +182,7 @@ function salary(n){
   <h2>${whole(n)} TL brütle ilk altı ayın bütçesi yıl sonuna yeter mi?</h2>
   <p>Ocak–haziran net toplamı ${fmt(firstHalf)} TL, temmuz–aralık toplamı ${fmt(secondHalf)} TL. İlk altı ayın ortalama neti kadar harcarsanız ikinci yarıda ayda ortalama ${fmt(Math.abs(monthlyGap))} TL ${monthlyGap>0?'açık oluşur':'fazla kalır'}. Bu karşılaştırma fiyat artışı veya ara zam içermez.</p>
   <p>Yıllık ortalamayı harcama sınırı alırsanız ${months[lowest.month]} ayında bu tutarı karşılamak için ${fmt(sum.averageNetKurus-lowest.netKurus)} TL ek kaynak gerekir. Düzenli ödemelerinizi planlarken o ayın satırını ayrıca inceleyin.</p>
+  ${salaryProfile(n)}
   ${table('2026 aylık bordro (TL)',['Ay','Net ücret','SGK matrahı','Kümülatif vergi matrahı','Gelir vergisi','Dilim'],rows.map(r=>[months[r.month],fmt(r.netKurus),fmt(r.sgkBaseKurus),fmt(r.cumulativeTaxBaseKurus),fmt(r.payableIncomeTaxKurus),bracket(r)]))}
   <h2>Hangi aylarda üst dilime geçilir?</h2><p>${transitions.join(', ')}. Yüksek oran yalnız o dilime giren kısma uygulanır. Aylık vergi istisnası da net tutarı etkiler.</p>
   <h2>Haziranda 50.000 TL prim alırsam ne olur?</h2><p>Haziran neti ${fmt(example.after[5].netKurus)} TL olur. Ödeme ayındaki net fark ${fmt(example.changes[5])} TL, yıl toplamındaki fark ${fmt(example.annual)} TL’dir. ${link('prim-net-hesaplama','Başka bir ödeme ayını dene')}</p>`;
