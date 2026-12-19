@@ -10,7 +10,11 @@ const seenDescriptions = new Map();
 const originalDataSlugs = new Set([
   '2026-maas-vergi-dilimleri',
   'netten-brute-maas-neden-aylik-degisir',
-  'is-teklifinin-yillik-degeri'
+  'is-teklifinin-yillik-degeri',
+  'ocak-2027-bordrosu-neler-degisecek',
+  'asgari-ucret-zammi-brut-maaslara-etkisi',
+  'kidem-tazminati-alma-sartlari-istifa',
+  'rapor-parasi-ne-zaman-yatar-maastan-kesilir-mi'
 ]);
 const editorialImages = new Map(indexCardImageAssignments.filter(p=>!consolidatedBlogSlugs.has(p.slug)||p.slug==='2026-yemek-karti-istisnasi').map(({slug,asset})=>[slug==='2026-yemek-karti-istisnasi'?'yan-haklar-ve-vergi':slug,asset]));
 

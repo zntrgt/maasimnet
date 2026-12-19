@@ -5,6 +5,7 @@ import { addFinancialHealthBlog } from './add-financial-health-blog.js';
 import { addCoreBlogCluster } from './add-core-blog-cluster.js';
 import { addBenefitsBlogCluster } from './add-benefits-blog-cluster.js';
 import { addSalaryNegotiationBlog } from './add-salary-negotiation-blog.js';
+import { addDeepGuideBlogs } from './add-deep-guide-blogs.js';
 import { ensureBlogIndex } from './ensure-blog-index.js';
 import { ensureBlogBreadcrumbSchema } from './ensure-blog-breadcrumb-schema.js';
 import { applyBlogImages } from './apply-blog-images.js';
@@ -22,6 +23,7 @@ export async function renderBlog(dist) {
   await addCoreBlogCluster(dist);
   await addBenefitsBlogCluster(dist);
   await addSalaryNegotiationBlog(dist);
+  await addDeepGuideBlogs(dist);
 
   await renderEmployeeGuides(dist);
   await ensureBlogIndex(dist);

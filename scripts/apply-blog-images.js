@@ -1,5 +1,6 @@
 import { employeeGuides } from '../content/employee-guides.js';
 import { employeeGuideImage } from '../content/employee-guide-images.js';
+import { deepGuideSlugs, deepGuideChartAsset } from './add-deep-guide-blogs.js';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -113,7 +114,19 @@ export const blogImageAssignments = Object.freeze([
     asset: 'yasam-evresine-gore-yan-haklar-editorial.webp',
     alt: 'Aile yaşam evresine göre yan hak seçeneklerini değerlendiren Türk çalışan ve çocuğu',
     encoded: true
-  }
+  },
+  ...deepGuideSlugs.map((slug) => ({
+    slug,
+    asset: deepGuideChartAsset(slug),
+    alt: {
+      'ocak-2027-bordrosu-neler-degisecek': 'Aralık 2026 ile Ocak 2027 arasında aynı brüt maaşın net karşılığını gösteren hesap grafiği',
+      'asgari-ucret-zammi-brut-maaslara-etkisi': 'Asgari ücret senaryolarına göre 100.000 TL brüt maaşın Ocak 2027 netini gösteren hesap grafiği',
+      'kidem-tazminati-alma-sartlari-istifa': 'Kıdem süresine göre brüt kıdem tazminatı tutarlarını gösteren hesap grafiği',
+      'rapor-parasi-ne-zaman-yatar-maastan-kesilir-mi': 'Raporlu ayda maaş neti ve SGK ödeneği toplamını gösteren hesap grafiği'
+    }[slug],
+    width: 1200,
+    height: 675
+  }))
 ]);
 
 export const indexCardImageAssignments = Object.freeze(blogImageAssignments.filter((post) => {

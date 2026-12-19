@@ -35,7 +35,7 @@ const PAGE_OVERRIDES = Object.freeze({
   '/2027-maas-hesaplama/': Object.freeze({ publishedAt: '2026-07-30', modifiedAt: DATA_2027.checkedAt > '2026-11-26' ? DATA_2027.checkedAt : '2026-11-26', reviewedAt: DATA_2027.checkedAt }),
   '/veriler/': Object.freeze({ publishedAt: '2026-11-25', modifiedAt: DATA_2027.checkedAt }),
   '/veriler/2027/': Object.freeze({ publishedAt: '2026-11-25', modifiedAt: DATA_2027.checkedAt, reviewedAt: DATA_2027.checkedAt }),
-  '/blog/': Object.freeze({ modifiedAt: '2026-12-05' }),
+  '/blog/': Object.freeze({ modifiedAt: '2026-12-19' }),
   // Veri sayfası birleştirmesi: resmî değer bloğu ve Dataset şeması bu sayfalara taşındı.
   '/blog/2026-maas-vergi-dilimleri/': Object.freeze({ modifiedAt: '2026-11-25' }),
   // Rehber birleştirmesi: 95 şablon rehberin cevapları bu sayfalara taşındı.
@@ -54,6 +54,10 @@ const PAGE_OVERRIDES = Object.freeze({
   '/is-degisikligi-vergi-matrahi/': Object.freeze({ modifiedAt: '2026-12-05' }),
   '/blog/yan-haklar-ve-vergi/': Object.freeze({ publishedAt: '2026-12-05', modifiedAt: '2026-12-12', reviewedAt: DATA_2026.checkedAt }),
   '/blog/100000-tl-brut-maas-neti-2026/': Object.freeze({ modifiedAt: '2026-09-17' }),
+  '/blog/ocak-2027-bordrosu-neler-degisecek/': Object.freeze({ publishedAt: '2026-12-19', modifiedAt: '2026-12-19', reviewedAt: '2026-12-19' }),
+  '/blog/asgari-ucret-zammi-brut-maaslara-etkisi/': Object.freeze({ publishedAt: '2026-12-19', modifiedAt: '2026-12-19', reviewedAt: '2026-12-19' }),
+  '/blog/kidem-tazminati-alma-sartlari-istifa/': Object.freeze({ publishedAt: '2026-12-19', modifiedAt: '2026-12-19', reviewedAt: '2026-12-19' }),
+  '/blog/rapor-parasi-ne-zaman-yatar-maastan-kesilir-mi/': Object.freeze({ publishedAt: '2026-12-19', modifiedAt: '2026-12-19', reviewedAt: '2026-12-19' }),
   '/': Object.freeze({ publishedAt: '2026-07-29', modifiedAt: '2026-12-12' }),
   '/hesaplama-araclari/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-12' }),
   '/kademeli-emeklilik/': Object.freeze({ publishedAt: '2026-09-18', modifiedAt: '2026-12-19' }),

@@ -3,11 +3,12 @@ import { join } from 'node:path';
 import { sourceIndexableBlogPosts, sourceDiscoverableBlogPosts, blogOutputPath, blogRoute } from '../content/blog-manifest.js';
 import { blogQualityContent } from '../content/blog-quality-content.js';
 import { negotiationBlogQualityContent } from '../content/blog-quality-content-negotiation.js';
+import { deepGuideQualityContent } from '../content/blog-quality-content-deep-guides.js';
 
 const esc = (v='') => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const dist = join(process.cwd(), 'dist');
 const relatedPool = sourceDiscoverableBlogPosts.map(blogRoute);
-const qualityContent = Object.freeze({ ...blogQualityContent, ...negotiationBlogQualityContent });
+const qualityContent = Object.freeze({ ...blogQualityContent, ...negotiationBlogQualityContent, ...deepGuideQualityContent });
 
 function relatedLinks(slug) {
   const preferred = relatedPool.filter((route) => !route.includes(`/${slug}/`)).slice(0, 3);
@@ -109,7 +110,7 @@ function updateSchema(html, cfg) {
     const article = nodes.find((node) => node['@type'] === 'Article' || node['@type'] === 'BlogPosting');
     if (article) {
       article.reviewedBy = {'@type':'Organization','name':cfg.reviewer,'url':'https://maasim.net/hakkimizda/'};
-      article.lastReviewed = '2026-07-31';
+      article.lastReviewed = cfg.lastReviewed || '2026-07-31';
     }
     const faq = nodes.find((node) => node['@type'] === 'FAQPage');
     if (faq && extraFaq.length) {
