@@ -6,6 +6,7 @@ const COOKIEBOT_CONFIGURATION_MARKER = 'id="CookiebotConfiguration"';
 const COOKIEBOT_MARKER = 'id="Cookiebot"';
 const CONSENT_MODE_MARKER = 'data-maasim-consent-mode';
 const COOKIEBOT_HINTS_MARKER = 'data-cookiebot-connection-hints';
+const COOKIEBOT_MOBILE_STYLE_MARKER = 'data-cookiebot-mobile-compact';
 
 const cookiebotConnectionHints = `<link rel="preconnect" href="https://consent.cookiebot.com" crossorigin ${COOKIEBOT_HINTS_MARKER}><link rel="preconnect" href="https://consentcdn.cookiebot.com" crossorigin><link rel="dns-prefetch" href="//consent.cookiebot.com"><link rel="dns-prefetch" href="//consentcdn.cookiebot.com">`;
 
@@ -22,6 +23,23 @@ const cookiebotConfiguration = `<script id="CookiebotConfiguration" type="applic
 </script>`;
 
 const cookiebotScript = `<script id="Cookiebot" src="https://consent.cookiebot.com/uc.js" fetchpriority="high" data-cbid="${COOKIEBOT_ID}" data-blockingmode="auto" data-framework="TCFv2.2" data-culture="TR" type="text/javascript"></script>`;
+
+// Mobile only: hide Cookiebot branding (official CSS), drop the duplicate
+// "Tercihleri yönet" link (same target as "Kişiselleştir"), and put
+// "Tümünü reddet" and "Tümünü kabul et" side by side with equal weight.
+const cookiebotMobileStyle = `<style ${COOKIEBOT_MOBILE_STYLE_MARKER}>
+@media (max-width:600px){
+#CybotCookiebotDialog #CybotCookiebotDialogHeader,#CybotCookiebotDialog a#CybotCookiebotDialogPoweredbyCybot,#CybotCookiebotDialog div#CybotCookiebotDialogPoweredByText,#CybotCookiebotDialog #CybotCookiebotDialogBodyEdgeMoreDetails{display:none!important}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyContent{padding-top:16px!important;padding-bottom:8px!important}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyContentTitle{font-size:16px!important;margin-bottom:6px!important}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyContentText{font-size:14px!important;line-height:1.45!important}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyButtonsWrapper{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyButtonsWrapper .CybotCookiebotDialogBodyButton{width:100%!important;margin:0!important;min-height:44px;padding:10px 8px!important;font-size:15px!important}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyButtonDecline{order:1}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll{order:2}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyLevelButtonCustomize{order:3;grid-column:1/-1}
+}
+</style>`;
 
 const consentModeScript = `<script data-cookieconsent="ignore" ${CONSENT_MODE_MARKER}>
 window['gtag_enable_tcf_support'] = true;
@@ -97,8 +115,11 @@ async function walkHtml(dir, output = []) {
 }
 
 function injectCookiebot(html) {
-  if (html.includes(COOKIEBOT_CONFIGURATION_MARKER) && html.includes(COOKIEBOT_MARKER) && html.includes(CONSENT_MODE_MARKER) && html.includes(COOKIEBOT_HINTS_MARKER)) return html;
-  return html.replace(/<head([^>]*)>/i, `<head$1>${cookiebotConnectionHints}${cookiebotConfiguration}${cookiebotScript}${consentModeScript}`);
+  if (html.includes(COOKIEBOT_CONFIGURATION_MARKER) && html.includes(COOKIEBOT_MARKER) && html.includes(CONSENT_MODE_MARKER) && html.includes(COOKIEBOT_HINTS_MARKER)) {
+    if (html.includes(COOKIEBOT_MOBILE_STYLE_MARKER)) return html;
+    return html.replace(/<\/head>/i, `${cookiebotMobileStyle}</head>`);
+  }
+  return html.replace(/<head([^>]*)>/i, `<head$1>${cookiebotConnectionHints}${cookiebotConfiguration}${cookiebotScript}${consentModeScript}`).replace(/<\/head>/i, `${cookiebotMobileStyle}</head>`);
 }
 
 function injectFooterControls(html) {
