@@ -29,8 +29,30 @@ const googleTagLoader = `<script data-cookieconsent="ignore" ${GOOGLE_TAG_MARKER
     return script;
   };
 
+  let lastClarityConsent = '';
+  const syncClarityConsent = () => {
+    const stats = window.Cookiebot?.consent?.statistics === true;
+    const ads = stats && window.Cookiebot?.consent?.marketing === true;
+    const key = String(stats) + String(ads);
+    if (lastClarityConsent === key) return;
+    window.clarity('consentv2', {
+      ad_Storage: ads ? 'granted' : 'denied',
+      analytics_Storage: stats ? 'granted' : 'denied'
+    });
+    lastClarityConsent = key;
+  };
+
   const enableClarity = () => {
-    if (clarityLoaded || window.Cookiebot?.consent?.statistics !== true) return;
+    if (clarityLoaded) return syncClarityConsent();
+    if (window.Cookiebot?.consent?.statistics !== true) return;
+    // Avoid recording shared calculator URLs containing user input.
+    if (window.location.search || window.location.hash) return;
+    if (typeof window.clarity !== 'function') {
+      window.clarity = function () {
+        (window.clarity.q = window.clarity.q || []).push(arguments);
+      };
+    }
+    syncClarityConsent();
     clarityLoaded = true;
     // Clarity must never record before statistics consent.
     loadExternalScript('maasim-clarity-script', 'https://www.clarity.ms/tag/zv3ytko0b3');
@@ -39,7 +61,6 @@ const googleTagLoader = `<script data-cookieconsent="ignore" ${GOOGLE_TAG_MARKER
   const enableAnalytics = () => {
     if (analyticsLoaded || window.Cookiebot?.consent?.statistics !== true) return;
     analyticsLoaded = true;
-    enableClarity();
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function gtag() { window.dataLayer.push(arguments); };
     window.gtag('consent', 'update', { analytics_storage: 'granted' });
@@ -106,6 +127,8 @@ const googleTagLoader = `<script data-cookieconsent="ignore" ${GOOGLE_TAG_MARKER
 
   const applyConsent = () => {
     // A saved partial consent can also revoke a previously granted category.
+    if (reloadPending) return;
+    try { enableClarity(); } catch { /* Keep consent enforcement independent of third-party failures. */ }
     if (enforceRevocation()) return;
     enableAnalytics();
     enableAds();
