@@ -73,3 +73,32 @@ test('Clarity requires statistics consent and is loaded once',()=>{
  s.fire('CookiebotOnDecline');
  assert.equal(s.reloads(),1);
 });
+
+test('Clarity queues Consent V2 before the project tag, tracks changes and denies on withdrawal',()=>{
+ const s=setup();
+ assert.equal(s.window.clarity,undefined);
+ const update=(statistics,marketing)=>{
+   s.window.Cookiebot.consent={statistics,marketing};
+   s.fire('CookiebotOnAccept');
+ };
+ update(true,false);
+ const q=s.window.clarity.q;
+ assert.equal(q[0][0],'consentv2');
+ assert.deepEqual({...q[0][1]},{analytics_Storage:'granted',ad_Storage:'denied'});
+ update(true,false);
+ assert.equal(q.length,1);
+ update(true,true);
+ assert.equal(q[1][1].ad_Storage,'granted');
+ update(false,true);
+ assert.deepEqual({...q[2][1]},{analytics_Storage:'denied',ad_Storage:'denied'});
+ assert.equal(s.reloads(),1);
+});
+test('Clarity skips URLs carrying query or fragment data',()=>{
+ for(const key of ['search','hash']){
+  const s=setup();
+  s.window.location[key]=key==='hash'?'#input':'?input';
+  s.window.Cookiebot.consent.statistics=true;
+  s.fire('CookiebotOnAccept');
+  assert.ok(!s.scripts.has('maasim-clarity-script'));
+ }
+});

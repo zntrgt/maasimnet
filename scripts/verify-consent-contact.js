@@ -41,7 +41,7 @@ for (const file of files) {
   assert(html.includes("'maasim-clarity-script'"), `Clarity consent loader eksik: ${file}`);
   assert(html.includes('https://www.clarity.ms/tag/zv3ytko0b3'), `Clarity proje kimliği eksik: ${file}`);
   assert(!html.includes('t.src="https://www.clarity.ms/tag/"+i'), `Clarity izinsiz statik yükleniyor: ${file}`);
-  assert(html.includes('clarityLoaded || window.Cookiebot?.consent?.statistics !== true'), `Clarity istatistik izni kontrolü eksik: ${file}`);
+  assert(html.includes('if (clarityLoaded) return syncClarityConsent();') && html.includes('if (window.Cookiebot?.consent?.statistics !== true) return;') && html.includes('window.clarity.q'), `Clarity istatistik izni kontrolü eksik: ${file}`);
   assert(html.includes('(analyticsLoaded || clarityLoaded) && statisticsDenied'), `Clarity rıza geri çekme kontrolü eksik: ${file}`);
   assert(html.includes("'maasim-ga4-script'"), `Dinamik GA4 yükleyicisi eksik: ${file}`);
   assert(html.includes("'maasim-adsense-script'"), `Dinamik AdSense yükleyicisi eksik: ${file}`);
