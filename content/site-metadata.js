@@ -1,4 +1,5 @@
-import { decisionPaths, extraTools } from './decision-pages.js';
+import { decisionPaths, extraTools, salaries, salaryPath } from './decision-pages.js';
+import { THIN_NOINDEX_PATHS } from './thin-content.js';
 import { DATA_2027, PARAMETERS_2027 } from '../src/data-2027.js';
 import { DATA_2026 } from '../src/data-2026.js';
 import { HISTORICAL_PAYROLL_CHECKED_AT } from '../src/historical-payroll-data.js';
@@ -23,6 +24,7 @@ export const SITE_METADATA = Object.freeze({
 // Stil, footer, ortak bileşen ve build tarihi tek başına modifiedAt değişikliğine neden olmaz.
 const PAGE_OVERRIDES = Object.freeze({
   ...Object.fromEntries(decisionPaths.map(path => [path, Object.freeze({publishedAt:'2026-12-12',modifiedAt: '2026-12-18'})])),
+  ...Object.fromEntries(salaries.map(n => ['/'+salaryPath(n)+'/', Object.freeze({publishedAt:'2026-12-12',modifiedAt: '2026-12-19'})])),
   '/senaryolar/': Object.freeze({ modifiedAt: '2026-11-25' }),
   '/temmuz-zam-senaryosu/': Object.freeze({ modifiedAt: '2026-11-25' }),
   '/gunluk-ucret-hesaplama/': Object.freeze({ publishedAt: '2026-11-25', modifiedAt: '2026-11-25', reviewedAt: '2026-11-25' }),
@@ -64,7 +66,7 @@ const PAGE_OVERRIDES = Object.freeze({
   '/hakkimizda/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-06' }),
   '/editoryal-politika/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-06' }),
   '/kaynak-politikasi/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-11-25' }),
-  '/tazminat-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-09-04' }),
+  '/tazminat-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-19' }),
   '/kidem-tazminati-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-12' }),
   '/ihbar-tazminati-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-12' }),
   '/issizlik-maasi-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-09-04' }),
@@ -86,12 +88,12 @@ const PAGE_OVERRIDES = Object.freeze({
   '/part-time-maas-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-09-04' }),
   '/eksik-gun-maas-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-05' }),
   '/sgk-prim-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-05' }),
-  '/2025-maas-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-05' }),
-  '/2024-maas-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-05' }),
-  '/2023-maas-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-05' }),
-  '/2022-maas-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-05' }),
-  '/2021-maas-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-05' }),
-  '/2020-maas-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-05' }),
+  '/2025-maas-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-19' }),
+  '/2024-maas-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-19' }),
+  '/2023-maas-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-19' }),
+  '/2022-maas-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-19' }),
+  '/2021-maas-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-19' }),
+  '/2020-maas-hesaplama/': Object.freeze({ publishedAt: '2026-09-04', modifiedAt: '2026-12-19' }),
   '/veriler/2026/': Object.freeze({ publishedAt: '2026-07-29', modifiedAt: '2026-10-10' }),
   '/veriler/2026/asgari-ucret/': Object.freeze({ publishedAt: '2026-07-29', modifiedAt: DATA_2026.checkedAt }),
   '/veriler/2026/vergi-dilimleri/': Object.freeze({ publishedAt: '2026-07-29', modifiedAt: DATA_2026.checkedAt }),
@@ -185,7 +187,7 @@ export const INDEXABLE_STATIC_PATHS = Object.freeze([
   '/2022-maas-hesaplama/',
   '/2021-maas-hesaplama/',
   '/2020-maas-hesaplama/',
-]);
+].filter((path) => !THIN_NOINDEX_PATHS.has(path)));
 
 export function normalizeSitePath(pathname = '/') {
   const clean = String(pathname || '/').split(/[?#]/, 1)[0] || '/';

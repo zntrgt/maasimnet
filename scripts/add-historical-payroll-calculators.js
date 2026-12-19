@@ -26,6 +26,27 @@ function description(year, data) {
 export function pageTitle(year) { return `${year} Maaş Hesaplama: Brütten Nete ve Netten Brüte (Resmî Parametreler) | Maaşım.net`; }
 function heading(year) { return `${year} Maaş Hesaplama: Brütten Nete & Netten Brüte`; }
 
+const faqTl = (kurus) => amount(kurus);
+const rate = (ppm) => '%' + (ppm / 10_000).toLocaleString('tr-TR');
+// Yıla özgü, veri dosyasından üretilen SSS: her tarihsel sayfanın özgün cevabı.
+export function minimumWageFaq(year, data) {
+  const parts = data.periods.map((p) => {
+    const label = data.periods.length > 1 ? (p.fromMonth === 0 ? 'Ocak–Haziran' : MONTHS[p.fromMonth] + '–Aralık') + ' döneminde aylık brüt asgari ücret ' : 'aylık brüt asgari ücret ';
+    return label + faqTl(p.minimumGrossKurus) + ', net ' + faqTl(p.referenceMinimumNetKurus);
+  });
+  const change = data.periods.length > 1 ? ` ${year} yılında asgari ücret Temmuz'da ara zamla yeniden belirlendi.` : ` ${year} yılında asgari ücret yıl boyunca değişmedi.`;
+  return [`${year} yılında asgari ücret ne kadardı?`, `${data.periods.length > 1 ? '' : year + ' yılında '}${parts.join('; ')} idi.${change} Net tutar ${data.agiEnabled ? 'AGİ dahil' : 'asgari ücret vergi istisnası dahil'} ÇSGB'nin yayımladığı referans değerdir.`];
+}
+export function bracketFaq(year, data) {
+  const b = data.incomeTaxBrackets;
+  const lines = b.map((x, i) => {
+    const from = i === 0 ? 0 : b[i - 1].upToKurus;
+    if (!Number.isFinite(x.upToKurus)) return faqTl(from) + ' üzeri ' + rate(x.ratePpm);
+    return (i === 0 ? faqTl(x.upToKurus) + ' tutarına kadar ' : faqTl(from) + '–' + faqTl(x.upToKurus) + ' arası ') + rate(x.ratePpm);
+  });
+  return [`${year} ücret gelirleri vergi dilimleri nelerdi?`, `${year} yılında ücret gelirlerine uygulanan yıllık tarife: ${lines.join('; ')}. Dilimler yıllık kümülatif matraha uygulanır; bu nedenle aynı brüt ücretle yılın sonraki aylarında net ücret düşebilir.`];
+}
+
 function faq(year, data) {
   const items = [
     [`${year} brütten nete maaş nasıl hesaplanır?`, `Aylık brüt ücretten çalışan SGK ve işsizlik sigortası primi düşülür. Kalan vergi matrahına ${year} ücret gelirleri tarifesi kümülatif uygulanır; ${data.agiEnabled ? 'AGİ aile durumu seçimine göre hesaplanır' : 'asgari ücret gelir ve damga vergisi istisnası uygulanır'} ve damga vergisi hesaba katılır.`],
@@ -34,8 +55,9 @@ function faq(year, data) {
     ['Bu hesaplama bugünkü mevzuatı mı kullanıyor?', `Hayır. Bu sayfa tarihsel bir bordro aracıdır ve ${year} yılında geçerli olan ücret vergisi, SGK ve asgari ücret parametrelerini kullanır. Güncel 2026 hesabı için ana Maaş Hesaplama sayfasını kullanın.`],
     ['Maaş yıl ortasında değiştiyse hesaplanabilir mi?', 'Evet. Ocak–Haziran ve Temmuz–Aralık için iki ayrı aylık tutar girebilirsiniz. İkinci alan boş bırakılırsa ilk tutar yılın tamamında kullanılır.']
   ];
-  if (data.agiEnabled) items.splice(2, 0, [`${year} AGİ hesaplamaya dahil mi?`, `Evet. ${year} yılında yürürlükte olan asgari geçim indirimi aile durumu seçimine göre uygulanır. Vergi dilimi nedeniyle net ücretin kanundaki taban netin altına düştüğü uygun durumlarda ilave AGİ koruması da hesaba katılır.`]);
-  else items.splice(2, 0, [`${year} asgari ücret gelir ve damga vergisi istisnası uygulanıyor mu?`, `Evet. ${year} yılında yürürlükte olan asgari ücret düzeyine kadar gelir vergisi ve damga vergisi istisnası, kümülatif vergi tarifesi dikkate alınarak aylık olarak hesaplanır.`]);
+  items.unshift(minimumWageFaq(year, data), bracketFaq(year, data));
+  if (data.agiEnabled) items.splice(4, 0, [`${year} AGİ hesaplamaya dahil mi?`, `Evet. ${year} yılında yürürlükte olan asgari geçim indirimi aile durumu seçimine göre uygulanır. Vergi dilimi nedeniyle net ücretin kanundaki taban netin altına düştüğü uygun durumlarda ilave AGİ koruması da hesaba katılır.`]);
+  else items.splice(4, 0, [`${year} asgari ücret gelir ve damga vergisi istisnası uygulanıyor mu?`, `Evet. ${year} yılında yürürlükte olan asgari ücret düzeyine kadar gelir vergisi ve damga vergisi istisnası, kümülatif vergi tarifesi dikkate alınarak aylık olarak hesaplanır.`]);
   return items;
 }
 
