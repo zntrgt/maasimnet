@@ -34,7 +34,6 @@ const GIB_INCOME_TAX_LAW = 'https://gib.gov.tr/mevzuat/kanun/433';
 
 // Rates common to the six historical wage years, independent of current-year rates.
 export const HISTORICAL_WAGE_RATES = Object.freeze({employeeSgkPpm:140_000,employeeUnemploymentPpm:10_000,stampTaxPpm:7_590});
-const taxArchive='https://www.gib.gov.tr/yardim-ve-kaynaklar/yararli-bilgiler/gelir-vergisi-tarifesi-';
 const stampSource='https://cdn.gib.gov.tr/api/gibportal-file/file/getFileResources?objectKey=arsiv%2Ffileadmin%2Fuser_upload%2FTebligler%2FDamga_Vergisi%2F56_serno_damga_ver_genteb_ek.htm';
 // SGK circular copies on third-party hosts are identified as such in the UI.
 const pek=(number,url)=>Object.freeze({number,url});
@@ -46,8 +45,17 @@ export const HISTORICAL_PARAMETER_SOURCES=Object.freeze({
   2024:Object.freeze([pek('2024/2','https://www.lexpera.com.tr/resmi-gazete/metin/prime-esas-kazanclarin-alt-ve-ust-sinirlari-ile-bazi-islemlere-esas-tutarlar-hakkinda-08-01-2024')]),
   2025:Object.freeze([pek('2025/2','https://dijital.vergimerkezi.com.tr/mevzuat/sgk-mevzuati/prime-esas-kazanclarin-alt-ve-ust-sinirlari-ile-bazi-islemlere-esas-tutarlara-iliskin-10012025-tarihli-ve-20252-sayili-genelge')])
 });
+// Her yılın GİB ücret geliri rehberi (resmî PDF); tarife ve istisnalar yıla özgü.
+const TAX_GUIDES=Object.freeze({
+  2020:'https://cdn.gib.gov.tr/api/gibportal-file/file/getFileResources?objectKey=arsiv%2Fonceki-dokumanlar%2F2020_ucret.pdf',
+  2021:'https://intvrg.gib.gov.tr/hazirbeyan/assets/pdf/2021_ucretgelirirehber.pdf',
+  2022:'https://intvrg.gib.gov.tr/hazirbeyan/assets/pdf/2022_ucretgelirirehber.pdf',
+  2023:'https://intvrg.gib.gov.tr/hazirbeyan/assets/pdf/2023_ucretgelirirehber.pdf',
+  2024:'https://intvrg.gib.gov.tr/hazirbeyan/assets/pdf/2024UcretGeliriVergiRehberi.pdf',
+  2025:'https://intvrg.gib.gov.tr/hazirbeyan/assets/pdf/2025UcretGeliriVergiRehberi.pdf'
+});
 export function getHistoricalParameterSources(year){
- return {wage:CSG_B_ARCHIVE,tax:taxArchive,stamp:stampSource,pek:HISTORICAL_PARAMETER_SOURCES[year]};
+ return {wage:CSG_B_ARCHIVE,tax:TAX_GUIDES[year]||GIB_INCOME_TAX_LAW,stamp:stampSource,pek:HISTORICAL_PARAMETER_SOURCES[year]};
 }
 
 export const HISTORICAL_PAYROLL_DATA = Object.freeze({
